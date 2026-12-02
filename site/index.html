@@ -276,6 +276,13 @@ textarea.i{min-height:110px;resize:vertical}
   .wc-img{min-height:200px}
   .wc-name{font-size:20px}
 }
+.r-how{display:inline-block;margin-left:8px;font-size:11px;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:0 7px;line-height:1.6;vertical-align:1px}
+.eq-photo{margin:12px 0 0;border-radius:14px;overflow:hidden;background:var(--band)}
+.eq-photo img{display:block;width:100%;max-height:420px;object-fit:cover}
+.eq-loc{margin-top:12px;border-radius:10px}
+.eq-loc figcaption{font-size:12px;color:var(--sub);padding:6px 10px;background:var(--surface)}
+.results .empty a{color:var(--gold)}
+[hidden]{display:none!important}
 </style>
 <script src="config.js"></script>
 </head>
@@ -390,8 +397,8 @@ const DATA = {
 const U = {
   welcome:{ja:"ここは、白馬村のレストラン「hybrid」のもうひとつのテーブルです。レストランで料理を味わうように、白馬村の美しい景色とゆっくりとした時間を味わってください。",en:"This is another table of hybrid, our restaurant in Hakuba. Savour the views and the slow pace of the village the way you would a meal."},
   welcome2:{ja:"白馬の「白」に対して、この宿の「黒」は、炭の黒です。火を灯し、空気を澄ませ、日本の暮らしを静かに支えてきた炭のように、ここで過ごす時間にそっと寄り添う宿でありたいと思っています。",en:"Against the white of Hakuba, the black of this house is the black of charcoal. Like the charcoal that has quietly lit fires and cleared the air in Japanese homes for centuries, we hope this house quietly supports your time here."},
-  searchPh:{ja:"機器・設備を検索（オーブン など）",en:"Search the house (oven, laundry…)"},
-  noResult:{ja:"見つかりませんでした。管理人へメッセージでお尋ねください。",en:"Nothing found. Send the host a message and we’ll help."},
+  searchPh:{ja:"備品・設備を検索（オーブン、ドライヤー など）",en:"Find anything in the house (oven, hair dryer…)"},
+  noResult:{ja:"当てはまるものが見つかりませんでした。別の言葉（例：「毛布」「グラス」）で検索するか、「設備の使い方」の一覧からお探しください。",en:"No matches. Try another word (e.g. “blanket”, “glass”) or browse the list in How to use the house."},
   gStay:{ja:"ご滞在",en:"Your stay"}, gOrder:{ja:"ご注文・ご予約",en:"Order & book"}, gAround:{ja:"白馬を楽しむ",en:"Around Hakuba"}, gEnd:{ja:"お帰りの前に",en:"Before you leave"},
   back:{ja:"戻る",en:"Back"},
   msgHost:{ja:"管理人にメッセージ",en:"Message the host"},
@@ -494,14 +501,17 @@ function home(){
   q.addEventListener("input",()=>{
     const s=q.value.trim().toLowerCase();
     if(!s){res.innerHTML="";return;}
-    const hits=DATA.equipment.filter(e=>(e.kw+" "+e.name.ja+" "+e.name.en).toLowerCase().includes(s));
+    const hits=searchItems(q.value);
     const pages=MENU.flatMap(g=>g.items).filter(([id,en,ja])=>(en+" "+ja+" "+MENU_EN[id]).toLowerCase().includes(s));
     if(("emergency 緊急 救急 警察 消防 病院 クリニック 医療 タクシー taxi uber hospital clinic police ambulance 停電 電気 ブレーカー 地震 火事 火災 消火器 避難 大雪 凍結 水が出ない 断水 power outage blackout breaker earthquake fire extinguisher evacuation snow frozen water").includes(s)) pages.unshift(["emergency","EMERGENCY","緊急連絡先・もしものとき"]);
     res.innerHTML=`<div class="results">${
-      hits.map(e=>`<a href="#eq-${e.id}"><div class="r-name">${t(e.name)}</div><div class="r-loc">${lang==="ja"?"場所":"Location"}：${t(e.loc)}</div></a>`).join("")+
+      hits.map(e=>`<a href="#eq-${esc(e.id)}"><div class="r-name">${esc(itemName(e))}</div><div class="r-loc">${itemLoc(e)?(lang==="ja"?"場所":"Location")+"："+esc(itemLoc(e)):esc(itemCat(e))}${itemHasHow(e)?`<span class="r-how">${lang==="ja"?"使い方あり":"How-to"}</span>`:""}</div></a>`).join("")+
       pages.map(([id,en,ja])=>`<a href="#${id}"><div class="r-name">${lang==="ja"?ja:(MENU_EN[id]||"Emergency contacts & what to do")}</div><div class="r-loc">${en}</div></a>`).join("")
-      || `<div class="empty">${t(U.noResult)}</div>`}</div>`;
+      || `<div class="empty">${t(U.noResult)} <a href="#house">${lang==="ja"?"一覧を見る":"See the list"}</a></div>`}</div>`;
   });
+  q.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const a=res.querySelector("a"); if(a) location.hash=a.getAttribute("href"); } });
+  if(homeQuery){ q.value=homeQuery; q.dispatchEvent(new Event("input")); }
+  q.addEventListener("input",()=>{ homeQuery=q.value; });
 }
 
 /* =========================================================
@@ -539,25 +549,94 @@ V.rules = ()=>{
   return page("HOUSE RULES",lang==="ja"?"ハウスルール":"House rules",`<div class="panel"><ul class="plain">${r.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join("")}</ul></div>`);
 };
 
-V.house = ()=> page("HOUSE GUIDE",lang==="ja"?"設備の使い方":"How to use the house",`
-  <ul class="menu">${DATA.equipment.map(e=>`<li><a href="#eq-${e.id}"><span><span style="font-weight:500">${t(e.name)}</span><br><span class="ja">${lang==="ja"?"場所":"Location"}：${t(e.loc)}</span></span><span class="chev"></span></a></li>`).join("")}</ul>
-  <p class="muted" style="margin-top:14px">${lang==="ja"?"新しい機器は、管理シートに追加すると自動でここに表示されます。":""}</p>`);
-
-function equipment(id){
-  const e=DATA.equipment.find(x=>x.id===id);
-  if(!e) return home();
-  app.innerHTML = `<button class="back" type="button" onclick="go('house')">${t(U.back)}</button>
-  <h1 class="page-title" style="font-size:28px">${t(e.name)}</h1>
-  <div class="panel"><dl class="kv">
-    <dt>${lang==="ja"?"場所":"Location"}</dt><dd>${t(e.loc)}</dd>
-    <dt>${lang==="ja"?"品番":"Model"}</dt><dd>${e.model||`<span class="ph">${t(PH)}</span>`}</dd>
-    ${e.extra?`<dt>${lang==="ja"?"容量":"Capacity"}</dt><dd>${t(e.extra)}</dd>`:""}
-  </dl></div>
-  <div class="panel"><h3>${lang==="ja"?"使い方":"How to use"}</h3>
-    ${e.steps?`<ol class="steps">${e.steps[lang].map(s=>`<li>${s}</li>`).join("")}</ol>`:`<p class="ph">${t(PH)}</p>`}
+/* ---------- 備品・設備（Googleスプレッドシート「Items」から読み込み） ---------- */
+let ITEMS = null, itemsLoading = false, itemsLoadedAt = 0, homeQuery = "";
+const ITEM_CATS_EN = {};
+function itemsFallback(){
+  return DATA.equipment.map(e => ({ id:e.id, category:"", category_en:"", name_ja:e.name.ja, name_en:e.name.en, keywords:e.kw,
+    location_ja:e.loc === PH ? "" : e.loc.ja, location_en:e.loc === PH ? "" : e.loc.en, model:e.model || "",
+    how_to_ja:e.steps ? e.steps.ja.join("\n") : "", how_to_en:e.steps ? e.steps.en.join("\n") : "", notes_ja:"", notes_en:"", photo:"", location_photo:"" }));
+}
+async function loadItems(force){
+  const api = (window.BR_CONFIG && window.BR_CONFIG.api) || "";
+  if(itemsLoading || (!force && ITEMS && Date.now() - itemsLoadedAt < 60000)) return;
+  if(!api){ ITEMS = ITEMS || itemsFallback(); return; }
+  itemsLoading = true;
+  try{
+    const r = await fetch(api + "?action=items", {cache:"no-store"});
+    const j = await r.json();
+    if(!j.ok) throw new Error("items");
+    ITEMS = j.data.items; itemsLoadedAt = Date.now();
+  }catch(e){ ITEMS = ITEMS || itemsFallback(); }
+  finally{ itemsLoading = false; }
+  const h = location.hash.slice(1);
+  if(h === "house" || h.startsWith("eq-")) render();
+  else if(!h){ const q = document.getElementById("q"); if(q && q.value) q.dispatchEvent(new Event("input")); }
+}
+const itemName = e => (lang === "ja" ? (e.name_ja || e.name_en) : (e.name_en || e.name_ja));
+const itemLoc = e => (lang === "ja" ? (e.location_ja || e.location_en) : (e.location_en || e.location_ja));
+const itemCat = e => (lang === "ja" ? e.category : (e.category_en || e.category));
+const itemHow = e => (lang === "ja" ? (e.how_to_ja || e.how_to_en) : (e.how_to_en || e.how_to_ja));
+const itemNotes = e => (lang === "ja" ? (e.notes_ja || e.notes_en) : (e.notes_en || e.notes_ja));
+const itemHasHow = e => !!(e.how_to_ja || e.how_to_en);
+/* ひらがな・カタカナ・全角半角・大文字小文字を区別せずに探す */
+function norm(x){
+  return String(x || "").normalize("NFKC").toLowerCase()
+    .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/[ー－‐\-・\s]/g, "");
+}
+function searchItems(query){
+  const words = String(query).normalize("NFKC").trim().split(/\s+/).map(norm).filter(Boolean);
+  if(!words.length) return [];
+  const list = ITEMS || itemsFallback();
+  return list.map(e => {
+    const name = norm(e.name_ja) + "|" + norm(e.name_en);
+    const all = name + "|" + norm(e.keywords) + "|" + norm(e.location_ja) + "|" + norm(e.location_en) + "|" + norm(e.category) + "|" + norm(e.category_en) + "|" + norm(e.model);
+    if(!words.every(w => all.includes(w))) return null;
+    let score = 0;
+    words.forEach(w => { if(name.split("|").some(n => n.startsWith(w))) score += 3; else if(name.includes(w)) score += 2; else score += 1; });
+    return {e, score};
+  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 12).map(x => x.e);
+}
+V.house = ()=>{
+  loadItems();
+  const list = ITEMS || itemsFallback();
+  const groups = [];
+  list.forEach(e => { const c = itemCat(e) || (lang === "ja" ? "その他" : "Other"); let g = groups.find(x => x.c === c); if(!g){ g = {c, items:[]}; groups.push(g); } g.items.push(e); });
+  return page("HOUSE GUIDE", lang === "ja" ? "設備の使い方・備品の場所" : "How to use the house & where things are", `
+  <div class="search" role="search" style="margin-top:6px">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input type="search" id="hq" placeholder="${t(U.searchPh)}" aria-label="${t(U.searchPh)}" autocomplete="off" oninput="filterHouse(this.value)">
   </div>
-  <div class="panel"><h3>${lang==="ja"?"写真":"Photo"}</h3><p class="ph">${lang==="ja"?"［機器の写真・操作パネルの写真］":"[Photos of the appliance and its controls]"}</p></div>
-  <p class="muted">${lang==="ja"?"うまく動かないときは、下の「管理人にメッセージ」からご連絡ください。":"Not working? Use Message the host below."}</p>`;
+  <div id="houseList">${groups.map(g => `<section class="group" data-group><h2>${esc(g.c)}</h2><ul class="menu">${g.items.map(e => `
+    <li data-item="${esc(e.id)}"><a href="#eq-${esc(e.id)}"><span><span style="font-weight:500">${esc(itemName(e))}</span><br><span class="ja">${itemLoc(e) ? (lang === "ja" ? "場所" : "Location") + "：" + esc(itemLoc(e)) : ""}${itemHasHow(e) ? `<span class="r-how">${lang === "ja" ? "使い方あり" : "How-to"}</span>` : ""}</span></span><span class="chev"></span></a></li>`).join("")}</ul></section>`).join("")}</div>
+  <div id="houseEmpty" class="panel muted" hidden>${t(U.noResult).replace(/。別の言葉.*$|\. Try another.*$/, lang === "ja" ? "。別の言葉でお試しください。" : ". Please try another word.")}</div>`);
+};
+function filterHouse(v){
+  const ids = v.trim() ? new Set(searchItems(v).map(e => e.id)) : null;
+  let any = false;
+  document.querySelectorAll("#houseList [data-item]").forEach(li => { const on = !ids || ids.has(li.dataset.item); li.hidden = !on; any = any || on; });
+  document.querySelectorAll("#houseList [data-group]").forEach(g => { g.hidden = !g.querySelector("[data-item]:not([hidden])"); });
+  document.getElementById("houseEmpty").hidden = any;
+}
+function equipment(id){
+  if(!ITEMS){ loadItems(); }
+  const e = (ITEMS || itemsFallback()).find(x => x.id === id);
+  if(!e){ if(itemsLoading || !ITEMS){ app.innerHTML = `<p class="muted" style="margin-top:30px">${lang === "ja" ? "読み込んでいます…" : "Loading…"}</p>`; return; } return home(); }
+  const how = itemHow(e).split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const notes = itemNotes(e);
+  app.innerHTML = `<button class="back" type="button" onclick="history.length > 1 ? history.back() : go('house')">${t(U.back)}</button>
+  ${itemCat(e) ? `<p class="muted" style="margin:14px 0 0">${esc(itemCat(e))}</p>` : ""}
+  <h1 class="page-title" style="font-size:28px;margin-top:${itemCat(e) ? "2px" : "14px"}">${esc(itemName(e))}</h1>
+  ${e.photo ? `<figure class="eq-photo"><img src="${esc(e.photo)}" alt="${esc(itemName(e))}" loading="lazy"></figure>` : ""}
+  <div class="panel"><dl class="kv">
+    <dt>${lang === "ja" ? "場所" : "Location"}</dt><dd>${itemLoc(e) ? esc(itemLoc(e)) : `<span class="muted">${lang === "ja" ? "確認中" : "To be added"}</span>`}</dd>
+    ${e.model ? `<dt>${lang === "ja" ? "品番" : "Model"}</dt><dd>${esc(e.model)}</dd>` : ""}
+  </dl>
+  ${e.location_photo ? `<figure class="eq-photo eq-loc"><img src="${esc(e.location_photo)}" alt="${lang === "ja" ? "置き場所" : "Where it is"}" loading="lazy"><figcaption>${lang === "ja" ? "置き場所" : "Where to find it"}</figcaption></figure>` : ""}
+  </div>
+  ${how.length ? `<div class="panel"><h3>${lang === "ja" ? "使い方" : "How to use"}</h3>${how.length > 1 ? `<ol class="steps">${how.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : `<p>${esc(how[0])}</p>`}</div>` : ""}
+  ${notes ? `<div class="panel"><h3>${lang === "ja" ? "ご注意・補足" : "Good to know"}</h3><p style="white-space:pre-line">${esc(notes)}</p></div>` : ""}`;
 }
 
 /* ---------- ゲストギフト ---------- */
@@ -1179,6 +1258,7 @@ markEl.addEventListener("pointerdown",()=>{ pressT=setTimeout(()=>{
 markEl.addEventListener("contextmenu",e=>e.preventDefault());
 
 render();
+loadItems();
 </script>
 </body>
 </html>

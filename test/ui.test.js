@@ -71,6 +71,28 @@ const { E, srv } = start(PORT, E => {
   await page.screenshot({ path: shots + 'g5-closed.png', fullPage: true });
   E.api.setSetting_('close_time', '23:59');
 
+  // ---- house items search ----
+  await page.click('.lang button[data-lang="ja"]');
+  await page.goto(B + '/'); await page.waitForSelector('#q');
+  await page.waitForTimeout(800);
+  await page.fill('#q', 'おーぶん');
+  await page.waitForSelector('.results a[href="#eq-oven"]');
+  await page.fill('#q', 'ドライヤー');
+  const nr = await page.textContent('.results');
+  assert.ok(nr.includes('見つかりませんでした') && !nr.includes('管理人'), 'no-result text without host: ' + nr);
+  await page.fill('#q', 'wifi');
+  await page.click('.results a[href="#eq-wifi"]');
+  await page.waitForSelector('text=使い方');
+  assert.ok(await page.isVisible('text=blacknet'), 'how-to on detail');
+  await page.screenshot({ path: shots + 'h2-item-detail.png', fullPage: true });
+  await page.goto(B + '/#house'); await page.waitForSelector('#hq');
+  await page.fill('#hq', 'ごみ');
+  assert.strictEqual(await page.locator('#houseList [data-item]:not([hidden])').count(), 1, 'house filter');
+  await page.fill('#hq', '');
+  await page.screenshot({ path: shots + 'h1-house.png', fullPage: true });
+  await page.goto(B + '/'); await page.fill('#q', 'kitchen'); await page.waitForSelector('.results a');
+  await page.screenshot({ path: shots + 'h0-search.png' });
+
   // ---- admin ----
   const a = await ctx.newPage();
   a.on('pageerror', e => errors.push('admin: ' + e.message));
@@ -133,12 +155,26 @@ const { E, srv } = start(PORT, E => {
   await a.screenshot({ path: shots + 'a6-stock.png', fullPage: true });
   await a.click('text=変更履歴'); await a.waitForSelector('[data-undo]');
   await a.screenshot({ path: shots + 'a7-log.png', fullPage: true });
+  // items admin
+  await a.click('.nav a[data-nav="items"]'); await a.waitForSelector('text=House Items');
+  await a.screenshot({ path: shots + 'a9-items.png', fullPage: true });
+  await a.click('text=＋ 追加'); await a.waitForSelector('#i_name_ja');
+  await a.fill('#i_name_ja', 'ヘアアイロン'); await a.fill('#i_name_en', 'Hair straightener');
+  await a.selectOption('#i_category', 'バス・洗面'); await a.fill('#i_keywords', 'ストレートアイロン コテ');
+  await a.fill('#i_location_ja', '2階 洗面台の右の引き出し'); await a.fill('#i_location_en', 'Upstairs, right drawer of the washbasin');
+  await a.fill('#i_how_to_ja', '電源を入れる\n2分待つ');
+  await a.click('#iSave'); await a.waitForURL(/#item\/i[0-9a-f]+/); await a.waitForSelector('#iDel');
+  await a.setInputFiles('[data-up="location"] >> nth=1', { name: 'x.png', mimeType: 'image/png', buffer: png });
+  await a.waitForSelector('[data-del="location"]');
+  await a.screenshot({ path: shots + 'a10-item-edit.png', fullPage: true });
+  await page.goto(B + '/'); await page.waitForTimeout(300); await page.reload(); await page.waitForSelector('#q'); await page.waitForTimeout(800);
+  await page.fill('#q', 'こて'); await page.waitForSelector('.results a:has-text("ヘアアイロン")');
   // settings
   await a.click('.nav a[data-nav="settings"]'); await a.waitForSelector('#sSave');
   await a.screenshot({ path: shots + 'a8-settings.png', fullPage: true });
   // guest sees new rosé + sold-out restock
   await page.goto(B + '/#wine'); await page.reload(); await page.waitForSelector('.wcard');
-  assert.ok(await page.isVisible('.tabs button:has-text("Rosé Wine")'), 'new category visible');
+  assert.ok(await page.isVisible('.tabs button:has-text("ロゼワイン")'), 'new category visible');
 
   // iPad view of admin order
   const ip = await browser.newContext(Object.assign({}, devices['iPad (gen 7)']));

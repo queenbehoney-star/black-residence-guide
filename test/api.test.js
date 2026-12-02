@@ -175,4 +175,21 @@ bad(A('staff_save', { name: 'IZUMI', role: 'staff' }), 'must keep an owner');
 for (let i = 0; i < 5; i++) post({ action: 'login', name: 'Leo', password: 'nope' });
 bad(post({ action: 'login', name: 'Leo', password: 'staffpassword1' }), 'locked out', 'locked');
 
+// ---- items ----
+let it = get({ action: 'items' }).data;
+ok(it.items.length === 7 && it.items.every(x => !('public' in x)), 'seeded public items only');
+ok(it.items.find(x => x.id === 'wifi').how_to_ja.includes('blacknet'), 'wifi how-to');
+const ni = okr(A('item_save', { item: { name_ja: 'ドライヤー（予備）', name_en: 'Spare hair dryer', category: 'バス・洗面', location_ja: '洗面台の下', how_to_ja: '電源を入れる\n風量を選ぶ', public: true } }), 'add item');
+ok(get({ action: 'items' }).data.items.some(x => x.id === ni.id), 'new item visible');
+okr(A('item_photo', { id: ni.id, which: 'location', data: img }), 'item location photo');
+ok(okr(A('items_list')).items.find(x => x.id === ni.id).location_photo.includes('googleusercontent'), 'loc photo url');
+okr(A('item_save', { item: { id: ni.id, public: false } }), 'hide item');
+ok(!get({ action: 'items' }).data.items.some(x => x.id === ni.id), 'hidden item not public');
+// drive link pasted in sheet is converted
+const rr = E.api.readAll_('Items').find(x => x.id === 'oven'); rr.photo_url = 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=sharing'; E.api.writeRow_('Items', rr);
+ok(get({ action: 'items' }).data.items.find(x => x.id === 'oven').photo === 'https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w1200', 'drive link converted');
+okr(B('item_save', { item: { id: 'dryer', location_ja: '2階洗面所' } }), 'staff can edit items');
+okr(A('item_delete', { id: ni.id }), 'delete item');
+bad(post({ action: 'item_save', item: { name_ja: 'x' } }), 'item save needs login', 'auth');
+
 console.log('ALL PASSED:', pass, 'checks');

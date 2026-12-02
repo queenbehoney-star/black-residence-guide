@@ -122,7 +122,7 @@ textarea.i{min-height:90px;resize:vertical}
 .hist{font-size:12.5px;color:var(--sub);margin:0;padding-left:1.2em}
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
-.nav .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.nav .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:11px;color:var(--sub);padding:6px 2px;border-radius:10px;position:relative}
 .nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
 .nav a[aria-current="page"]{color:var(--ink);background:var(--bg)}
@@ -179,6 +179,7 @@ textarea.i{min-height:90px;resize:vertical}
     <a href="#orders" data-nav="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>注文<span class="dot" id="navDot" hidden></span></a>
     <a href="#wines" data-nav="wines"><svg viewBox="0 0 24 24"><path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0z"/><path d="M12 12.5V20M8.5 21h7"/></svg>ワイン</a>
     <a href="#stock" data-nav="stock"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>在庫</a>
+    <a href="#items" data-nav="items"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z"/><path d="M9 7V4h6v3"/><path d="M4 12h16"/></svg>備品</a>
     <a href="#settings" data-nav="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</a>
   </div></nav>
 </div>
@@ -267,9 +268,9 @@ function route(){
   if(!S.settings){ api("settings_get", {}, {quiet:true}).then(x => { S.settings = x; route(); }).catch(() => { S.settings = {}; route(); }); return; }
   const h = location.hash.slice(1) || "dash";
   const [p, arg] = h.split("/");
-  document.querySelectorAll("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav === p || (p === "order" && a.dataset.nav === "orders") || (p === "wine" && a.dataset.nav === "wines") || (p === "log" && a.dataset.nav === "stock") ? "page" : "false"));
+  document.querySelectorAll("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav === p || (p === "order" && a.dataset.nav === "orders") || (p === "wine" && a.dataset.nav === "wines") || (p === "log" && a.dataset.nav === "stock") || (p === "item" && a.dataset.nav === "items") ? "page" : "false"));
   window.scrollTo(0, 0);
-  ({dash:vDash, orders:vOrders, order:() => vOrder(arg), wines:vWines, wine:() => vWine(arg), stock:vStock, log:() => vLog(arg), settings:vSettings}[p] || vDash)();
+  ({dash:vDash, orders:vOrders, order:() => vOrder(arg), wines:vWines, wine:() => vWine(arg), stock:vStock, log:() => vLog(arg), items:vItems, item:() => vItem(arg), settings:vSettings}[p] || vDash)();
 }
 
 /* ---------- 共通表示 ---------- */
@@ -789,6 +790,88 @@ async function vLog(){
     <div class="muted small">${esc(l.at)}　${esc(l.by)}　${esc(l.reason)}${l.undone ? "（取り消し済み）" : ""}</div></div>
     ${!l.undone && !l.reason.startsWith("注文 #") && !l.reason.startsWith("取り消し") ? `<button class="btn ghost sm" data-undo="${esc(l.log_id)}">取り消す</button>` : ""}</div>`).join("") || `<div class="item muted">履歴はまだありません</div>`}</div>`;
   view.querySelectorAll("[data-undo]").forEach(b => b.onclick = () => run(async () => { await api("stock_undo", {log_id:b.dataset.undo}); toast("取り消しました"); vLog(); }));
+}
+
+/* ---------- 備品・設備 ---------- */
+S.items = null; S.itemCats = {}; S.iq = "";
+async function loadItemsA(){ const d = await api("items_list", {}, {quiet:true}); S.items = d.items; S.itemCats = d.categories; return d; }
+function inorm(x){ return String(x || "").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[ー－‐\-・\s]/g, ""); }
+async function vItems(){
+  view.innerHTML = `<h1>House Items</h1><div class="muted">読み込み中…</div>`;
+  if(!await run(loadItemsA)) return;
+  drawItems();
+}
+function drawItems(){
+  const w = S.iq.trim().split(/\s+/).map(inorm).filter(Boolean);
+  const list = S.items.filter(e => !w.length || w.every(x => inorm([e.name_ja, e.name_en, e.keywords, e.location_ja, e.location_en, e.category].join("|")).includes(x)));
+  const groups = [];
+  list.forEach(e => { const c = e.category || "その他"; let g = groups.find(x => x.c === c); if(!g){ g = {c, items:[]}; groups.push(g); } g.items.push(e); });
+  const todo = S.items.filter(e => !e.public).length;
+  view.innerHTML = `<div class="between"><h1>House Items</h1><a class="btn sm" href="#item/new">＋ 追加</a></div>
+  <p class="muted small">ゲストが検索する備品・設備の場所と使い方です。ここで変えるとすぐにマニュアルに反映されます。スプレッドシートの「Items」シートを直接編集してもかまいません。</p>
+  ${todo ? `<div class="warn small">非公開の備品が ${todo} 件あります（場所を入れて「公開」にすると検索に出ます）。</div>` : ""}
+  <input class="i" id="iq" type="search" placeholder="名前・場所・キーワードで検索" value="${esc(S.iq)}">
+  ${groups.map(g => `<h2>${esc(g.c)}</h2><div class="list">${g.items.map(e => `
+    <a class="item" href="#item/${esc(e.id)}">${thumb(e.photo || e.location_photo)}
+      <div class="grow"><div class="name">${esc(e.name_ja || e.name_en)}${e.name_en && e.name_ja ? ` <span class="muted small">${esc(e.name_en)}</span>` : ""}</div>
+      <div class="muted small">場所：${esc(e.location_ja || "（未入力）")}</div>
+      <div class="row" style="gap:4px;margin-top:2px">${e.public ? '<span class="badge b-ok">公開</span>' : '<span class="badge b-end">非公開</span>'}${e.how_to_ja || e.how_to_en ? '<span class="badge b-wait">使い方あり</span>' : ""}${!e.name_en || (e.how_to_ja && !e.how_to_en) || (e.location_ja && !e.location_en) ? '<span class="badge b-pay">英語未入力</span>' : ""}</div></div></a>`).join("")}</div>`).join("") || `<div class="panel muted">該当する備品はありません</div>`}`;
+  $("iq").oninput = e => { S.iq = e.target.value; const p = e.target.selectionStart; drawItems(); const q = $("iq"); q.focus(); q.setSelectionRange(p, p); };
+}
+async function vItem(id){
+  if(!S.items){ view.innerHTML = `<div class="muted">読み込み中…</div>`; if(!await run(loadItemsA)) return; }
+  const isNew = id === "new";
+  const e = isNew ? {id:"", category:"", name_ja:"", name_en:"", keywords:"", location_ja:"", location_en:"", model:"", how_to_ja:"", how_to_en:"", notes_ja:"", notes_en:"", photo:"", location_photo:"", public:true} : S.items.find(x => x.id === id);
+  if(!e){ view.innerHTML = `<p><a href="#items">← 備品一覧</a></p><div class="panel">見つかりません</div>`; return; }
+  const fld = (k, label, ph) => `<label class="f" for="i_${k}">${label}</label><input class="i" id="i_${k}" value="${esc(e[k])}" placeholder="${esc(ph || "")}">`;
+  const ta = (k, label, ph) => `<label class="f" for="i_${k}">${label}</label><textarea class="i" id="i_${k}" placeholder="${esc(ph || "")}">${esc(e[k])}</textarea>`;
+  const cats = Object.keys(S.itemCats);
+  const phBox = (which, url, label) => `<div class="photo-edit" style="margin-top:10px">
+      <div class="ph">${url ? `<img src="${esc(url)}" alt="">` : label}</div>
+      <div class="grow">
+        <label class="btn ghost sm block filebtn" style="margin-bottom:8px">カメラで撮影<input type="file" accept="image/*" capture="environment" data-up="${which}"></label>
+        <label class="btn ghost sm block filebtn" style="margin-bottom:8px">写真を選ぶ<input type="file" accept="image/*" data-up="${which}"></label>
+        ${url ? `<button class="btn ghost sm block" data-del="${which}">写真を削除</button>` : ""}
+      </div></div>`;
+  view.innerHTML = `<p><a href="#items" class="muted">← 備品一覧</a></p><h1>${isNew ? "備品を追加" : esc(e.name_ja || e.name_en)}</h1>
+  <div class="panel">
+    <div class="grid2"><div>${fld("name_ja", "名前（日本語）", "ドライヤー")}</div><div>${fld("name_en", "名前（英語）", "Hair dryer")}</div></div>
+    <label class="f" for="i_category">カテゴリー</label>
+    <select class="i" id="i_category"><option value="">選んでください</option>${cats.map(c => `<option ${c === e.category ? "selected" : ""}>${esc(c)}</option>`).join("")}${e.category && !cats.includes(e.category) ? `<option selected>${esc(e.category)}</option>` : ""}</select>
+    ${fld("keywords", "検索キーワード（別の呼び方・英語など。スペース区切り）", "ヘアドライヤー hairdryer 髪")}
+    <div class="grid2"><div>${fld("location_ja", "場所（日本語）", "2階 洗面台の左の引き出し")}</div><div>${fld("location_en", "場所（英語）", "Upstairs, left drawer of the washbasin")}</div></div>
+    ${fld("model", "品番（任意）", "")}
+  </div>
+  <div class="panel">
+    ${ta("how_to_ja", "使い方（日本語・1行に1ステップ）", "電源ボタンを押します\n温度を選びます")}
+    ${ta("how_to_en", "使い方（英語・1行に1ステップ）", "Press the power button\nChoose the temperature")}
+    ${ta("notes_ja", "ご注意・補足（日本語・任意）", "")}
+    ${ta("notes_en", "ご注意・補足（英語・任意）", "")}
+    <p class="muted small">空欄の項目はゲストの画面に表示されません。</p>
+  </div>
+  <label class="check"><input type="checkbox" id="i_public" ${e.public ? "checked" : ""}>ゲストに公開する（検索に表示）</label>
+  <button class="btn block" id="iSave">保存</button>
+  ${isNew ? `<p class="muted small">写真は保存したあとに登録できます。</p>` : `
+  <div class="panel"><div class="name">写真</div><p class="muted small" style="margin:2px 0 0">備品そのもの・操作パネルなど</p>${phBox("photo", e.photo, "写真なし")}
+    <div class="name" style="margin-top:16px">置き場所の写真</div><p class="muted small" style="margin:2px 0 0">引き出しや棚を開けたところなど</p>${phBox("location", e.location_photo, "写真なし")}</div>
+  <button class="btn danger block" id="iDel" style="margin-top:6px">この備品を削除</button>
+  <p class="muted small">最終更新 ${esc(e.updated_at || "")} ${esc(e.updated_by || "")}</p>`}`;
+  const v = k => $("i_" + k).value;
+  $("iSave").onclick = () => run(async () => {
+    const d = {id:e.id || undefined, public:$("i_public").checked};
+    ["name_ja","name_en","category","keywords","location_ja","location_en","model","how_to_ja","how_to_en","notes_ja","notes_en"].forEach(k => d[k] = v(k));
+    const r = await api("item_save", {item:d});
+    await loadItemsA(); toast("保存しました");
+    if(isNew) location.hash = "item/" + r.id; else vItem(r.id);
+  });
+  view.querySelectorAll("[data-up]").forEach(inp => inp.onchange = () => run(async () => {
+    const f = inp.files[0]; if(!f) return;
+    const data = await compressImage(f);
+    await api("item_photo", {id:e.id, which:inp.dataset.up, data});
+    await loadItemsA(); toast("写真を保存しました"); vItem(e.id);
+  }));
+  view.querySelectorAll("[data-del]").forEach(b => b.onclick = () => confirm("写真を削除しますか？") && run(async () => { await api("item_photo_delete", {id:e.id, which:b.dataset.del}); await loadItemsA(); vItem(e.id); }));
+  const del = $("iDel"); if(del) del.onclick = () => confirm("「" + (e.name_ja || e.name_en) + "」を削除しますか？") && run(async () => { await api("item_delete", {id:e.id}); await loadItemsA(); toast("削除しました"); location.hash = "items"; });
 }
 
 /* ---------- 設定 ---------- */

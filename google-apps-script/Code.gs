@@ -23,7 +23,9 @@ const SCHEMA = {
   StockLog: ['log_id', 'at', 'wine_id', 'wine_name', 'delta', 'before', 'after', 'reason', 'by', 'undone'],
   Settings: ['key', 'value', 'note'],
   Staff: ['name', 'role', 'pass_hash', 'salt', 'active', 'created_at'],
-  Audit: ['at', 'by', 'action', 'detail']
+  Audit: ['at', 'by', 'action', 'detail'],
+  Items: ['id', 'category', 'name_ja', 'name_en', 'keywords', 'location_ja', 'location_en', 'model', 'how_to_ja', 'how_to_en',
+    'notes_ja', 'notes_en', 'photo_url', 'location_photo_url', 'public', 'sort', 'photo_id', 'location_photo_id', 'updated_at', 'updated_by']
 };
 
 const STATUSES = ['New Request', 'Checking Availability', 'Awaiting Guest Confirmation', 'Confirmed', 'Awaiting Payment',
@@ -59,6 +61,10 @@ const DEFAULT_SETTINGS = [
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.code || p.error) return oauthCallback_(p);
+  if (p.action === 'items') {
+    try { return json_({ ok: true, data: publicItems_() }); }
+    catch (err) { return json_({ ok: false, error: 'unavailable' }); }
+  }
   if (p.action === 'menu') {
     try { return json_({ ok: true, data: publicMenu_() }); }
     catch (err) { return json_({ ok: false, error: 'unavailable' }); }
@@ -112,13 +118,19 @@ const ADMIN = {
   square_status: squareStatus_,
   square_auth_url: squareAuthUrl_,
   square_location: squareLocation_,
-  square_disconnect: squareDisconnect_
+  square_disconnect: squareDisconnect_,
+  items_list: itemsList_,
+  item_save: itemSave_,
+  item_delete: itemDelete_,
+  item_photo: itemPhoto_,
+  item_photo_delete: itemPhotoDelete_
 };
 const OWNER_ONLY = { settings_save: 1, staff_list: 1, staff_save: 1, square_auth_url: 1, square_location: 1, square_disconnect: 1, wine_delete: 1 };
 
 function route_(req) {
   const a = String(req.action || '');
   if (a === 'menu') return publicMenu_();
+  if (a === 'items') return publicItems_();
   if (a === 'order') return createOrder_(req);
   if (a === 'login') return login_(req);
   const user = auth_(req.token);
@@ -783,6 +795,128 @@ function wineDelete_(req, user) {
     return true;
   });
 }
+/* =========================================================
+   備品・設備（Items シート）
+   スプレッドシートで直接編集しても、管理画面から編集してもOK
+   使い方（how_to）は1行に1ステップ
+   ========================================================= */
+const ITEM_CATS = { 'キッチン': 'Kitchen', 'リビング': 'Living room', 'ダイニング': 'Dining', '寝室': 'Bedroom', 'バス・洗面': 'Bath & washroom',
+  'トイレ': 'Toilet', '洗濯': 'Laundry', '清掃': 'Cleaning', '暖房・空調': 'Heating & air', 'ネット・電気': 'Internet & power',
+  '屋外': 'Outdoors', 'ゴミ': 'Rubbish', '安全・救急': 'Safety & first aid', 'その他': 'Other' };
+function driveImg_(u) {
+  u = String(u || '').trim();
+  if (!u) return '';
+  const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([A-Za-z0-9_-]{20,})/);
+  if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1200';
+  return /^https:\/\//.test(u) ? u : '';
+}
+function itemOut_(r, admin) {
+  const o = {
+    id: String(r.id), category: String(r.category), category_en: ITEM_CATS[String(r.category)] || String(r.category),
+    name_ja: String(r.name_ja), name_en: String(r.name_en), keywords: String(r.keywords),
+    location_ja: String(r.location_ja), location_en: String(r.location_en), model: String(r.model),
+    how_to_ja: String(r.how_to_ja), how_to_en: String(r.how_to_en), notes_ja: String(r.notes_ja), notes_en: String(r.notes_en),
+    photo: driveImg_(r.photo_url), location_photo: driveImg_(r.location_photo_url), sort: num_(r.sort)
+  };
+  if (admin) { o.public = bool_(r.public); o.updated_at = String(r.updated_at); o.updated_by = String(r.updated_by); }
+  return o;
+}
+function itemsSorted_() {
+  const cats = Object.keys(ITEM_CATS);
+  const ci = c => { const i = cats.indexOf(String(c)); return i < 0 ? 99 : i; };
+  return readAll_('Items').filter(r => String(r.id) && (String(r.name_ja) || String(r.name_en)))
+    .sort((a, b) => ci(a.category) - ci(b.category) || num_(a.sort) - num_(b.sort));
+}
+function publicItems_() {
+  return { items: itemsSorted_().filter(r => bool_(r.public)).map(r => itemOut_(r, false)), categories: ITEM_CATS };
+}
+function itemsList_() {
+  return { items: itemsSorted_().map(r => itemOut_(r, true)), categories: ITEM_CATS };
+}
+function itemSave_(req, user) {
+  const d = req.item || {};
+  return lock_(() => {
+    const rows = readAll_('Items');
+    let r;
+    if (d.id) { r = rows.find(x => String(x.id) === String(d.id)); if (!r) fail_('備品が見つかりません', 'not_found'); }
+    else r = { id: 'i' + Utilities.getUuid().replace(/-/g, '').slice(0, 8), public: 'TRUE', sort: rows.reduce((m, x) => Math.max(m, num_(x.sort)), 0) + 10 };
+    ['category', 'name_ja', 'name_en', 'location_ja', 'location_en', 'model'].forEach(k => { if (d[k] !== undefined) r[k] = clean_(d[k], 160); });
+    ['keywords'].forEach(k => { if (d[k] !== undefined) r[k] = clean_(d[k], 500); });
+    ['how_to_ja', 'how_to_en', 'notes_ja', 'notes_en'].forEach(k => { if (d[k] !== undefined) r[k] = String(d[k] == null ? '' : d[k]).replace(/\r/g, '').slice(0, 4000); });
+    if (d.public !== undefined) r.public = d.public ? 'TRUE' : 'FALSE';
+    if (!String(r.name_ja || '') && !String(r.name_en || '')) fail_('名前を入力してください');
+    r.updated_at = now_(); r.updated_by = user.name;
+    writeRow_('Items', r);
+    audit_(user, 'item_save', r.id + ' ' + (r.name_ja || r.name_en));
+    return itemOut_(r, true);
+  });
+}
+function itemDelete_(req, user) {
+  return lock_(() => {
+    const r = readAll_('Items').find(x => String(x.id) === String(req.id));
+    if (!r) fail_('備品が見つかりません', 'not_found');
+    ['photo_id', 'location_photo_id'].forEach(k => { if (String(r[k])) { try { DriveApp.getFileById(String(r[k])).setTrashed(true); } catch (e) { } } });
+    sheet_('Items').deleteRow(r._row);
+    audit_(user, 'item_delete', r.id + ' ' + r.name_ja);
+    return true;
+  });
+}
+function itemPhoto_(req, user) {
+  const which = req.which === 'location' ? 'location_' : '';
+  const data = String(req.data || '');
+  if (!data || data.length > 4 * 1024 * 1024) fail_('写真のサイズが大きすぎます');
+  const bytes = Utilities.base64Decode(data);
+  return lock_(() => {
+    const r = readAll_('Items').find(x => String(x.id) === String(req.id));
+    if (!r) fail_('備品が見つかりません', 'not_found');
+    const file = photoFolder_().createFile(Utilities.newBlob(bytes, 'image/jpeg', 'item-' + r.id + '-' + which + Date.now() + '.jpg'));
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    if (String(r[which + 'photo_id'])) { try { DriveApp.getFileById(String(r[which + 'photo_id'])).setTrashed(true); } catch (e) { } }
+    r[which + 'photo_id'] = file.getId();
+    r[which + 'photo_url'] = 'https://lh3.googleusercontent.com/d/' + file.getId() + '=w1200';
+    r.updated_at = now_(); r.updated_by = user.name;
+    writeRow_('Items', r);
+    return itemOut_(r, true);
+  });
+}
+function itemPhotoDelete_(req, user) {
+  const which = req.which === 'location' ? 'location_' : '';
+  return lock_(() => {
+    const r = readAll_('Items').find(x => String(x.id) === String(req.id));
+    if (!r) fail_('備品が見つかりません', 'not_found');
+    if (String(r[which + 'photo_id'])) { try { DriveApp.getFileById(String(r[which + 'photo_id'])).setTrashed(true); } catch (e) { } }
+    r[which + 'photo_id'] = ''; r[which + 'photo_url'] = '';
+    r.updated_at = now_(); r.updated_by = user.name;
+    writeRow_('Items', r);
+    return itemOut_(r, true);
+  });
+}
+const ITEM_SEED = [
+  ['wifi', 'ネット・電気', 'Wi-Fiルーター', 'Wi-Fi router', 'wifi ワイファイ ネット インターネット internet ルーター router 電波', '', '', '',
+    'ネットワーク「theblackresidence5G」を選び、パスワード「blacknet」を入力します。\nつながらない場合は、ルーターの電源を抜いて30秒後に差し直してください。',
+    'Select the network “theblackresidence5G” and enter the password “blacknet”.\nIf it won’t connect, unplug the router, wait 30 seconds and plug it back in.', 'TRUE'],
+  ['heating', '暖房・空調', '暖房', 'Heating', 'ヒーター エアコン 床暖房 heater heating aircon air conditioner 寒い cold 温度', '', '', '', '', '', 'TRUE'],
+  ['oven', 'キッチン', 'オーブン', 'Oven', 'レンジ 電子レンジ microwave グリル grill トースター toaster', 'キッチン', 'Kitchen', '', '', '', 'TRUE'],
+  ['washer', '洗濯', '洗濯乾燥機', 'Washer-dryer', '洗濯機 乾燥機 洗剤 detergent washer dryer laundry ランドリー', '', '', '', '', '', 'TRUE'],
+  ['kitchen', 'キッチン', 'キッチン家電', 'Kitchen appliances', '冷蔵庫 fridge コンロ stove IH 食洗機 dishwasher ケトル kettle', 'キッチン', 'Kitchen', '', '', '', 'TRUE'],
+  ['breaker', 'ネット・電気', 'ブレーカー', 'Circuit breaker', '停電 電気 power outage blackout 分電盤', '', '', '', '', '', 'TRUE'],
+  ['garbage', 'ゴミ', 'ゴミの分別', 'Rubbish sorting', 'ごみ ゴミ箱 分別 garbage trash rubbish recycle 資源', '', '', '', '', '', 'TRUE'],
+  ['dryer', 'バス・洗面', 'ドライヤー', 'Hair dryer', 'ヘアドライヤー hairdryer hair dryer', '', '', '', '', '', 'FALSE'],
+  ['vacuum', '清掃', '掃除機', 'Vacuum cleaner', 'そうじき vacuum hoover クリーナー', '', '', '', '', '', 'FALSE'],
+  ['iron', '洗濯', 'アイロン・アイロン台', 'Iron & ironing board', 'アイロン iron', '', '', '', '', '', 'FALSE'],
+  ['tp', 'トイレ', 'トイレットペーパーの予備', 'Spare toilet paper', 'ペーパー toilet paper ロール', '', '', '', '', '', 'FALSE'],
+  ['firstaid', '安全・救急', '救急箱', 'First-aid kit', '絆創膏 ばんそうこう 薬 first aid plaster bandage medicine', '', '', '', '', '', 'FALSE'],
+  ['flashlight', '安全・救急', '懐中電灯', 'Flashlight', 'ライト 電灯 torch flashlight 停電', '', '', '', '', '', 'FALSE'],
+  ['glasses', 'キッチン', 'ワイングラス', 'Wine glasses', 'グラス glass シャンパングラス champagne', '', '', '', '', '', 'FALSE'],
+  ['opener', 'キッチン', 'ワインオープナー・栓抜き', 'Corkscrew & bottle opener', 'オープナー コルク 栓抜き corkscrew opener', '', '', '', '', '', 'FALSE'],
+  ['blanket', '寝室', '毛布・掛け布団の予備', 'Spare blankets', '毛布 ブランケット 布団 blanket duvet 寒い', '', '', '', '', '', 'FALSE'],
+  ['umbrella', 'その他', '傘', 'Umbrellas', 'かさ umbrella 雨 rain', '', '', '', '', '', 'FALSE']
+];
+function seedItems_() {
+  if (readAll_('Items').length) return;
+  ITEM_SEED.forEach((x, i) => writeRow_('Items', { id: x[0], category: x[1], name_ja: x[2], name_en: x[3], keywords: x[4], location_ja: x[5], location_en: x[6], model: x[7], how_to_ja: x[8], how_to_en: x[9], public: x[10], sort: (i + 1) * 10, updated_at: now_(), updated_by: 'setup' }));
+}
+
 function photoFolder_() {
   const id = prop_('PHOTO_FOLDER_ID');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) { } }
@@ -1172,6 +1306,7 @@ function setup() {
     else if (missing.length) s.getRange(1, cur.length + 1, 1, missing.length).setValues([missing]);
     s.setFrozenRows(1);
   });
+  seedItems_();
   if (readAll_('Categories').length === 0) {
     [['champagne', 'Champagne', 'シャンパーニュ'], ['sparkling', 'Sparkling Wine', 'スパークリングワイン'], ['white', 'White Wine', '白ワイン'],
       ['red', 'Red Wine', '赤ワイン'], ['rose', 'Rosé Wine', 'ロゼワイン']].forEach((c, i) => writeRow_('Categories', { id: c[0], label: c[1], label_ja: c[2], sort: (i + 1) * 10 }));
