@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guest Guide">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>THE BLACK RESIDENCE Guest Guide</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F2F0; --surface:#FFFFFF; --band:#E4E4E2; --ink:#1F1F1F; --sub:#6B6B68;
+  --line:#D9D9D6; --gold:#8E7D24; --accent:#2B2B2B; --accent-ink:#FFFFFF; --warn:#7A4B12; --warn-bg:#F6EEDC;
+  --display:"Gilda Display","Didot","Bodoni 72",Georgia,serif;
+  --body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1B1B1A; --surface:#252524; --band:#2E2E2C; --ink:#EDEDEA; --sub:#A3A39E;
+    --line:#3A3A38; --gold:#C9B458; --accent:#EDEDEA; --accent-ink:#1B1B1A; --warn:#E9C78A; --warn-bg:#3A3122;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1B1B1A; --surface:#252524; --band:#2E2E2C; --ink:#EDEDEA; --sub:#A3A39E;
+  --line:#3A3A38; --gold:#C9B458; --accent:#EDEDEA; --accent-ink:#1B1B1A; --warn:#E9C78A; --warn-bg:#3A3122;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:540px;margin:0 auto;padding:0 20px 120px;position:relative}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none}
+.mark .br{font-family:var(--display);font-size:26px;line-height:1;letter-spacing:-2px}
+.mark .br .b{display:inline-block;transform:scaleX(-1)}
+.mark .nm{font-size:10px;letter-spacing:.35em}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--sub)}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+/* hero with the grey band from the printed guide */
+.hero{position:relative;text-align:center;padding:36px 0 30px;margin:0 -20px}
+.hero::before{content:"";position:absolute;inset:0 calc(50% - 70px);background:var(--band);z-index:0}
+.hero > *{position:relative;z-index:1}
+.hero h1{font-family:var(--display);font-weight:400;color:var(--gold);font-size:clamp(40px,12vw,58px);line-height:1;margin:18px 0 6px;letter-spacing:.01em}
+.hero .house{font-size:11px;letter-spacing:.42em;margin:0}
+.hero .bigmark{font-family:var(--display);font-size:64px;line-height:1;letter-spacing:-6px}
+.hero .bigmark .b{display:inline-block;transform:scaleX(-1)}
+.hero p.lead{margin:22px auto 0;max-width:30em;padding:0 28px;font-size:14px;color:var(--sub)}
+.hero p.lead2{margin-top:12px;font-size:13px}
+
+/* search */
+.search{position:relative;margin:22px 0 8px}
+.search input{width:100%;padding:14px 16px 14px 44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:16px}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--sub)}
+.results{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:6px;overflow:hidden}
+.results a{display:block;padding:12px 16px;text-decoration:none;border-top:1px solid var(--line)}
+.results a:first-child{border-top:0}
+.results .r-name{font-weight:500}
+.results .r-loc{font-size:13px;color:var(--sub)}
+.results .empty{padding:12px 16px;color:var(--sub);font-size:14px}
+
+/* menu */
+.group{margin-top:28px}
+.group h2{font-family:var(--display);font-weight:400;font-size:20px;color:var(--gold);margin:0 0 8px}
+.menu{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:14px;border:1px solid var(--line)}
+.menu li + li{border-top:1px solid var(--line)}
+.menu a{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;text-decoration:none;gap:12px}
+.menu .en{font-family:var(--display);font-size:15px;letter-spacing:.04em}
+.menu .ja{font-size:13px;color:var(--sub)}
+.menu .chev{width:8px;height:8px;border-right:1.5px solid var(--sub);border-top:1.5px solid var(--sub);transform:rotate(45deg);flex:none}
+.menu .tag{font-size:11px;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:0 8px;margin-left:8px;white-space:nowrap}
+
+.sos-menu{margin-top:18px;border-color:var(--ink)}
+.sos-menu .en{color:var(--ink)}
+/* page */
+.back{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;cursor:pointer;color:var(--sub);font-size:14px}
+.back::before{content:"";width:8px;height:8px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.page-title{font-family:var(--display);font-weight:400;color:var(--gold);font-size:34px;line-height:1.15;margin:14px 0 2px}
+.page-sub{color:var(--sub);font-size:14px;margin:0 0 20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.panel h3{font-size:16px;margin:0 0 6px;font-weight:700}
+.panel p{margin:0 0 8px}
+.panel p:last-child{margin-bottom:0}
+.muted{color:var(--sub);font-size:14px}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}
+.kv dt{color:var(--sub);font-size:14px}
+.kv dd{margin:0;word-break:break-all}
+.ph{color:var(--gold)}
+ul.plain{margin:6px 0 0;padding-left:1.2em}
+ol.steps{margin:6px 0 0;padding-left:1.4em}
+ol.steps li{margin-bottom:4px}
+
+/* buttons & forms */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:12px 20px;border-radius:10px;cursor:pointer;font-weight:500;text-decoration:none;min-height:46px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+label.f{display:block;margin:14px 0 4px;font-size:14px;font-weight:500}
+label.f .req{color:var(--gold);font-weight:400;margin-left:6px;font-size:12px}
+input.i,select.i,textarea.i{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea.i{min-height:110px;resize:vertical}
+.err{color:#B3261E;font-size:13px;margin-top:4px}
+:root[data-theme="dark"] .err{color:#F2B8B5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#F2B8B5}}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px}
+.check input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--gold)}
+.choice{display:grid;gap:8px;margin-top:6px}
+.choice label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--bg)}
+.choice input{margin-top:5px;accent-color:var(--gold)}
+.choice label:has(input:checked){border-color:var(--gold)}
+.choice .c-t{font-weight:500}
+.choice .c-d{font-size:13px;color:var(--sub)}
+
+/* tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 4px;padding-bottom:4px}
+.tabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;white-space:nowrap;cursor:pointer;font-family:var(--display);letter-spacing:.04em;font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* wine */
+.wine{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.wine:first-child{border-top:0}
+.wine .w-n{font-weight:500}
+.wine .w-d{font-size:13px;color:var(--sub)}
+.wine .w-p{font-size:14px;margin-top:2px}
+.qty{display:flex;align-items:center;gap:6px;flex:none;align-self:center}
+.qty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px;line-height:1}
+.qty span{min-width:20px;text-align:center}
+.cartbar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);z-index:20}
+.cartbar .in{max-width:540px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+/* signature */
+.sig{border:1px dashed var(--sub);border-radius:10px;background:var(--bg);touch-action:none;width:100%;height:180px;display:block}
+.photo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo label{border:1px dashed var(--sub);border-radius:10px;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--sub);cursor:pointer;overflow:hidden;position:relative;background:var(--bg)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.stepper{display:flex;gap:6px;margin:6px 0 4px}
+.stepper span{flex:1;height:3px;border-radius:2px;background:var(--line)}
+.stepper span.on{background:var(--gold)}
+.terms{max-height:300px;overflow:auto;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.terms h4{margin:12px 0 4px;font-size:14px}
+.terms h4:first-child{margin-top:0}
+
+/* stars */
+.stars{display:flex;gap:4px}
+.stars button{background:none;border:0;font-size:30px;line-height:1;cursor:pointer;color:var(--line);padding:2px}
+.stars button.on{color:var(--gold)}
+
+/* bottom bar */
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));z-index:10}
+.dock .in{max-width:540px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dock .btn{min-height:44px;padding:8px 12px;font-size:14px}
+.dock .sos{background:transparent;color:var(--ink);border-color:var(--line)}
+
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--surface);width:100%;max-width:540px;border-radius:18px 18px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+.telrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.telrow:first-of-type{border-top:0}
+.telrow small{display:block;color:var(--sub);font-size:12px}
+.telrow a{flex:none;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
+
+.done{text-align:center;padding:40px 10px}
+.done .seal{font-family:var(--display);font-size:44px;color:var(--gold)}
+.proto{font-size:12px;color:var(--sub);text-align:center;margin-top:30px}
+.copy{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;cursor:pointer;margin-left:8px}
+.logo{color:var(--ink);display:block}
+.logo.mk{height:30px;width:26px}
+.hero .lockup{width:min(60vw,240px);height:auto;margin:0 auto}
+.gifts{display:grid;gap:14px;margin-top:14px}
+@media (min-width:560px){.gifts{grid-template-columns:repeat(3,1fr)}}
+.giftcard{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.giftcard .ill svg,.gift-hero svg{display:block;width:100%;height:auto}
+.giftcard .gc{padding:12px 14px;line-height:1.5}
+.giftcard .gc b{font-family:var(--display);font-weight:400;font-size:17px}
+.giftcard .gc .muted{font-size:13px}
+.gift-hero{border-radius:16px;overflow:hidden;margin-top:10px}
+.g-tag{font-family:var(--display);color:var(--gold);font-size:18px;margin:0}
+.g-lead{font-size:17px;margin:6px 0 4px}
+.g-uses{font-size:18px;letter-spacing:.06em}
+.ing{display:grid;grid-template-columns:1fr;gap:2px;margin:8px 0 0}
+.ing dt{font-weight:500;margin-top:8px}
+.ing dd{margin:0;color:var(--sub);font-size:14px}
+.g-foot{text-align:center;font-family:var(--display);font-size:18px;margin:26px 0 8px}
+.g-foot span{font-family:var(--body);font-size:12px;color:var(--sub)}
+.only-ipad{display:none}
+.fast{border-color:var(--gold)}
+.qrs{display:flex;gap:24px;margin-top:10px}
+.qrs figure{margin:0;text-align:center}
+.qrs .qr{width:130px;height:130px;display:block;border-radius:6px}
+.qrs .qr-ph{display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px dashed var(--sub);color:var(--gold);font-size:12px;text-align:center}
+.qrs figcaption{font-size:13px;margin-top:4px}
+@media (min-width:700px){.only-ipad{display:block}.only-phone{display:none}}
+.qrbox{display:none}
+@media (min-width:700px){
+  .qrbox{display:flex;gap:22px;align-items:center;margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+  .qrbox .qr{width:120px;height:120px;flex:none;border-radius:6px}
+  .qrbox h3{font-size:16px;margin:0 0 4px}
+}
+/* iPad layout */
+@media (min-width:700px){
+  body{font-size:17px}
+  .wrap{max-width:920px;padding:0 40px 140px}
+  .hero{margin:0 -40px;padding:56px 0 44px}
+  .hero::before{inset:0 calc(50% - 110px)}
+  .hero .lockup{width:320px}
+  .hero h1{font-size:76px}
+  .hero p.lead{font-size:16px}
+  .search{max-width:640px;margin:28px auto 8px}
+  .groups{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+  .menu a{padding:18px 20px;min-height:72px}
+  #app.page{max-width:680px;margin:0 auto}
+  .page-title{font-size:44px}
+  .photo label{min-height:180px}
+  .sig{height:240px}
+  .dock .in,.cartbar .in{max-width:920px}
+  .dock .btn{min-height:52px;font-size:16px}
+  .sheet{align-items:center}
+  .sheet .box{border-radius:18px;max-width:600px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .hero h1{animation:rise .9s ease-out both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+/* wine menu (spreadsheet) */
+.wm-intro{text-align:center;padding:6px 8px 4px;margin:4px 0 10px}
+.wm-kicker{font-family:var(--display);color:var(--gold);font-size:22px;letter-spacing:.04em;margin:0 0 6px}
+.wm-lead{margin:0 auto 10px;max-width:32em;font-size:15px}
+.wm-hours{font-family:var(--display);letter-spacing:.06em;font-size:15px;margin:0 0 10px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:inline-block;min-width:60%}
+.wm-small{font-size:12.5px;color:var(--sub);margin:0 auto 4px;max-width:34em}
+.wm-closed{text-align:center}
+.wm-provider{font-size:12px;color:var(--sub);text-align:center;margin:18px 0 0}
+.wlist{display:grid;gap:14px;margin-top:12px}
+.wcard{display:grid;grid-template-columns:104px 1fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.wcard.is-off .wc-img,.wcard.is-off .wc-name{opacity:.55}
+.wc-img{background:var(--band);display:flex;align-items:center;justify-content:center;min-height:150px}
+.wc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.wc-ph{color:var(--sub);width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.wc-ph svg{width:30px;height:auto;opacity:.6}
+.wc-body{padding:14px 14px 12px 16px;display:flex;flex-direction:column;min-width:0}
+.wc-badge{align-self:flex-start;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:0 8px;margin-bottom:6px}
+.wc-name{font-family:var(--display);font-weight:400;font-size:18px;line-height:1.3;margin:0 0 4px}
+.wc-meta{font-size:12.5px;color:var(--sub);line-height:1.55}
+.wc-desc{font-size:13.5px;margin:8px 0 0;line-height:1.65}
+.wc-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px}
+.wc-price{font-family:var(--display);font-size:18px;letter-spacing:.02em}
+.wc-av{display:block;font-size:12px;color:var(--sub)}
+.wc-soldout,.wc-unavailable{color:var(--warn)}
+.choice-row{grid-template-columns:repeat(4,1fr)}
+.choice-row label{justify-content:center;padding:10px 6px;font-size:14px}
+.choice-row input{position:absolute;opacity:0;width:1px;height:1px}
+@media (max-width:420px){.choice-row{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:700px){
+  .wcard{grid-template-columns:150px 1fr}
+  .wc-img{min-height:200px}
+  .wc-name{font-size:20px}
+}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#" aria-label="THE BLACK RESIDENCE">
+      <svg class="logo mk" viewBox="100 70 1075 1225" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M404.5,1279.3C402.9,1279.1 396.6,1278.2 390.5,1277.4C379.0,1275.7 366.4,1274.5 347.0,1273.1C334.9,1272.3 327.5,1270.4 306.7,1262.9C300.8,1260.7 295.3,1259.0 294.5,1259.0C293.7,1259.0 288.2,1257.3 282.3,1255.1C276.4,1253.0 268.4,1250.3 264.6,1249.1C260.5,1247.7 253.5,1244.1 247.6,1240.3C242.0,1236.7 235.9,1232.7 234.0,1231.5C232.1,1230.3 228.0,1227.0 225.0,1224.3C222.0,1221.6 217.2,1218.0 214.5,1216.5C207.3,1212.3 203.2,1208.6 197.2,1200.6C194.3,1196.7 188.6,1190.1 184.7,1185.9C160.9,1160.6 160.4,1159.9 143.1,1125.0C132.3,1103.2 129.1,1096.0 128.1,1090.5C127.4,1086.7 125.6,1078.8 124.0,1073.0C120.9,1062.2 116.2,1043.5 112.9,1029.5C111.9,1025.1 111.0,1018.4 111.0,1014.6C111.0,1010.7 110.6,1004.0 110.0,999.6C109.5,995.1 108.6,987.2 108.0,982.0C106.7,971.5 104.7,940.6 104.7,932.0C104.7,922.8 106.9,889.8 107.9,884.5C108.5,881.8 108.9,875.3 108.9,870.2C109.0,865.1 109.5,857.6 110.0,853.7C112.7,834.4 113.3,831.1 115.2,825.1C116.3,821.6 118.4,813.2 120.0,806.6C125.5,782.6 129.1,771.0 134.4,759.8C137.4,753.6 140.3,746.3 140.9,743.7C141.6,741.0 145.7,731.6 150.1,722.7C158.1,706.8 158.4,706.4 169.9,694.6C176.4,687.9 185.2,677.8 189.5,672.0C199.4,658.8 208.6,649.5 217.5,643.7C228.1,636.9 230.8,633.2 228.9,628.3C228.4,626.8 220.6,618.2 211.7,609.0C196.4,593.4 192.8,588.9 180.8,570.0C178.9,567.0 176.7,562.7 176.0,560.5C175.3,558.3 171.4,549.9 167.4,541.9C162.7,532.4 159.8,525.2 159.0,521.2C158.4,517.8 157.0,513.0 155.8,510.3C154.7,507.7 153.1,502.9 152.3,499.5C151.6,496.2 150.1,491.2 149.0,488.5C146.1,480.9 143.0,466.5 143.0,460.2C143.0,457.1 142.0,448.9 140.9,442.0C136.2,412.5 135.7,371.7 140.0,348.5C140.5,345.8 140.9,339.1 140.9,333.7C141.0,323.3 146.8,292.9 151.1,280.5C155.9,266.5 156.9,263.0 158.4,254.5C160.5,243.0 176.9,208.7 184.2,200.5C186.7,197.8 190.2,192.8 192.0,189.5C196.5,181.4 236.3,141.4 247.1,134.3C259.4,126.0 303.7,104.3 310.8,103.0C314.2,102.4 319.3,100.9 322.3,99.5C325.3,98.2 330.4,96.7 333.6,96.1C336.8,95.5 345.1,93.4 352.0,91.5C364.7,88.0 374.2,86.6 395.3,85.0C401.8,84.5 407.5,83.8 408.0,83.5C412.2,80.9 445.2,80.5 640.0,80.5C842.9,80.5 859.7,80.7 875.0,84.0C877.5,84.5 884.1,84.9 889.7,85.0C903.0,85.0 922.1,89.2 959.4,100.4C964.2,101.8 971.1,103.5 974.7,104.0C983.3,105.4 1017.2,122.2 1023.9,128.5C1026.4,130.8 1031.2,134.2 1034.5,136.1C1043.3,140.9 1082.6,180.4 1090.2,192.0C1100.9,208.4 1102.7,211.5 1104.0,215.5C1104.7,217.7 1108.6,226.1 1112.6,234.1C1117.3,243.6 1120.2,250.8 1121.0,254.8C1121.6,258.2 1123.0,263.0 1124.2,265.7C1125.3,268.3 1126.9,273.1 1127.7,276.5C1128.4,279.8 1129.9,284.8 1131.0,287.5C1133.9,295.1 1137.0,309.5 1137.0,315.8C1137.0,318.9 1138.0,327.1 1139.1,334.0C1143.8,363.5 1144.3,404.3 1140.0,427.5C1139.5,430.2 1139.1,436.9 1139.1,442.3C1139.0,452.7 1133.2,483.1 1128.9,495.5C1124.1,509.5 1123.1,513.0 1121.6,521.5C1119.5,533.0 1103.1,567.3 1095.8,575.5C1093.3,578.2 1089.8,583.2 1088.0,586.5C1083.5,594.6 1043.7,634.6 1032.9,641.7C1020.6,650.0 976.3,671.7 969.2,673.0C965.8,673.6 960.7,675.1 957.8,676.4C954.9,677.7 948.7,679.5 944.1,680.4C934.4,682.4 921.2,686.5 918.9,688.3C914.3,691.8 914.5,693.4 920.9,706.9C924.3,714.0 927.0,720.3 927.0,720.9C927.0,723.4 936.4,745.8 943.5,760.1C947.6,768.5 951.0,776.0 951.0,776.7C951.0,779.4 960.1,801.3 967.4,815.9C972.1,825.6 975.1,832.8 975.5,836.0C976.0,839.5 979.7,848.3 987.5,864.1C995.3,879.8 999.0,888.6 999.5,892.1C1000.0,895.5 1003.8,904.3 1011.5,920.1C1019.3,935.9 1023.0,944.6 1023.5,948.1C1024.0,951.4 1026.9,958.6 1031.7,968.4C1039.2,983.4 1041.6,989.1 1047.0,1004.5C1048.6,1008.9 1052.8,1018.6 1056.4,1026.0C1060.0,1033.4 1063.0,1040.1 1063.0,1040.8C1063.0,1043.4 1072.2,1065.5 1079.5,1080.1C1083.6,1088.5 1087.0,1096.0 1087.0,1096.7C1087.0,1099.4 1096.1,1121.3 1103.4,1135.9C1108.1,1145.6 1111.1,1152.8 1111.5,1156.0C1112.0,1159.5 1115.7,1168.3 1123.5,1184.0C1130.9,1199.0 1135.0,1208.5 1135.4,1211.7C1135.8,1214.8 1140.1,1224.7 1147.5,1240.0C1159.8,1265.2 1161.6,1270.9 1158.6,1275.4C1155.7,1279.9 1152.3,1280.1 1099.2,1279.8C1040.5,1279.4 1045.2,1280.4 1038.1,1267.1C1033.6,1258.6 1030.1,1250.1 1024.9,1235.3C1023.4,1230.8 1019.1,1221.1 1015.4,1213.8C1011.7,1206.5 1007.0,1195.3 1005.0,1189.0C1002.9,1182.6 997.6,1170.0 993.1,1161.0C988.6,1152.0 985.0,1144.0 985.0,1143.3C985.0,1140.6 975.9,1118.7 968.6,1104.1C963.9,1094.4 960.9,1087.2 960.5,1084.0C960.0,1080.5 956.3,1071.7 948.5,1055.9C940.7,1040.2 937.0,1031.4 936.5,1027.9C936.0,1024.5 932.2,1015.7 924.5,999.9C916.7,984.1 913.0,975.4 912.5,971.9C912.0,968.6 909.1,961.4 904.3,951.6C896.8,936.5 894.4,930.7 888.9,915.3C887.4,910.8 883.1,901.1 879.4,893.8C875.7,886.5 871.0,875.3 869.0,869.0C866.9,862.6 861.6,850.0 857.1,841.0C852.6,832.0 849.0,824.0 849.0,823.3C849.0,820.6 839.9,798.7 832.6,784.1C827.9,774.4 824.9,767.2 824.5,764.0C824.0,760.5 820.3,751.7 812.5,736.0C806.1,723.0 801.0,711.2 800.6,708.8C799.8,703.2 796.7,698.2 793.4,697.0C791.9,696.4 772.9,696.0 746.5,696.0L702.1,696.0L699.3,698.4L696.5,700.8L696.0,987.4L695.5,1274.0L692.7,1276.7L690.0,1279.5L548.7,1279.6C471.1,1279.7 406.1,1279.5 404.5,1279.3ZM581.1,1165.1L584.0,1162.2L584.0,932.0L584.0,701.8L581.0,698.8L577.9,695.8L480.2,696.3C374.7,696.8 378.5,696.7 352.4,702.5C345.9,704.0 338.5,706.2 335.8,707.6C333.2,708.9 327.9,710.7 324.0,711.5C311.6,714.1 287.4,728.7 273.7,741.9C268.3,747.0 258.2,759.8 255.8,764.5C254.9,766.1 252.1,770.2 249.6,773.4C246.5,777.5 244.3,781.7 242.9,786.4C241.7,790.3 239.0,797.0 236.9,801.2C234.8,805.4 232.3,812.4 231.4,816.7C230.5,821.0 229.5,825.1 229.1,826.0C228.6,826.8 227.3,832.0 226.0,837.5C224.8,843.0 222.8,850.6 221.7,854.5C220.5,858.8 219.4,866.5 218.9,874.5C218.5,881.6 217.7,894.2 217.0,902.5C214.7,933.7 217.1,983.7 222.0,1009.0C224.5,1021.7 226.2,1028.9 227.5,1032.5C228.4,1034.7 229.8,1041.5 230.9,1047.5C232.6,1057.9 233.3,1059.6 243.0,1078.9C252.6,1098.3 253.7,1099.9 261.9,1108.5C266.6,1113.6 273.4,1120.9 276.9,1124.9C281.7,1130.4 284.9,1132.9 290.4,1135.7C294.3,1137.6 299.7,1141.0 302.4,1143.1C305.1,1145.3 309.8,1147.7 312.9,1148.7C316.0,1149.5 322.4,1151.8 327.2,1153.6C332.0,1155.5 336.7,1157.0 337.7,1157.0C338.7,1157.0 343.3,1158.6 348.0,1160.6C355.8,1163.8 357.8,1164.2 371.5,1165.1C379.8,1165.7 389.4,1166.5 393.0,1166.9C396.6,1167.3 439.7,1167.8 488.8,1167.8L578.2,1168.0L581.1,1165.1ZM581.1,581.1L584.0,578.2L584.0,388.0L584.0,197.8L581.0,194.8L578.0,191.8L496.2,192.3C419.1,192.7 413.8,192.9 401.5,194.9C379.6,198.4 363.2,202.0 357.6,204.5C354.7,205.8 349.8,207.3 346.6,207.9C343.2,208.5 335.3,211.8 326.7,216.1L312.5,223.3L296.4,239.4C278.8,256.9 269.4,270.4 267.1,281.1C266.5,283.9 264.7,289.2 263.1,292.9C261.5,296.6 259.9,301.2 259.5,303.1C259.1,305.0 257.2,311.9 255.3,318.5C251.7,330.5 251.5,332.4 249.0,367.0C246.3,404.3 250.7,450.0 259.0,471.5C260.1,474.2 261.5,479.0 262.1,482.0C263.1,487.1 274.7,511.8 279.3,518.5C280.4,520.1 287.7,528.0 295.4,535.8C306.9,547.6 310.8,550.8 316.5,553.7C320.3,555.7 325.0,558.4 326.8,559.8C329.7,562.0 339.9,566.0 358.2,572.0C361.4,573.1 367.7,574.7 372.2,575.5C376.8,576.4 382.3,577.8 384.4,578.6C388.3,580.1 400.7,581.6 421.0,583.0C426.8,583.3 464.5,583.7 504.8,583.8L578.2,584.0L581.1,581.1ZM878.5,581.1C900.4,577.6 916.8,574.0 922.4,571.5C925.3,570.2 930.2,568.7 933.4,568.1C936.8,567.5 944.7,564.2 953.3,559.9L967.5,552.7L983.6,536.6C1001.2,519.1 1010.6,505.6 1012.9,494.9C1013.5,492.1 1015.3,486.8 1016.9,483.1C1018.5,479.4 1020.1,474.8 1020.5,472.9C1020.9,471.0 1022.8,464.1 1024.7,457.5C1028.3,445.5 1028.5,443.6 1031.0,409.0C1033.7,371.7 1029.3,326.0 1021.0,304.5C1019.9,301.8 1018.5,297.0 1017.9,294.0C1016.9,288.9 1005.3,264.2 1000.7,257.5C999.6,255.8 992.3,248.0 984.6,240.2C973.1,228.4 969.2,225.2 963.5,222.3C959.7,220.3 955.0,217.6 953.2,216.2C950.3,214.0 940.1,210.0 921.8,204.0C918.6,202.9 912.3,201.3 907.8,200.5C903.2,199.6 897.7,198.2 895.5,197.4C891.5,195.8 881.2,194.7 857.5,193.0C850.4,192.5 812.4,192.1 773.2,192.1L701.8,192.0L698.9,194.9L696.0,197.8L696.0,388.0L696.0,578.2L699.0,581.2L702.0,584.2L783.8,583.7C860.9,583.3 866.2,583.1 878.5,581.1Z"/></svg>
+      <span class="nm">THE BLACK RESIDENCE</span>
+    </a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ja">日本語</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+  <main id="app"></main>
+  <p class="proto" id="protoNote"></p>
+</div>
+
+<nav class="dock" id="dock">
+  <div class="in">
+    <a class="btn" href="#contact" id="dockMsg"></a>
+    <button class="btn sos" type="button" id="dockSos"></button>
+  </div>
+</nav>
+
+<div class="sheet" id="sosSheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="sosTitle">
+    <div id="sosBody"></div>
+    <button class="btn ghost block" type="button" id="sosClose" style="margin-top:16px"></button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   データ（今後はGoogleスプレッドシートから読み込む部分）
+   ========================================================= */
+/* スマホ用QRコードのリンク先：今は仮でこのプロトタイプのURL。本番公開時に正式URLのQRに差し替え */
+const PH = {ja:"［後で入力］", en:"[to be added]"};
+const DATA = {
+  address:{ja:"長野県北安曇郡白馬村北城8015-1", en:"8015-1 Hokujo, Hakuba-mura, Kitaazumi-gun, Nagano"},
+  wifi:{ssid:"theblackresidence5G", pass:"blacknet"},
+  contact:{name:"IZUMI", tel:"090-7838-1669", mail:"contact@blackresidence.com",
+    whatsapp:"https://wa.me/819078381669?text=Hello%21%20I%27m%20staying%20at%20THE%20BLACK%20RESIDENCE.", /* 番号の確認待ち */
+    line:"" /* LINE公式アカウントの友だち追加URL（https://lin.ee/...）を入れる */ },
+  equipment:[
+    {id:"wifi", name:{ja:"Wi-Fiルーター",en:"Wi-Fi router"}, kw:"wifi wi-fi ネット インターネット internet ルーター router", loc:PH, model:"", steps:{ja:["ネットワーク「theblackresidence5G」を選び、パスワード「blacknet」を入力します。","つながらない場合は、ルーターの電源を抜いて30秒後に差し直してください。"],en:["Select the network “theblackresidence5G” and enter the password “blacknet”.","If it won’t connect, unplug the router, wait 30 seconds and plug it back in."]}},
+    {id:"heating", name:{ja:"暖房",en:"Heating"}, kw:"暖房 ヒーター エアコン heater heating aircon 寒い cold", loc:PH, model:"", steps:null},
+    {id:"oven", name:{ja:"オーブン",en:"Oven"}, kw:"オーブン oven レンジ 電子レンジ microwave キッチン kitchen", loc:{ja:"キッチン",en:"Kitchen"}, model:"", steps:null},
+    {id:"washer", name:{ja:"洗濯乾燥機",en:"Washer-dryer"}, kw:"洗濯 乾燥 洗濯機 washer dryer laundry ランドリー", loc:PH, model:"", steps:null, extra:{ja:"洗濯 ［ ］kg ／ 乾燥 ［ ］kg",en:"Wash [ ] kg / Dry [ ] kg"}},
+    {id:"kitchen", name:{ja:"キッチン家電",en:"Kitchen appliances"}, kw:"キッチン kitchen 冷蔵庫 fridge コンロ stove IH 食洗機 dishwasher ケトル kettle", loc:{ja:"キッチン",en:"Kitchen"}, model:"", steps:null},
+    {id:"breaker", name:{ja:"ブレーカー",en:"Circuit breaker"}, kw:"ブレーカー breaker 停電 電気 power outage", loc:PH, model:"", steps:null},
+    {id:"garbage", name:{ja:"ゴミの分別",en:"Rubbish sorting"}, kw:"ゴミ ごみ 分別 garbage trash rubbish recycle", loc:PH, model:"", steps:null}
+  ],
+  gifts:[
+    {id:"balm", name:{ja:"HAKUBA BALM",en:"HAKUBA BALM"}, short:{ja:"白馬の春のミツロウでつくったマルチバーム",en:"A multi-balm of spring beeswax from Hakuba"}},
+    {id:"caramel", name:{ja:"hybrid キャラメル",en:"hybrid caramels"}, short:{ja:"hybridのシェフ、Leoのキャラメル",en:"Caramels by Leo, chef at hybrid"}},
+    {id:"lavender", name:{ja:"ラベンダーオイルロール",en:"Lavender oil roll-on"}, short:{ja:"こめかみや手首に、やさしい香りを",en:"A gentle scent for temples and wrists"}}
+  ],
+  drinks:[
+    {name:{ja:"コーヒー",en:"Coffee"}, desc:PH},
+    {name:{ja:"紅茶",en:"Black tea"}, desc:PH},
+    {name:{ja:"日本茶",en:"Japanese tea"}, desc:PH}
+  ],
+  wineCats:[{id:"red",label:"RED"},{id:"white",label:"WHITE / ORANGE"},{id:"champagne",label:"CHAMPAGNE"}],
+  wines:[
+    {id:"r1",cat:"red",name:"［赤ワイン1］",desc:{ja:"産地・品種・味わいを入力",en:"Region, grape and tasting notes"},price:0},
+    {id:"r2",cat:"red",name:"［赤ワイン2］",desc:{ja:"産地・品種・味わいを入力",en:"Region, grape and tasting notes"},price:0},
+    {id:"w1",cat:"white",name:"［白ワイン1］",desc:{ja:"産地・品種・味わいを入力",en:"Region, grape and tasting notes"},price:0},
+    {id:"o1",cat:"white",name:"［オレンジワイン1］",desc:{ja:"産地・品種・味わいを入力",en:"Region, grape and tasting notes"},price:0},
+    {id:"c1",cat:"champagne",name:"［シャンパーニュ1］",desc:{ja:"生産者・味わいを入力",en:"Producer and tasting notes"},price:0}
+  ],
+  area:[
+    {g:{ja:"スキー場",en:"Ski resorts"}, items:[["白馬岩岳マウンテンリゾート","Hakuba Iwatake Mountain Resort","8"],["白馬八方尾根スキー場","Hakuba Happo-one","10"],["HAKUBA47","HAKUBA47","13"],["栂池高原スキー場（小谷村）","Tsugaike Kogen (Otari)","14"],["エイブル白馬五竜","Hakuba Goryu","16"],["白馬乗鞍温泉スキー場（小谷村）","Hakuba Norikura Onsen (Otari)","20"],["白馬コルチナスキー場（小谷村）","Hakuba Cortina (Otari)","21"]]},
+    {g:{ja:"スーパー",en:"Supermarkets"}, items:[["スーパーデリシア白馬店","Super Delicia Hakuba","4"],["Aコープ白馬店","A-Coop Hakuba","5"],["ザ・ビッグ白馬店（100円ショップ併設）","The Big Hakuba (with 100-yen shop)","8"]]},
+    {g:{ja:"コインランドリー",en:"Laundromats"}, items:[["コインランドリー しゃぼん 白馬店（白馬駅近く）","Shabon coin laundry, Hakuba (near Hakuba Station)","3"],["新・洗濯生活（ザ・ビッグ白馬店併設）","Shin-Sentaku Seikatsu (at The Big Hakuba)","8"]]},
+    {g:{ja:"コンビニ",en:"Convenience stores"}, items:[["セブン-イレブン（白馬駅前・開店予定）","7-Eleven by Hakuba Station (opening soon)","3"],["セブン-イレブン 白馬岩岳店","7-Eleven Hakuba Iwatake","5"],["ローソン 信州白馬八方店","Lawson Shinshu Hakuba Happo","8"],["セブン-イレブン 白馬みそら野店","7-Eleven Hakuba Misorano","9"],["ローソン 白馬神城店","Lawson Hakuba Kamishiro","10"]]},
+    {g:{ja:"観光",en:"Sights"}, items:[["どんぐり展望台（白馬村と白馬三山を一望）","Donguri Lookout (views of the Hakuba Sanzan)","4",{ja:"徒歩15分／車4分",en:"15 min walk / 4 min drive"}]]},
+    {g:{ja:"日帰り温泉",en:"Hot springs (day visits)"}, note:{ja:"営業時間・定休日は季節で変わるため、お出かけ前にご確認ください。タトゥーの可否も施設により異なります。",en:"Hours and closing days change by season, so please check before you go. Tattoo policies differ by facility."}, items:[
+      ["白馬八方温泉 みみずくの湯","Mimizuku no Yu (Happo Onsen)","5"],
+      ["白馬塩の道温泉 倉下の湯","Kurashita no Yu (Shio-no-michi Onsen)","5"],
+      ["白馬姫川温泉 天神の湯（白馬ハイランドホテル）","Tenjin no Yu (Hakuba Highland Hotel)","5"],
+      ["岩岳の湯","Iwatake no Yu","6"],
+      ["白馬八方温泉 八方の湯","Happo no Yu (Happo Onsen)","6"],
+      ["白馬八方温泉 郷の湯","Sato no Yu (Happo Onsen)","7"],
+      ["白馬かたくり温泉 十郎の湯","Juro no Yu (Katakuri Onsen)","10"],
+      ["白馬八方温泉 おびなたの湯（冬季は貸切・予約制の場合あり）","Obinata no Yu (private booking in winter)","11"],
+      ["白馬竜神温泉 なごみの湯宿","Hakuba Ryujin Onsen","13"]]},
+    {g:{ja:"雨や雪の日に",en:"For rainy or stormy days"}, items:[
+      ["ハクバウンス（屋内トランポリン・クライミング。混雑時は予約がおすすめ）","HakuBounce (indoor trampolines and climbing wall; booking recommended when busy)","12"],
+      ["戸隠神社（奥社・中社・宝光社。杉並木の参道と戸隠そば。冬季は奥社参道が雪で通行できないことがあります）","Togakushi Shrine (cedar-lined approach and Togakushi soba; the path to the upper shrine can close in winter)","60",{ja:"車で約1時間",en:"About 1 hour by car"}]]}
+  ],
+  emergency:[
+    {g:{ja:"警察・消防・救急",en:"Police, fire & ambulance"}, items:[
+      {n:{ja:"警察",en:"Police"},t:"110"},
+      {n:{ja:"消防・救急",en:"Fire / Ambulance"},t:"119"}]},
+    {g:{ja:"医療機関",en:"Medical"}, items:[
+      {n:{ja:"白馬インターナショナルクリニック",en:"Hakuba International Clinic"},s:{ja:"北城3020-5／一般診療・外科・小児科。英語対応可（特に冬季）",en:"Hokujo 3020-5 / general practice, surgery, paediatrics. English spoken (especially in winter)"},t:"0261-85-2264"},
+      {n:{ja:"市立大町総合病院",en:"Omachi Municipal General Hospital"},s:{ja:"大町市大町3130／24時間救急対応",en:"3130 Omachi, Omachi City / 24-hour emergency care"},t:"0261-22-0415"}]},
+    {g:{ja:"タクシー",en:"Taxis"}, items:[
+      {n:{ja:"白馬観光タクシー",en:"Hakuba Kanko Taxi"},t:"0261-72-2144"},
+      {n:{ja:"アルピコタクシー 白馬営業所",en:"Alpico Taxi Hakuba"},t:"0261-72-2236"},
+      {n:{ja:"アルプス第一交通 白馬営業所",en:"Alps Daiichi Kotsu Hakuba"},t:"0261-72-2221"},
+      {n:{ja:"ジャムジャムエクスプレス タクシー白馬営業所",en:"Jam Jam Express Taxi Hakuba"},t:"0261-85-2899"},
+      {n:"Uber",s:{ja:"Uberアプリから配車できます",en:"Book a ride in the Uber app"},t:""}]}
+  ]
+};
+
+/* =========================================================
+   画面の文言
+   ========================================================= */
+const U = {
+  welcome:{ja:"ここは、白馬村のレストラン「hybrid」のもうひとつのテーブルです。レストランで料理を味わうように、白馬村の美しい景色とゆっくりとした時間を味わってください。",en:"This is another table of hybrid, our restaurant in Hakuba. Savour the views and the slow pace of the village the way you would a meal."},
+  welcome2:{ja:"白馬の「白」に対して、この宿の「黒」は、炭の黒です。火を灯し、空気を澄ませ、日本の暮らしを静かに支えてきた炭のように、ここで過ごす時間にそっと寄り添う宿でありたいと思っています。",en:"Against the white of Hakuba, the black of this house is the black of charcoal. Like the charcoal that has quietly lit fires and cleared the air in Japanese homes for centuries, we hope this house quietly supports your time here."},
+  searchPh:{ja:"機器・設備を検索（オーブン など）",en:"Search the house (oven, laundry…)"},
+  noResult:{ja:"見つかりませんでした。管理人へメッセージでお尋ねください。",en:"Nothing found. Send the host a message and we’ll help."},
+  gStay:{ja:"ご滞在",en:"Your stay"}, gOrder:{ja:"ご注文・ご予約",en:"Order & book"}, gAround:{ja:"白馬を楽しむ",en:"Around Hakuba"}, gEnd:{ja:"お帰りの前に",en:"Before you leave"},
+  back:{ja:"戻る",en:"Back"},
+  msgHost:{ja:"管理人にメッセージ",en:"Message the host"},
+  sos:{ja:"緊急連絡先",en:"Emergency"},
+  close:{ja:"閉じる",en:"Close"},
+  copy:{ja:"コピー",en:"Copy"}, copied:{ja:"コピーしました",en:"Copied"},
+  proto:{ja:"プロトタイプ版：送信ボタンは画面確認用で、まだ実際には送信されません。",en:"Prototype: forms are for preview only and don’t send yet."},
+  email:{ja:"メールアドレス",en:"Email"}, name:{ja:"お名前",en:"Name"}, phone:{ja:"電話番号",en:"Phone"},
+  req:{ja:"必須",en:"Required"},
+  emailHint:{ja:"確認メールをお送りします。ご滞在中はこのiPadで自動入力され、チェックアウト後に消去されます。",en:"We’ll email you a confirmation. This iPad remembers it during your stay and clears it after check-out."},
+  errEmail:{ja:"メールアドレスを正しく入力してください。",en:"Enter a valid email address."},
+  errReq:{ja:"この項目を入力してください。",en:"Fill in this field."},
+  doneTitle:{ja:"送信しました",en:"Sent"},
+  backHome:{ja:"ホームに戻る",en:"Back to home"}
+};
+const MENU = [
+  {g:"gStay", items:[
+    ["wifi","WI-FI","Wi-Fi"],["checkin","CHECK-IN","チェックイン・駐車場"],["rules","HOUSE RULES","ハウスルール"],["house","HOUSE GUIDE","設備の使い方"],["gifts","GUEST GIFTS","ゲストギフト・お飲み物"]]},
+  {g:"gOrder", items:[
+    ["wine","WINE LIST","ワインのご注文"],["service","LINEN & CLEANING","リネン交換・清掃のご予約"],["car","RENT CAR","レンタカーのお申し込み"]]},
+  {g:"gAround", items:[
+    ["restaurant","RESTAURANT hybrid","レストラン"],["area","AREA","周辺のご案内"]]},
+  {g:"gEnd", items:[
+    ["checkout","CHECK-OUT","チェックアウト"],["review","REVIEW","ご感想・ご意見"],["contact","CONTACT","管理人へのご連絡"]]}
+];
+const MENU_EN = {wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",house:"How to use the house",gifts:"Guest gifts & drinks",wine:"Order wine",service:"Book linen change or cleaning",car:"Apply for the rental car",restaurant:"Restaurant",area:"Around the house",checkout:"Check-out",review:"Reviews & feedback",contact:"Contact the host"};
+
+/* =========================================================
+   状態
+   ========================================================= */
+let lang = "ja";
+const cart = {};
+let wineTab = "";
+const store = {
+  get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+try{ const l = localStorage.getItem("br-lang"); if(l==="en"||l==="ja") lang=l; }catch(e){}
+
+const t = v => v==null ? "" : (typeof v==="string" ? v : (v[lang] ?? v.ja));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen = n => n ? "¥"+n.toLocaleString("ja-JP") : (lang==="ja"?"価格［後で入力］":"Price [to be added]");
+const app = document.getElementById("app");
+
+function page(title, sub, body){
+  return `<button class="back" type="button" onclick="go('')">${t(U.back)}</button>
+  <h1 class="page-title">${title}</h1>${sub?`<p class="page-sub">${sub}</p>`:""}${body}`;
+}
+function emailField(id){
+  return `<label class="f" for="${id}">${t(U.email)}<span class="req">${t(U.req)}</span></label>
+  <input class="i" type="email" id="${id}" autocomplete="email" inputmode="email" value="${esc(store.get("br-email"))}">
+  <div class="muted" style="font-size:12px;margin-top:4px">${t(U.emailHint)}</div><div class="err" id="${id}-err" hidden></div>`;
+}
+function textField(id,label,required,type="text",ac=""){
+  return `<label class="f" for="${id}">${label}${required?`<span class="req">${t(U.req)}</span>`:""}</label>
+  <input class="i" type="${type}" id="${id}" ${ac?`autocomplete="${ac}"`:""} value="${id==="nm"||id.endsWith("-name")?esc(store.get("br-name")):""}"><div class="err" id="${id}-err" hidden></div>`;
+}
+function checkEmail(id){
+  const el=document.getElementById(id), er=document.getElementById(id+"-err");
+  const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+  er.hidden=ok; er.textContent=t(U.errEmail);
+  if(ok) store.set("br-email",el.value.trim()); else el.focus();
+  return ok;
+}
+function checkReq(id){
+  const el=document.getElementById(id), er=document.getElementById(id+"-err");
+  const ok=el.value.trim()!=="";
+  if(er){er.hidden=ok; er.textContent=t(U.errReq);}
+  if(!ok) el.focus();
+  return ok;
+}
+function done(msg){
+  app.innerHTML = `<div class="done"><div class="seal">Thank you</div><h1 class="page-title" style="font-size:26px">${t(U.doneTitle)}</h1><p>${msg}</p><button class="btn" type="button" onclick="go('')">${t(U.backHome)}</button></div>`;
+  window.scrollTo(0,0);
+}
+function go(h){ if(location.hash.slice(1)===h) render(); else location.hash = h; }
+
+/* =========================================================
+   ホーム
+   ========================================================= */
+function home(){
+  app.innerHTML = `
+  <section class="hero">
+    <svg class="logo lockup" viewBox="255 126 435 244" role="img" aria-label="THE BLACK RESIDENCE"><g transform="translate(400 120) scale(0.125)"><path fill="currentColor" fill-rule="evenodd" d="M404.5,1279.3C402.9,1279.1 396.6,1278.2 390.5,1277.4C379.0,1275.7 366.4,1274.5 347.0,1273.1C334.9,1272.3 327.5,1270.4 306.7,1262.9C300.8,1260.7 295.3,1259.0 294.5,1259.0C293.7,1259.0 288.2,1257.3 282.3,1255.1C276.4,1253.0 268.4,1250.3 264.6,1249.1C260.5,1247.7 253.5,1244.1 247.6,1240.3C242.0,1236.7 235.9,1232.7 234.0,1231.5C232.1,1230.3 228.0,1227.0 225.0,1224.3C222.0,1221.6 217.2,1218.0 214.5,1216.5C207.3,1212.3 203.2,1208.6 197.2,1200.6C194.3,1196.7 188.6,1190.1 184.7,1185.9C160.9,1160.6 160.4,1159.9 143.1,1125.0C132.3,1103.2 129.1,1096.0 128.1,1090.5C127.4,1086.7 125.6,1078.8 124.0,1073.0C120.9,1062.2 116.2,1043.5 112.9,1029.5C111.9,1025.1 111.0,1018.4 111.0,1014.6C111.0,1010.7 110.6,1004.0 110.0,999.6C109.5,995.1 108.6,987.2 108.0,982.0C106.7,971.5 104.7,940.6 104.7,932.0C104.7,922.8 106.9,889.8 107.9,884.5C108.5,881.8 108.9,875.3 108.9,870.2C109.0,865.1 109.5,857.6 110.0,853.7C112.7,834.4 113.3,831.1 115.2,825.1C116.3,821.6 118.4,813.2 120.0,806.6C125.5,782.6 129.1,771.0 134.4,759.8C137.4,753.6 140.3,746.3 140.9,743.7C141.6,741.0 145.7,731.6 150.1,722.7C158.1,706.8 158.4,706.4 169.9,694.6C176.4,687.9 185.2,677.8 189.5,672.0C199.4,658.8 208.6,649.5 217.5,643.7C228.1,636.9 230.8,633.2 228.9,628.3C228.4,626.8 220.6,618.2 211.7,609.0C196.4,593.4 192.8,588.9 180.8,570.0C178.9,567.0 176.7,562.7 176.0,560.5C175.3,558.3 171.4,549.9 167.4,541.9C162.7,532.4 159.8,525.2 159.0,521.2C158.4,517.8 157.0,513.0 155.8,510.3C154.7,507.7 153.1,502.9 152.3,499.5C151.6,496.2 150.1,491.2 149.0,488.5C146.1,480.9 143.0,466.5 143.0,460.2C143.0,457.1 142.0,448.9 140.9,442.0C136.2,412.5 135.7,371.7 140.0,348.5C140.5,345.8 140.9,339.1 140.9,333.7C141.0,323.3 146.8,292.9 151.1,280.5C155.9,266.5 156.9,263.0 158.4,254.5C160.5,243.0 176.9,208.7 184.2,200.5C186.7,197.8 190.2,192.8 192.0,189.5C196.5,181.4 236.3,141.4 247.1,134.3C259.4,126.0 303.7,104.3 310.8,103.0C314.2,102.4 319.3,100.9 322.3,99.5C325.3,98.2 330.4,96.7 333.6,96.1C336.8,95.5 345.1,93.4 352.0,91.5C364.7,88.0 374.2,86.6 395.3,85.0C401.8,84.5 407.5,83.8 408.0,83.5C412.2,80.9 445.2,80.5 640.0,80.5C842.9,80.5 859.7,80.7 875.0,84.0C877.5,84.5 884.1,84.9 889.7,85.0C903.0,85.0 922.1,89.2 959.4,100.4C964.2,101.8 971.1,103.5 974.7,104.0C983.3,105.4 1017.2,122.2 1023.9,128.5C1026.4,130.8 1031.2,134.2 1034.5,136.1C1043.3,140.9 1082.6,180.4 1090.2,192.0C1100.9,208.4 1102.7,211.5 1104.0,215.5C1104.7,217.7 1108.6,226.1 1112.6,234.1C1117.3,243.6 1120.2,250.8 1121.0,254.8C1121.6,258.2 1123.0,263.0 1124.2,265.7C1125.3,268.3 1126.9,273.1 1127.7,276.5C1128.4,279.8 1129.9,284.8 1131.0,287.5C1133.9,295.1 1137.0,309.5 1137.0,315.8C1137.0,318.9 1138.0,327.1 1139.1,334.0C1143.8,363.5 1144.3,404.3 1140.0,427.5C1139.5,430.2 1139.1,436.9 1139.1,442.3C1139.0,452.7 1133.2,483.1 1128.9,495.5C1124.1,509.5 1123.1,513.0 1121.6,521.5C1119.5,533.0 1103.1,567.3 1095.8,575.5C1093.3,578.2 1089.8,583.2 1088.0,586.5C1083.5,594.6 1043.7,634.6 1032.9,641.7C1020.6,650.0 976.3,671.7 969.2,673.0C965.8,673.6 960.7,675.1 957.8,676.4C954.9,677.7 948.7,679.5 944.1,680.4C934.4,682.4 921.2,686.5 918.9,688.3C914.3,691.8 914.5,693.4 920.9,706.9C924.3,714.0 927.0,720.3 927.0,720.9C927.0,723.4 936.4,745.8 943.5,760.1C947.6,768.5 951.0,776.0 951.0,776.7C951.0,779.4 960.1,801.3 967.4,815.9C972.1,825.6 975.1,832.8 975.5,836.0C976.0,839.5 979.7,848.3 987.5,864.1C995.3,879.8 999.0,888.6 999.5,892.1C1000.0,895.5 1003.8,904.3 1011.5,920.1C1019.3,935.9 1023.0,944.6 1023.5,948.1C1024.0,951.4 1026.9,958.6 1031.7,968.4C1039.2,983.4 1041.6,989.1 1047.0,1004.5C1048.6,1008.9 1052.8,1018.6 1056.4,1026.0C1060.0,1033.4 1063.0,1040.1 1063.0,1040.8C1063.0,1043.4 1072.2,1065.5 1079.5,1080.1C1083.6,1088.5 1087.0,1096.0 1087.0,1096.7C1087.0,1099.4 1096.1,1121.3 1103.4,1135.9C1108.1,1145.6 1111.1,1152.8 1111.5,1156.0C1112.0,1159.5 1115.7,1168.3 1123.5,1184.0C1130.9,1199.0 1135.0,1208.5 1135.4,1211.7C1135.8,1214.8 1140.1,1224.7 1147.5,1240.0C1159.8,1265.2 1161.6,1270.9 1158.6,1275.4C1155.7,1279.9 1152.3,1280.1 1099.2,1279.8C1040.5,1279.4 1045.2,1280.4 1038.1,1267.1C1033.6,1258.6 1030.1,1250.1 1024.9,1235.3C1023.4,1230.8 1019.1,1221.1 1015.4,1213.8C1011.7,1206.5 1007.0,1195.3 1005.0,1189.0C1002.9,1182.6 997.6,1170.0 993.1,1161.0C988.6,1152.0 985.0,1144.0 985.0,1143.3C985.0,1140.6 975.9,1118.7 968.6,1104.1C963.9,1094.4 960.9,1087.2 960.5,1084.0C960.0,1080.5 956.3,1071.7 948.5,1055.9C940.7,1040.2 937.0,1031.4 936.5,1027.9C936.0,1024.5 932.2,1015.7 924.5,999.9C916.7,984.1 913.0,975.4 912.5,971.9C912.0,968.6 909.1,961.4 904.3,951.6C896.8,936.5 894.4,930.7 888.9,915.3C887.4,910.8 883.1,901.1 879.4,893.8C875.7,886.5 871.0,875.3 869.0,869.0C866.9,862.6 861.6,850.0 857.1,841.0C852.6,832.0 849.0,824.0 849.0,823.3C849.0,820.6 839.9,798.7 832.6,784.1C827.9,774.4 824.9,767.2 824.5,764.0C824.0,760.5 820.3,751.7 812.5,736.0C806.1,723.0 801.0,711.2 800.6,708.8C799.8,703.2 796.7,698.2 793.4,697.0C791.9,696.4 772.9,696.0 746.5,696.0L702.1,696.0L699.3,698.4L696.5,700.8L696.0,987.4L695.5,1274.0L692.7,1276.7L690.0,1279.5L548.7,1279.6C471.1,1279.7 406.1,1279.5 404.5,1279.3ZM581.1,1165.1L584.0,1162.2L584.0,932.0L584.0,701.8L581.0,698.8L577.9,695.8L480.2,696.3C374.7,696.8 378.5,696.7 352.4,702.5C345.9,704.0 338.5,706.2 335.8,707.6C333.2,708.9 327.9,710.7 324.0,711.5C311.6,714.1 287.4,728.7 273.7,741.9C268.3,747.0 258.2,759.8 255.8,764.5C254.9,766.1 252.1,770.2 249.6,773.4C246.5,777.5 244.3,781.7 242.9,786.4C241.7,790.3 239.0,797.0 236.9,801.2C234.8,805.4 232.3,812.4 231.4,816.7C230.5,821.0 229.5,825.1 229.1,826.0C228.6,826.8 227.3,832.0 226.0,837.5C224.8,843.0 222.8,850.6 221.7,854.5C220.5,858.8 219.4,866.5 218.9,874.5C218.5,881.6 217.7,894.2 217.0,902.5C214.7,933.7 217.1,983.7 222.0,1009.0C224.5,1021.7 226.2,1028.9 227.5,1032.5C228.4,1034.7 229.8,1041.5 230.9,1047.5C232.6,1057.9 233.3,1059.6 243.0,1078.9C252.6,1098.3 253.7,1099.9 261.9,1108.5C266.6,1113.6 273.4,1120.9 276.9,1124.9C281.7,1130.4 284.9,1132.9 290.4,1135.7C294.3,1137.6 299.7,1141.0 302.4,1143.1C305.1,1145.3 309.8,1147.7 312.9,1148.7C316.0,1149.5 322.4,1151.8 327.2,1153.6C332.0,1155.5 336.7,1157.0 337.7,1157.0C338.7,1157.0 343.3,1158.6 348.0,1160.6C355.8,1163.8 357.8,1164.2 371.5,1165.1C379.8,1165.7 389.4,1166.5 393.0,1166.9C396.6,1167.3 439.7,1167.8 488.8,1167.8L578.2,1168.0L581.1,1165.1ZM581.1,581.1L584.0,578.2L584.0,388.0L584.0,197.8L581.0,194.8L578.0,191.8L496.2,192.3C419.1,192.7 413.8,192.9 401.5,194.9C379.6,198.4 363.2,202.0 357.6,204.5C354.7,205.8 349.8,207.3 346.6,207.9C343.2,208.5 335.3,211.8 326.7,216.1L312.5,223.3L296.4,239.4C278.8,256.9 269.4,270.4 267.1,281.1C266.5,283.9 264.7,289.2 263.1,292.9C261.5,296.6 259.9,301.2 259.5,303.1C259.1,305.0 257.2,311.9 255.3,318.5C251.7,330.5 251.5,332.4 249.0,367.0C246.3,404.3 250.7,450.0 259.0,471.5C260.1,474.2 261.5,479.0 262.1,482.0C263.1,487.1 274.7,511.8 279.3,518.5C280.4,520.1 287.7,528.0 295.4,535.8C306.9,547.6 310.8,550.8 316.5,553.7C320.3,555.7 325.0,558.4 326.8,559.8C329.7,562.0 339.9,566.0 358.2,572.0C361.4,573.1 367.7,574.7 372.2,575.5C376.8,576.4 382.3,577.8 384.4,578.6C388.3,580.1 400.7,581.6 421.0,583.0C426.8,583.3 464.5,583.7 504.8,583.8L578.2,584.0L581.1,581.1ZM878.5,581.1C900.4,577.6 916.8,574.0 922.4,571.5C925.3,570.2 930.2,568.7 933.4,568.1C936.8,567.5 944.7,564.2 953.3,559.9L967.5,552.7L983.6,536.6C1001.2,519.1 1010.6,505.6 1012.9,494.9C1013.5,492.1 1015.3,486.8 1016.9,483.1C1018.5,479.4 1020.1,474.8 1020.5,472.9C1020.9,471.0 1022.8,464.1 1024.7,457.5C1028.3,445.5 1028.5,443.6 1031.0,409.0C1033.7,371.7 1029.3,326.0 1021.0,304.5C1019.9,301.8 1018.5,297.0 1017.9,294.0C1016.9,288.9 1005.3,264.2 1000.7,257.5C999.6,255.8 992.3,248.0 984.6,240.2C973.1,228.4 969.2,225.2 963.5,222.3C959.7,220.3 955.0,217.6 953.2,216.2C950.3,214.0 940.1,210.0 921.8,204.0C918.6,202.9 912.3,201.3 907.8,200.5C903.2,199.6 897.7,198.2 895.5,197.4C891.5,195.8 881.2,194.7 857.5,193.0C850.4,192.5 812.4,192.1 773.2,192.1L701.8,192.0L698.9,194.9L696.0,197.8L696.0,388.0L696.0,578.2L699.0,581.2L702.0,584.2L783.8,583.7C860.9,583.3 866.2,583.1 878.5,581.1Z"/></g><g transform="translate(250 335) scale(0.125)"><path fill="currentColor" fill-rule="evenodd" d="M483.6,247.0C481.2,246.6 478.7,245.2 477.3,243.6L475.0,240.9L475.0,179.4L475.0,117.9L477.4,115.5C480.8,112.1 483.3,111.9 516.8,112.2L547.2,112.5L549.6,115.3C552.6,118.8 552.6,121.2 549.6,124.7L547.2,127.5L523.1,128.0L499.0,128.5L495.8,131.7C489.7,137.8 490.8,156.7 497.6,163.1C500.1,165.4 500.8,165.5 520.3,166.0C542.2,166.6 545.0,167.3 547.0,172.0C548.4,175.4 547.2,178.2 543.3,180.7C541.2,182.1 537.1,182.5 519.4,182.9L498.0,183.5L495.3,186.3L492.5,189.0L492.5,205.8C492.5,231.5 492.3,231.4 523.5,231.7C537.8,231.9 546.3,232.4 547.7,233.1C552.7,235.7 552.7,243.4 547.8,246.2C545.2,247.7 490.4,248.4 483.6,247.0ZM806.4,247.0C799.1,244.7 799.5,249.0 799.5,179.9L799.5,118.0L802.3,115.3C805.0,112.6 805.3,112.5 818.5,112.2C843.9,111.6 855.6,114.5 865.1,124.0C875.1,134.0 875.7,152.7 866.4,164.6C864.0,167.8 862.0,171.2 862.0,172.2C862.0,173.3 865.5,177.8 869.8,182.3C879.1,192.0 880.5,195.2 880.4,207.0C880.3,227.7 870.5,239.6 849.3,245.1C840.4,247.4 811.7,248.7 806.4,247.0ZM995.6,247.0C993.2,246.6 990.7,245.2 989.3,243.6L987.0,240.9L987.0,179.6C987.0,110.8 986.6,114.6 994.2,113.3C997.4,112.8 998.3,113.2 1001.0,115.8L1004.0,118.8L1004.0,170.7C1004.0,226.4 1003.9,225.4 1009.3,229.4C1011.9,231.3 1013.6,231.5 1031.3,231.8C1051.9,232.0 1054.4,232.6 1055.6,237.4C1056.4,240.9 1055.3,243.8 1052.2,245.8C1049.3,247.7 1003.8,248.7 995.6,247.0ZM1402.4,246.6C1384.6,242.5 1368.1,229.1 1359.2,211.5C1345.8,184.9 1352.3,147.1 1373.6,128.2C1389.1,114.4 1410.2,108.6 1433.5,111.9C1452.8,114.6 1466.8,127.3 1461.8,137.7C1459.9,141.8 1457.0,141.7 1449.1,137.1C1435.6,129.2 1433.8,128.7 1420.0,128.6C1404.2,128.5 1399.7,130.4 1387.3,142.3C1375.5,153.7 1370.8,163.1 1370.2,176.6C1369.5,192.9 1373.7,203.3 1386.2,215.9C1404.4,234.3 1421.7,236.6 1446.0,223.9C1458.6,217.2 1461.2,217.1 1462.5,222.9C1464.3,231.0 1459.1,237.7 1446.2,243.8C1438.9,247.3 1438.6,247.3 1423.6,247.7C1413.2,247.9 1406.6,247.5 1402.4,246.6ZM2093.0,247.0C2088.9,246.0 2086.3,243.1 2085.5,238.7C2085.2,236.9 2085.0,209.1 2085.2,176.8L2085.5,118.0L2088.3,115.3L2091.0,112.5L2121.0,112.2C2140.2,112.0 2152.4,112.3 2155.0,113.0C2162.1,114.9 2163.8,122.8 2157.8,126.2C2156.2,127.1 2148.8,127.6 2132.3,128.0L2109.0,128.5L2106.4,131.1C2100.9,136.7 2101.2,158.1 2107.0,163.2L2110.0,166.0L2129.3,166.0C2154.9,166.0 2158.6,167.2 2157.8,175.2C2157.2,181.4 2154.9,182.1 2130.9,182.7C2108.3,183.3 2107.0,183.5 2104.2,187.7C2101.6,191.8 2101.8,219.9 2104.6,225.6C2107.4,231.3 2109.9,231.9 2134.7,231.9C2155.3,232.0 2156.0,232.1 2158.6,234.3C2164.0,238.9 2161.0,245.5 2152.9,247.1C2147.3,248.1 2097.6,248.1 2093.0,247.0ZM2298.0,246.7C2284.6,243.0 2266.0,225.5 2266.0,216.8C2266.0,212.9 2270.0,209.0 2274.1,209.0C2276.7,209.0 2278.6,210.4 2285.5,217.4C2301.1,233.3 2312.8,236.0 2325.7,226.7C2342.4,214.8 2333.4,194.2 2307.2,184.4C2280.9,174.5 2271.4,163.8 2271.6,144.5C2271.9,121.9 2290.9,108.2 2316.9,111.9C2336.9,114.6 2356.2,135.2 2345.7,142.5C2340.8,146.0 2336.9,144.5 2326.4,135.0C2313.9,123.7 2294.6,126.7 2290.0,140.5C2287.4,148.4 2295.3,158.8 2308.8,165.1C2337.0,178.2 2344.1,183.4 2349.4,195.0C2352.6,202.0 2352.4,219.6 2349.0,226.5C2345.7,233.2 2337.8,241.0 2330.5,244.6C2323.5,248.0 2306.6,249.1 2298.0,246.7ZM2590.4,246.9C2583.1,244.8 2583.5,249.0 2583.5,179.8L2583.5,117.8L2586.8,114.9L2590.0,112.0L2608.8,112.0C2632.8,112.1 2639.8,113.0 2651.4,117.8C2669.0,125.1 2682.4,139.2 2687.5,156.0C2689.8,163.7 2690.6,184.4 2689.0,195.4C2685.1,223.0 2661.3,243.8 2630.0,247.1C2619.3,248.2 2594.5,248.1 2590.4,246.9ZM2799.3,246.9C2792.3,244.8 2792.5,247.2 2792.2,181.8C2791.9,117.9 2792.0,116.1 2797.0,113.5C2801.7,111.1 2861.1,111.3 2866.0,113.8C2869.7,115.6 2870.7,118.1 2869.5,122.7C2868.4,127.2 2864.2,128.0 2841.0,128.0C2811.0,128.0 2810.0,128.6 2810.0,146.0C2810.0,164.5 2811.2,165.3 2838.7,166.0C2862.2,166.6 2864.5,167.3 2864.5,174.5C2864.5,181.6 2862.4,182.2 2838.8,182.7C2809.1,183.4 2809.6,182.9 2809.9,206.2C2810.0,214.9 2810.5,223.1 2810.9,224.3C2813.4,230.7 2819.3,232.0 2845.5,232.0C2863.4,232.0 2864.9,232.1 2867.4,234.1C2871.7,237.4 2871.0,243.3 2866.0,246.1C2863.0,247.8 2804.6,248.5 2799.3,246.9ZM3250.4,246.6C3232.6,242.5 3216.1,229.1 3207.2,211.5C3193.8,184.9 3200.3,147.1 3221.6,128.2C3237.1,114.4 3258.2,108.6 3281.5,111.9C3300.8,114.6 3314.8,127.3 3309.8,137.7C3307.9,141.8 3305.0,141.7 3297.1,137.1C3283.6,129.2 3281.8,128.7 3268.0,128.6C3252.2,128.5 3247.7,130.4 3235.3,142.3C3223.5,153.7 3218.8,163.1 3218.2,176.6C3217.5,192.9 3221.7,203.3 3234.2,215.9C3252.4,234.3 3269.7,236.6 3294.0,223.9C3306.6,217.2 3309.2,217.1 3310.5,222.9C3312.3,231.0 3307.1,237.7 3294.2,243.8C3286.9,247.3 3286.6,247.3 3271.6,247.7C3261.2,247.9 3254.6,247.5 3250.4,246.6ZM3427.6,247.0C3425.2,246.6 3422.7,245.2 3421.3,243.6L3419.0,240.9L3419.0,179.4L3419.0,117.9L3421.4,115.5C3424.8,112.1 3427.3,111.9 3460.8,112.2L3491.2,112.5L3493.6,115.3C3496.6,118.8 3496.6,121.2 3493.6,124.7L3491.2,127.5L3467.1,128.0L3443.0,128.5L3439.8,131.7C3433.7,137.8 3434.8,156.7 3441.6,163.1C3444.1,165.4 3444.8,165.5 3464.3,166.0C3486.2,166.6 3489.0,167.3 3491.0,172.0C3492.4,175.4 3491.2,178.2 3487.3,180.7C3485.2,182.1 3481.1,182.5 3463.4,182.9L3442.0,183.5L3439.3,186.3L3436.5,189.0L3436.5,205.8C3436.5,231.5 3436.3,231.4 3467.5,231.7C3481.8,231.9 3490.3,232.4 3491.7,233.1C3496.7,235.7 3496.7,243.4 3491.8,246.2C3489.2,247.7 3434.4,248.4 3427.6,247.0ZM113.9,245.1L111.5,243.2L111.0,189.3C110.5,140.3 110.3,135.2 108.8,132.8C106.6,129.4 101.7,128.0 92.0,128.0C83.2,128.0 78.0,125.9 76.6,121.8C75.3,118.1 77.9,114.4 82.7,113.1C88.9,111.4 151.3,111.7 155.5,113.4C161.2,115.8 162.5,120.2 158.6,124.7C156.3,127.3 155.8,127.5 144.5,128.0C133.2,128.5 132.7,128.7 130.4,131.3L128.0,134.1L128.0,185.3C128.0,217.4 127.6,237.9 127.0,240.2C125.2,246.6 118.7,249.0 113.9,245.1ZM264.4,246.0C258.8,243.8 259.0,245.7 259.0,179.4C259.0,110.9 258.6,114.6 266.2,113.3C269.4,112.8 270.3,113.2 273.0,115.8L276.0,118.8L276.0,136.2C276.0,150.8 276.3,154.1 277.9,157.5C281.6,165.7 280.7,165.5 311.9,165.8C350.3,166.1 349.1,167.0 350.0,136.2C350.5,117.3 350.6,116.8 352.9,114.9C357.5,111.2 363.9,112.9 366.0,118.6C367.7,123.1 367.5,238.2 365.8,241.8C363.1,247.3 356.4,248.4 352.0,244.0C350.1,242.1 350.0,240.5 349.9,217.8C349.9,180.5 352.5,182.8 311.3,183.2L282.0,183.5L279.3,186.3L276.5,189.0L276.0,215.5C275.5,240.3 275.4,242.1 273.5,243.9C271.0,246.2 267.2,247.1 264.4,246.0ZM1149.0,245.0C1146.3,242.3 1146.3,242.1 1152.1,229.0C1154.9,222.7 1158.7,214.1 1160.5,210.0C1162.3,205.9 1165.9,197.8 1168.5,192.0C1171.1,186.2 1174.2,179.0 1175.5,176.0C1176.8,173.0 1180.2,165.3 1183.0,159.0C1185.9,152.7 1189.5,144.6 1191.0,141.0C1202.4,114.5 1204.1,112.0 1208.7,113.6C1210.5,114.2 1212.3,116.1 1213.7,119.0C1217.4,126.3 1228.0,149.9 1231.5,158.5C1233.3,162.9 1237.1,171.7 1240.0,178.0C1242.8,184.3 1246.5,192.4 1248.0,196.0C1249.5,199.6 1253.2,207.7 1256.0,214.0C1263.1,229.7 1266.9,239.2 1267.0,241.2C1267.1,246.3 1257.3,249.0 1252.1,245.4C1249.9,243.8 1245.4,234.9 1240.3,222.0C1235.0,208.6 1233.6,208.0 1207.3,208.0C1179.2,208.0 1181.2,206.9 1171.9,228.0C1169.6,233.2 1167.1,239.0 1166.2,240.8C1163.5,246.8 1153.3,249.3 1149.0,245.0ZM1576.4,246.0C1570.8,243.8 1571.0,245.7 1571.0,179.4C1571.0,110.9 1570.6,114.6 1578.2,113.3C1581.4,112.8 1582.3,113.2 1585.0,115.8L1588.0,118.8L1588.0,135.7C1588.0,153.2 1588.8,157.1 1592.4,157.8C1596.4,158.6 1600.6,155.0 1618.1,135.9C1628.1,124.9 1637.5,115.3 1638.9,114.6C1648.0,110.0 1657.5,113.5 1654.0,120.1C1653.3,121.3 1643.5,132.3 1632.2,144.6C1608.9,170.0 1608.0,171.1 1608.0,176.2C1608.0,180.5 1609.6,182.6 1638.8,216.7C1649.3,228.9 1658.1,239.8 1658.5,241.0C1660.5,247.2 1647.3,249.7 1640.9,244.3C1638.1,241.9 1624.7,226.5 1604.7,202.7C1598.3,195.2 1594.8,193.3 1591.4,195.5C1590.1,196.3 1588.9,197.1 1588.8,197.3C1588.7,197.4 1588.4,207.5 1588.1,219.7C1587.5,240.2 1587.3,242.1 1585.5,243.9C1583.0,246.2 1579.2,247.1 1576.4,246.0ZM1900.0,245.2C1898.7,244.2 1897.5,241.6 1896.9,239.0C1895.7,232.4 1895.8,123.4 1897.1,118.8C1898.7,112.8 1901.3,112.0 1919.2,112.0C1943.9,112.1 1956.6,115.5 1967.3,125.0C1976.3,133.0 1980.3,147.0 1977.4,160.7C1974.8,173.3 1973.1,176.1 1963.1,183.8C1949.8,194.0 1949.8,193.9 1971.1,222.6C1976.4,229.9 1981.3,236.7 1981.9,237.8C1984.7,243.1 1981.8,247.0 1974.9,247.0C1966.9,247.0 1965.1,245.2 1948.1,220.5C1932.3,197.6 1923.2,190.9 1916.9,197.6C1914.6,200.1 1914.5,200.7 1914.0,220.3C1913.6,233.8 1913.1,241.2 1912.2,242.7C1909.7,247.2 1903.9,248.3 1900.0,245.2ZM2458.5,244.6C2454.9,241.0 2454.9,239.9 2455.2,176.8L2455.5,118.2L2457.9,115.6C2462.3,110.9 2470.0,112.9 2471.5,119.2C2471.8,120.5 2471.9,148.7 2471.8,181.8L2471.5,242.2L2468.7,244.6C2465.1,247.6 2461.6,247.7 2458.5,244.6ZM2984.4,246.0C2978.8,243.8 2979.0,245.8 2979.0,178.9C2979.0,120.6 2979.1,117.1 2980.8,115.0C2985.0,109.8 2983.7,108.7 3035.9,163.8C3063.0,192.3 3072.8,202.0 3074.5,202.0C3079.4,202.0 3079.5,201.5 3080.0,158.4L3080.5,118.2L3082.9,115.6C3086.2,112.1 3091.2,112.1 3094.5,115.5L3097.0,117.9L3097.0,180.0C3097.0,220.9 3096.6,242.8 3096.0,244.1C3094.7,246.5 3090.5,246.6 3087.6,244.2C3086.4,243.3 3076.7,233.3 3066.0,222.0C3007.0,159.8 3004.2,157.2 3000.0,158.5C2996.7,159.5 2996.5,162.0 2996.0,202.2C2995.5,240.3 2995.4,242.0 2993.5,243.9C2991.0,246.2 2987.2,247.1 2984.4,246.0ZM848.4,228.4C865.2,220.2 869.0,202.6 856.6,190.4C850.4,184.4 846.1,183.0 833.8,183.0C817.5,183.0 816.0,185.1 816.1,208.0C816.1,231.0 817.0,232.3 833.0,231.7C841.0,231.4 843.4,230.9 848.4,228.4ZM2634.8,227.9C2656.7,222.3 2669.5,208.8 2672.1,188.8C2676.8,152.4 2654.6,129.0 2615.6,129.0C2607.6,129.0 2606.8,129.2 2603.8,131.9L2600.5,134.8L2600.2,175.7C2599.9,219.0 2600.1,223.7 2602.8,227.0C2606.3,231.4 2619.9,231.7 2634.8,227.9ZM1220.1,189.1C1223.6,186.3 1223.1,181.2 1218.1,169.5C1213.8,159.4 1210.4,155.0 1207.0,155.0C1205.2,155.0 1200.0,160.2 1200.0,162.0C1200.0,162.5 1198.4,166.2 1196.5,170.3C1192.2,179.4 1191.8,184.9 1195.5,188.5C1198.8,191.9 1216.2,192.3 1220.1,189.1ZM1947.5,174.1C1965.4,166.0 1965.6,141.3 1947.9,131.5C1942.8,128.7 1941.9,128.5 1930.8,128.5C1913.6,128.5 1913.9,128.1 1913.9,151.4C1913.9,175.7 1914.0,175.8 1932.5,175.9C1941.1,175.9 1944.4,175.6 1947.5,174.1ZM843.7,163.4C855.6,157.7 859.5,145.2 852.0,136.7C844.9,128.6 825.8,124.8 819.4,130.3C816.5,132.8 816.5,133.0 816.2,144.8C815.8,158.9 817.0,163.2 822.2,165.5C826.8,167.6 837.0,166.6 843.7,163.4Z"/></g></svg>
+    <h1>GUEST GUIDE</h1>
+    <p class="lead">${t(U.welcome)}</p>
+    <p class="lead lead2">${t(U.welcome2)}</p>
+  </section>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input type="search" id="q" placeholder="${t(U.searchPh)}" aria-label="${t(U.searchPh)}" autocomplete="off">
+    <div id="res"></div>
+  </div>
+  <div class="qrbox"><svg class="qr" viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="37" height="37" fill="#fff"/><path fill="#000" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM10,2h1v1h-1zM12,2h1v1h-1zM13,2h1v1h-1zM15,2h1v1h-1zM18,2h1v1h-1zM19,2h1v1h-1zM20,2h1v1h-1zM23,2h1v1h-1zM24,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM31,2h1v1h-1zM32,2h1v1h-1zM33,2h1v1h-1zM34,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM13,3h1v1h-1zM14,3h1v1h-1zM15,3h1v1h-1zM16,3h1v1h-1zM18,3h1v1h-1zM20,3h1v1h-1zM21,3h1v1h-1zM22,3h1v1h-1zM23,3h1v1h-1zM26,3h1v1h-1zM28,3h1v1h-1zM34,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM11,4h1v1h-1zM13,4h1v1h-1zM15,4h1v1h-1zM16,4h1v1h-1zM18,4h1v1h-1zM21,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM31,4h1v1h-1zM32,4h1v1h-1zM34,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM16,5h1v1h-1zM18,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM31,5h1v1h-1zM32,5h1v1h-1zM34,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM13,6h1v1h-1zM17,6h1v1h-1zM18,6h1v1h-1zM23,6h1v1h-1zM24,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM31,6h1v1h-1zM32,6h1v1h-1zM34,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM17,7h1v1h-1zM18,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM25,7h1v1h-1zM26,7h1v1h-1zM28,7h1v1h-1zM34,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM26,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM31,8h1v1h-1zM32,8h1v1h-1zM33,8h1v1h-1zM34,8h1v1h-1zM13,9h1v1h-1zM14,9h1v1h-1zM15,9h1v1h-1zM17,9h1v1h-1zM18,9h1v1h-1zM24,9h1v1h-1zM25,9h1v1h-1zM2,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM11,10h1v1h-1zM15,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM19,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM26,10h1v1h-1zM27,10h1v1h-1zM30,10h1v1h-1zM32,10h1v1h-1zM33,10h1v1h-1zM34,10h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM5,11h1v1h-1zM6,11h1v1h-1zM7,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM13,11h1v1h-1zM15,11h1v1h-1zM16,11h1v1h-1zM17,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM30,11h1v1h-1zM31,11h1v1h-1zM32,11h1v1h-1zM34,11h1v1h-1zM2,12h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM13,12h1v1h-1zM15,12h1v1h-1zM17,12h1v1h-1zM22,12h1v1h-1zM25,12h1v1h-1zM27,12h1v1h-1zM30,12h1v1h-1zM31,12h1v1h-1zM32,12h1v1h-1zM33,12h1v1h-1zM34,12h1v1h-1zM2,13h1v1h-1zM3,13h1v1h-1zM5,13h1v1h-1zM6,13h1v1h-1zM9,13h1v1h-1zM11,13h1v1h-1zM12,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM18,13h1v1h-1zM20,13h1v1h-1zM21,13h1v1h-1zM25,13h1v1h-1zM28,13h1v1h-1zM29,13h1v1h-1zM32,13h1v1h-1zM33,13h1v1h-1zM34,13h1v1h-1zM3,14h1v1h-1zM4,14h1v1h-1zM7,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM12,14h1v1h-1zM13,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM19,14h1v1h-1zM21,14h1v1h-1zM23,14h1v1h-1zM25,14h1v1h-1zM26,14h1v1h-1zM28,14h1v1h-1zM29,14h1v1h-1zM30,14h1v1h-1zM33,14h1v1h-1zM34,14h1v1h-1zM2,15h1v1h-1zM4,15h1v1h-1zM6,15h1v1h-1zM7,15h1v1h-1zM9,15h1v1h-1zM11,15h1v1h-1zM12,15h1v1h-1zM14,15h1v1h-1zM16,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM22,15h1v1h-1zM23,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM27,15h1v1h-1zM28,15h1v1h-1zM29,15h1v1h-1zM32,15h1v1h-1zM2,16h1v1h-1zM3,16h1v1h-1zM4,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM14,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM19,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM26,16h1v1h-1zM28,16h1v1h-1zM2,17h1v1h-1zM4,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM11,17h1v1h-1zM15,17h1v1h-1zM18,17h1v1h-1zM20,17h1v1h-1zM22,17h1v1h-1zM24,17h1v1h-1zM27,17h1v1h-1zM29,17h1v1h-1zM30,17h1v1h-1zM31,17h1v1h-1zM32,17h1v1h-1zM34,17h1v1h-1zM2,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM12,18h1v1h-1zM13,18h1v1h-1zM17,18h1v1h-1zM24,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM29,18h1v1h-1zM30,18h1v1h-1zM31,18h1v1h-1zM2,19h1v1h-1zM4,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM10,19h1v1h-1zM11,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM19,19h1v1h-1zM20,19h1v1h-1zM21,19h1v1h-1zM22,19h1v1h-1zM24,19h1v1h-1zM28,19h1v1h-1zM30,19h1v1h-1zM32,19h1v1h-1zM33,19h1v1h-1zM34,19h1v1h-1zM2,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM17,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM21,20h1v1h-1zM24,20h1v1h-1zM25,20h1v1h-1zM28,20h1v1h-1zM29,20h1v1h-1zM31,20h1v1h-1zM32,20h1v1h-1zM33,20h1v1h-1zM34,20h1v1h-1zM2,21h1v1h-1zM4,21h1v1h-1zM5,21h1v1h-1zM7,21h1v1h-1zM11,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM26,21h1v1h-1zM27,21h1v1h-1zM28,21h1v1h-1zM30,21h1v1h-1zM31,21h1v1h-1zM32,21h1v1h-1zM33,21h1v1h-1zM34,21h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM11,22h1v1h-1zM16,22h1v1h-1zM18,22h1v1h-1zM20,22h1v1h-1zM21,22h1v1h-1zM23,22h1v1h-1zM26,22h1v1h-1zM29,22h1v1h-1zM31,22h1v1h-1zM2,23h1v1h-1zM4,23h1v1h-1zM9,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM15,23h1v1h-1zM24,23h1v1h-1zM29,23h1v1h-1zM30,23h1v1h-1zM31,23h1v1h-1zM2,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM11,24h1v1h-1zM12,24h1v1h-1zM13,24h1v1h-1zM16,24h1v1h-1zM19,24h1v1h-1zM20,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM23,24h1v1h-1zM25,24h1v1h-1zM26,24h1v1h-1zM28,24h1v1h-1zM30,24h1v1h-1zM33,24h1v1h-1zM34,24h1v1h-1zM2,25h1v1h-1zM5,25h1v1h-1zM6,25h1v1h-1zM7,25h1v1h-1zM10,25h1v1h-1zM11,25h1v1h-1zM12,25h1v1h-1zM17,25h1v1h-1zM19,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM30,25h1v1h-1zM32,25h1v1h-1zM33,25h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM12,26h1v1h-1zM13,26h1v1h-1zM16,26h1v1h-1zM18,26h1v1h-1zM22,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM28,26h1v1h-1zM29,26h1v1h-1zM30,26h1v1h-1zM31,26h1v1h-1zM32,26h1v1h-1zM33,26h1v1h-1zM34,26h1v1h-1zM10,27h1v1h-1zM12,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM15,27h1v1h-1zM16,27h1v1h-1zM17,27h1v1h-1zM19,27h1v1h-1zM20,27h1v1h-1zM26,27h1v1h-1zM30,27h1v1h-1zM32,27h1v1h-1zM34,27h1v1h-1zM2,28h1v1h-1zM3,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM11,28h1v1h-1zM12,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM18,28h1v1h-1zM19,28h1v1h-1zM21,28h1v1h-1zM22,28h1v1h-1zM24,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM28,28h1v1h-1zM30,28h1v1h-1zM32,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM10,29h1v1h-1zM14,29h1v1h-1zM15,29h1v1h-1zM19,29h1v1h-1zM20,29h1v1h-1zM21,29h1v1h-1zM24,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM30,29h1v1h-1zM31,29h1v1h-1zM32,29h1v1h-1zM2,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM12,30h1v1h-1zM13,30h1v1h-1zM14,30h1v1h-1zM16,30h1v1h-1zM17,30h1v1h-1zM18,30h1v1h-1zM19,30h1v1h-1zM21,30h1v1h-1zM22,30h1v1h-1zM23,30h1v1h-1zM24,30h1v1h-1zM25,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM28,30h1v1h-1zM29,30h1v1h-1zM30,30h1v1h-1zM2,31h1v1h-1zM4,31h1v1h-1zM5,31h1v1h-1zM6,31h1v1h-1zM8,31h1v1h-1zM10,31h1v1h-1zM11,31h1v1h-1zM12,31h1v1h-1zM14,31h1v1h-1zM15,31h1v1h-1zM16,31h1v1h-1zM18,31h1v1h-1zM19,31h1v1h-1zM20,31h1v1h-1zM23,31h1v1h-1zM25,31h1v1h-1zM26,31h1v1h-1zM27,31h1v1h-1zM29,31h1v1h-1zM32,31h1v1h-1zM33,31h1v1h-1zM34,31h1v1h-1zM2,32h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM8,32h1v1h-1zM11,32h1v1h-1zM12,32h1v1h-1zM14,32h1v1h-1zM15,32h1v1h-1zM16,32h1v1h-1zM17,32h1v1h-1zM20,32h1v1h-1zM21,32h1v1h-1zM22,32h1v1h-1zM23,32h1v1h-1zM24,32h1v1h-1zM27,32h1v1h-1zM29,32h1v1h-1zM30,32h1v1h-1zM33,32h1v1h-1zM34,32h1v1h-1zM2,33h1v1h-1zM8,33h1v1h-1zM11,33h1v1h-1zM14,33h1v1h-1zM24,33h1v1h-1zM25,33h1v1h-1zM29,33h1v1h-1zM30,33h1v1h-1zM31,33h1v1h-1zM32,33h1v1h-1zM33,33h1v1h-1zM34,33h1v1h-1zM2,34h1v1h-1zM3,34h1v1h-1zM4,34h1v1h-1zM5,34h1v1h-1zM6,34h1v1h-1zM7,34h1v1h-1zM8,34h1v1h-1zM10,34h1v1h-1zM11,34h1v1h-1zM16,34h1v1h-1zM17,34h1v1h-1zM19,34h1v1h-1zM21,34h1v1h-1zM24,34h1v1h-1zM26,34h1v1h-1zM29,34h1v1h-1zM30,34h1v1h-1z"/></svg><div><h3>${lang==="ja"?"このガイドをスマホでも":"Open this guide on your phone"}</h3><p class="muted" style="margin:0">${lang==="ja"?"カメラでQRコードを読み取ると、お手持ちのスマホでこのガイドが開けます。外出先からのワインの注文や、Wi-Fi・チェックアウト時間の確認に便利です。":"Scan the QR code with your camera to open this guide on your own phone — handy for ordering wine while you’re out, or checking the Wi-Fi and check-out time."}</p></div></div>
+  <div class="groups">${MENU.map(gr=>`<section class="group"><h2>${t(U[gr.g])}</h2><ul class="menu">${gr.items.map(([id,en,ja])=>`
+    <li><a href="#${id}"><span><span class="en">${en}</span><br><span class="ja">${lang==="ja"?ja:MENU_EN[id]}</span></span><span class="chev"></span></a></li>`).join("")}</ul></section>`).join("")}</div>
+  <section class="group"><h2>${lang==="ja"?"緊急のとき":"Emergency"}</h2><ul class="menu sos-menu"><li><a href="#emergency"><span><span class="en">EMERGENCY</span><br><span class="ja">${lang==="ja"?"緊急連絡先・医療機関・タクシー・停電や地震のとき":"Emergency contacts, medical care, taxis, power cuts & earthquakes"}</span></span><span class="chev"></span></a></li></ul></section>
+  `;
+  const q=document.getElementById("q"), res=document.getElementById("res");
+  q.addEventListener("input",()=>{
+    const s=q.value.trim().toLowerCase();
+    if(!s){res.innerHTML="";return;}
+    const hits=DATA.equipment.filter(e=>(e.kw+" "+e.name.ja+" "+e.name.en).toLowerCase().includes(s));
+    const pages=MENU.flatMap(g=>g.items).filter(([id,en,ja])=>(en+" "+ja+" "+MENU_EN[id]).toLowerCase().includes(s));
+    if(("emergency 緊急 救急 警察 消防 病院 クリニック 医療 タクシー taxi uber hospital clinic police ambulance 停電 電気 ブレーカー 地震 火事 火災 消火器 避難 大雪 凍結 水が出ない 断水 power outage blackout breaker earthquake fire extinguisher evacuation snow frozen water").includes(s)) pages.unshift(["emergency","EMERGENCY","緊急連絡先・もしものとき"]);
+    res.innerHTML=`<div class="results">${
+      hits.map(e=>`<a href="#eq-${e.id}"><div class="r-name">${t(e.name)}</div><div class="r-loc">${lang==="ja"?"場所":"Location"}：${t(e.loc)}</div></a>`).join("")+
+      pages.map(([id,en,ja])=>`<a href="#${id}"><div class="r-name">${lang==="ja"?ja:(MENU_EN[id]||"Emergency contacts & what to do")}</div><div class="r-loc">${en}</div></a>`).join("")
+      || `<div class="empty">${t(U.noResult)}</div>`}</div>`;
+  });
+}
+
+/* =========================================================
+   各ページ
+   ========================================================= */
+const V = {};
+V.wifi = ()=> page("WI-FI","",`
+  <div class="panel"><dl class="kv">
+    <dt>${lang==="ja"?"ネットワーク名":"Network"}</dt><dd>${DATA.wifi.ssid}<button class="copy" data-copy="${DATA.wifi.ssid}">${t(U.copy)}</button></dd>
+    <dt>${lang==="ja"?"パスワード":"Password"}</dt><dd>${DATA.wifi.pass}<button class="copy" data-copy="${DATA.wifi.pass}">${t(U.copy)}</button></dd>
+  </dl></div>
+  <p class="muted">${lang==="ja"?"つながらないときは「設備の使い方」のWi-Fiルーターをご覧ください。":"Trouble connecting? See Wi-Fi router in How to use the house."}</p>`);
+
+V.checkin = ()=> page("CHECK-IN",lang==="ja"?"チェックイン・駐車場":"Check-in & parking",`
+  <div class="panel"><h3>${lang==="ja"?"チェックイン":"Check-in"}</h3><p>${lang==="ja"?"15:00以降":"From 3:00 pm"}</p><p class="muted">${lang==="ja"?"入室方法：":"How to enter: "}<span class="ph">${t(PH)}</span></p></div>
+  <div class="panel"><h3>${lang==="ja"?"駐車場":"Parking"}</h3><p>${lang==="ja"?"冬季（12月〜3月）は3台まで、グリーンシーズンは最大5台までご利用いただけます。":"Up to 3 cars in winter (Dec–Mar), up to 5 in the green season."}</p></div>
+  <div class="panel"><h3>${lang==="ja"?"除雪":"Snow clearing"}</h3><p>${lang==="ja"?"冬季は定期的に除雪が入ります。":"The driveway is cleared regularly in winter."}</p></div>`);
+
+V.rules = ()=>{
+  const r = lang==="ja" ? [
+    "屋外での騒音には十分ご配慮ください。20:00以降は、屋外での大きな音や、リビングのガラス扉を開けたままの音楽はご遠慮ください。",
+    "室内は全面禁煙です。喫煙の際はエントランスの灰皿をご利用ください。",
+    "周辺には野生動物が多く生息しています。食べ物・飲み物・ゴミを屋外や玄関先に置いたままにしないでください。",
+    "ゴミは「設備の使い方」のルールに従って分別してください。",
+    "お持ち込みの品は、チェックアウト時にすべてお持ち帰りください。残された物は処分費用をご請求いたします。",
+    "備品を破損・汚損された場合は、写真を撮って速やかに管理人までご連絡ください。状況により修理・交換費用をご請求します。ご連絡がなかった場合は全額をご請求いたします。"
+  ] : [
+    "Please keep noise down outdoors. After 8:00 pm, no loud sound outside and no music with the living-room glass doors open.",
+    "No smoking anywhere indoors. Please use the ashtray at the entrance.",
+    "Wild animals live nearby. Never leave food, drinks or rubbish outside or at the door.",
+    "Sort rubbish following the rules in How to use the house.",
+    "Please take everything you brought with you. A disposal fee applies to items left behind.",
+    "If anything is broken or stained, take a photo and tell the host straight away. Repair or replacement may be charged; unreported damage is charged in full."
+  ];
+  return page("HOUSE RULES",lang==="ja"?"ハウスルール":"House rules",`<div class="panel"><ul class="plain">${r.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join("")}</ul></div>`);
+};
+
+V.house = ()=> page("HOUSE GUIDE",lang==="ja"?"設備の使い方":"How to use the house",`
+  <ul class="menu">${DATA.equipment.map(e=>`<li><a href="#eq-${e.id}"><span><span style="font-weight:500">${t(e.name)}</span><br><span class="ja">${lang==="ja"?"場所":"Location"}：${t(e.loc)}</span></span><span class="chev"></span></a></li>`).join("")}</ul>
+  <p class="muted" style="margin-top:14px">${lang==="ja"?"新しい機器は、管理シートに追加すると自動でここに表示されます。":""}</p>`);
+
+function equipment(id){
+  const e=DATA.equipment.find(x=>x.id===id);
+  if(!e) return home();
+  app.innerHTML = `<button class="back" type="button" onclick="go('house')">${t(U.back)}</button>
+  <h1 class="page-title" style="font-size:28px">${t(e.name)}</h1>
+  <div class="panel"><dl class="kv">
+    <dt>${lang==="ja"?"場所":"Location"}</dt><dd>${t(e.loc)}</dd>
+    <dt>${lang==="ja"?"品番":"Model"}</dt><dd>${e.model||`<span class="ph">${t(PH)}</span>`}</dd>
+    ${e.extra?`<dt>${lang==="ja"?"容量":"Capacity"}</dt><dd>${t(e.extra)}</dd>`:""}
+  </dl></div>
+  <div class="panel"><h3>${lang==="ja"?"使い方":"How to use"}</h3>
+    ${e.steps?`<ol class="steps">${e.steps[lang].map(s=>`<li>${s}</li>`).join("")}</ol>`:`<p class="ph">${t(PH)}</p>`}
+  </div>
+  <div class="panel"><h3>${lang==="ja"?"写真":"Photo"}</h3><p class="ph">${lang==="ja"?"［機器の写真・操作パネルの写真］":"[Photos of the appliance and its controls]"}</p></div>
+  <p class="muted">${lang==="ja"?"うまく動かないときは、下の「管理人にメッセージ」からご連絡ください。":"Not working? Use Message the host below."}</p>`;
+}
+
+/* ---------- ゲストギフト ---------- */
+/* イラストは仮。実際の商品写真ができたら <img> に差し替え */
+const ILL = {
+balm:`<svg viewBox="0 0 320 240" role="img" aria-label="HAKUBA BALM">
+  <defs><linearGradient id="gb1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C7D1C2"/><stop offset="1" stop-color="#B9C4B3"/></linearGradient>
+  <linearGradient id="gb2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DDB64E"/><stop offset=".35" stop-color="#F1D27A"/><stop offset=".7" stop-color="#E8C35E"/><stop offset="1" stop-color="#CFA542"/></linearGradient>
+  <linearGradient id="gb3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A2A"/><stop offset="1" stop-color="#111"/></linearGradient></defs>
+  <rect width="320" height="240" fill="url(#gb1)"/><rect y="168" width="320" height="72" fill="#D3DBCF"/>
+  <ellipse cx="172" cy="214" rx="96" ry="9" fill="#000" opacity=".12"/>
+  <rect x="86" y="112" width="148" height="100" rx="14" fill="url(#gb2)"/>
+  <rect x="86" y="196" width="148" height="16" rx="8" fill="#fff" opacity=".35"/>
+  <rect x="96" y="120" width="8" height="70" rx="4" fill="#fff" opacity=".35"/>
+  <rect x="82" y="78" width="156" height="42" rx="10" fill="url(#gb3)"/>
+  <rect x="92" y="84" width="60" height="5" rx="2.5" fill="#fff" opacity=".12"/>
+  <text x="112" y="160" font-family="Futura,'Century Gothic','Avenir Next',sans-serif" font-size="21" letter-spacing="2.6" fill="#2A2416">HAKUBA</text>
+  <text x="112" y="182" font-family="Futura,'Century Gothic','Avenir Next',sans-serif" font-size="10.5" letter-spacing="2.2" fill="#2A2416">BEESWAX BALM</text>
+</svg>`,
+caramel:`<svg viewBox="0 0 320 240" role="img" aria-label="caramel">
+  <rect width="320" height="240" fill="#E7DED2"/><rect y="170" width="320" height="70" fill="#EFE8DE"/>
+  <g transform="translate(70 120) rotate(-8)"><path d="M-24 6 L-4 -8 L-4 22 Z M64 6 L44 -8 L44 22 Z" fill="#F7F3EC" stroke="#D9CFC2"/><rect x="-6" y="-12" width="52" height="38" rx="9" fill="#F7F3EC" stroke="#D9CFC2"/><rect x="2" y="-5" width="36" height="24" rx="6" fill="#B5732F" opacity=".85"/></g>
+  <g transform="translate(150 140) rotate(6)"><rect x="0" y="0" width="46" height="40" rx="9" fill="#A8652A"/><rect x="5" y="4" width="18" height="6" rx="3" fill="#fff" opacity=".25"/></g>
+  <g transform="translate(206 112) rotate(-4)"><rect x="0" y="0" width="46" height="40" rx="9" fill="#B97B3A"/><rect x="5" y="4" width="18" height="6" rx="3" fill="#fff" opacity=".25"/></g>
+  <ellipse cx="190" cy="196" rx="90" ry="7" fill="#000" opacity=".08"/>
+  <text x="160" y="60" text-anchor="middle" font-family="Georgia,serif" font-size="20" letter-spacing="2" fill="#5B4632">hybrid</text>
+</svg>`,
+lavender:`<svg viewBox="0 0 320 240" role="img" aria-label="lavender roll-on">
+  <rect width="320" height="240" fill="#DCDDE6"/><rect y="172" width="320" height="68" fill="#E6E6EC"/>
+  <ellipse cx="150" cy="204" rx="60" ry="6" fill="#000" opacity=".1"/>
+  <rect x="130" y="58" width="40" height="34" rx="6" fill="#1E1E1E"/>
+  <rect x="134" y="92" width="32" height="10" fill="#cfd2d8"/>
+  <rect x="126" y="100" width="48" height="104" rx="10" fill="#fff" opacity=".55" stroke="#B9BCC8"/>
+  <rect x="130" y="140" width="40" height="60" rx="7" fill="#9C88C4" opacity=".55"/>
+  <rect x="134" y="112" width="6" height="70" rx="3" fill="#fff" opacity=".7"/>
+  <g stroke="#6F8A5C" stroke-width="2" fill="none"><path d="M220 204 C222 160 226 120 236 76"/><path d="M228 204 C232 168 244 140 258 112"/></g>
+  <g fill="#8A72BD">${[0,1,2,3,4,5,6].map(i=>`<ellipse cx="${236-i*1.6+(i%2?4:-4)}" cy="${80+i*9}" rx="4" ry="6"/>`).join("")}${[0,1,2,3,4].map(i=>`<ellipse cx="${258-i*3+(i%2?4:-4)}" cy="${114+i*9}" rx="3.5" ry="5.5"/>`).join("")}</g>
+</svg>`
+};
+
+V.gifts = ()=> page("GUEST GIFTS",lang==="ja"?"ゲストギフト・お飲み物":"Guest gifts & drinks",`
+  <p>${lang==="ja"?"ご滞在中にお使いいただけるよう、白馬でつくられたものをご用意しました。どうぞお持ち帰りください。それぞれタップすると詳しくご覧いただけます。":"A few things made in Hakuba for your stay — they’re yours to take home. Tap each one to learn more."}</p>
+  <div class="gifts">${DATA.gifts.map(g=>`<a class="giftcard" href="#gift-${g.id}"><div class="ill">${ILL[g.id]}</div><div class="gc"><b>${t(g.name)}</b><br><span class="muted">${t(g.short)}</span></div></a>`).join("")}</div>
+  <h2 class="page-title" style="font-size:24px;margin-top:26px">COFFEE & TEA</h2>
+  ${DATA.drinks.map(d=>`<div class="panel"><h3>${t(d.name)}</h3><p class="ph">${t(d.desc)}</p></div>`).join("")}`);
+
+function giftDetail(id){
+  const ja=lang==="ja", P=s=>`<span class="ph">${s}</span>`;
+  let body="";
+  if(id==="balm"){
+    body = `
+    <p class="g-tag">The Timeless Gift of Nature</p>
+    <p class="g-lead">${ja?"日本アルプスの自然から生まれた、肌と髪を守るバーム。":"A balm born of the Japanese Alps, to protect skin and hair."}</p>
+    <div class="panel"><h3>${ja?"春に生まれたミツロウ":"Beeswax from spring"}</h3>
+      <p>${ja?"春、白馬の山々に花が咲き始める頃。ミツバチたちは、自らの体から分泌した真新しいミツロウで、美しい六角形の巣を造り始めます。":"In spring, as flowers begin to bloom across the Hakuba mountains, the bees start building beautiful hexagonal comb from fresh wax made in their own bodies."}</p>
+      <p>${ja?"HAKUBA BALMには、そんな春にミツバチが新しく造った巣からいただいたミツロウを使っています。":"HAKUBA BALM is made with beeswax from that new comb, built by the bees in spring."}</p></div>
+    <div class="panel"><h3>${ja?"ミツロウが肌を守るしくみ":"How beeswax protects"}</h3>
+      <p>${ja?"何千年もの昔から、人々の暮らしの中で大切に使われてきたミツロウ。その主成分のひとつであるワックスエステルは、水をはじき、肌の表面に薄い保護膜をつくる性質を持っています。":"Beeswax has been treasured in daily life for thousands of years. One of its main components, wax esters, repels water and forms a thin protective film on the skin."}</p>
+      <p>${ja?"この膜が肌から水分が逃げるのを抑え、乾燥から守り、潤いを保つ手助けをします。":"This film helps keep moisture from escaping, protecting the skin from dryness and helping it stay supple."}</p></div>
+    <div class="panel"><h3>${ja?"素材":"Ingredients"}</h3>
+      <p>${ja?"HAKUBA BALMは、ミツロウ本来の性質を生かした、シンプルなマルチバームです。":"HAKUBA BALM is a simple multi-balm that makes the most of beeswax’s natural qualities."}</p>
+      <dl class="ing">
+        <dt>${ja?"白馬産のミツロウ":"Hakuba beeswax"}</dt><dd>${ja?"肌の表面に薄い保護膜をつくり、乾燥から守る":"Forms a thin protective film against dryness"}</dd>
+        <dt>${ja?"ライスブランオイル（日本の米から生まれる米ぬか油）":"Rice bran oil (from Japanese rice)"}</dt><dd>${ja?"肌を柔らかく整える":"Softens and conditions the skin"}</dd>
+        <dt>${ja?"スイートアーモンドオイル":"Sweet almond oil"}</dt><dd>${ja?"滑らかな伸び":"Gives a smooth, easy glide"}</dd>
+        <dt>${ja?"シアバター":"Shea butter"}</dt><dd>${ja?"しっとりとした使用感":"Leaves a soft, moist finish"}</dd>
+      </dl>
+      <p style="margin-top:10px">${ja?"ミツロウの保護膜と植物オイルの柔らかさが重なり、乾燥した肌や唇を守り、髪には自然な艶とまとまりを。":"Together, the beeswax film and the softness of plant oils protect dry skin and lips, and give hair a natural shine and smoothness."}</p>
+      <p>${ja?"水を加えず、人工香料や着色料も使わない。必要な素材を選び、余計なものを重ねない。自然の恵みを大切にする、日本の暮らしと美意識をひと瓶に。":"No added water, no synthetic fragrance or colouring. Only what’s needed, nothing more — the Japanese way of living and its sense of beauty, in one jar."}</p></div>
+    <div class="panel"><h3>${ja?"使い方":"How to use"}</h3>
+      <p class="g-uses">${ja?"髪に、顔に、唇に、身体に。":"Hair, face, lips, body."}</p>
+      <p>${ja?"指先で少し温め、必要なところに、必要なだけ。":"Warm a little on your fingertip and apply where it’s needed, as much as needed."}</p></div>
+    <p class="note">${ja?"スイートアーモンドオイルを含みます。ナッツにアレルギーのある方はご注意ください。肌に合わない場合はご使用をおやめください。":"Contains sweet almond oil — please take care if you have a nut allergy. Stop using if it doesn’t suit your skin."}</p>
+    <p class="g-foot">Simple Ingredients. Timeless Care.<br><span>Made with spring-harvested beeswax from Queen Bee Farm, Hakuba, Japan.</span></p>`;
+  } else if(id==="caramel"){
+    body = `
+    <p class="g-lead">${ja?"白馬村のレストラン hybrid のシェフ、Leoがつくるキャラメルです。":"Caramels made by Leo, the chef at hybrid, our restaurant in Hakuba."}</p>
+    <div class="panel"><h3>${ja?"味わい・素材":"Flavour & ingredients"}</h3><p>${P(ja?"［後で入力］":"[to be added]")}</p></div>
+    <div class="panel"><h3>${ja?"おいしい召し上がり方・保存":"Enjoying & storing"}</h3><p>${P(ja?"［後で入力］":"[to be added]")}</p></div>
+    <div class="panel"><h3>${ja?"原材料・アレルギー":"Ingredients & allergens"}</h3><p>${P(ja?"［後で入力］":"[to be added]")}</p></div>
+    <a class="btn ghost block" href="#restaurant">${ja?"レストラン hybrid について":"About restaurant hybrid"}</a>`;
+  } else if(id==="lavender"){
+    body = `
+    <p class="g-lead">${ja?"ラベンダーオイルだけを、肌にのせやすいロールオンに詰めました。":"Pure lavender oil in an easy roll-on."}</p>
+    <div class="panel"><h3>${ja?"ラベンダーについて":"About lavender"}</h3>
+      <p>${ja?"ラベンダーは、古くからヨーロッパの暮らしの中で親しまれてきたハーブです。穏やかでやさしい香りは、ほっとひと息つきたいときや、リラックスしたいときの香りとして世界中で愛されています。":"Lavender has been part of everyday life in Europe for centuries. Its soft, gentle scent is loved around the world as a scent for unwinding and taking a breath."}</p>
+      <p>${ja?"香りの主な成分である酢酸リナリルやリナロールは、気持ちを落ち着かせる香りの成分として知られています。":"Its main aromatic components, linalyl acetate and linalool, are known for their calming scent."}</p></div>
+    <div class="panel"><h3>${ja?"使い方":"How to use"}</h3>
+      <dl class="ing">
+        <dt>${ja?"頭痛がするとき・頭が重く感じるとき":"When you have a headache or feel heavy-headed"}</dt><dd>${ja?"こめかみに軽くひと塗りし、香りを感じながら、ゆっくり深呼吸をしてください。":"Roll lightly onto your temples and breathe slowly, enjoying the scent."}</dd>
+        <dt>${ja?"眠る前に":"Before sleep"}</dt><dd>${ja?"手首や首筋にひと塗りして、香りに包まれながらお休みください。":"Roll onto your wrists or the side of your neck and let the scent settle you to sleep."}</dd>
+      </dl></div>
+    <p class="note">${ja?"ラベンダーオイルのみでつくっているので、少量ずつお使いください。目の周りや唇、粘膜には使わないでください。肌に合わない場合は、すぐにご使用をおやめください。妊娠中の方や小さなお子さまへのご使用は控えてください。":"It’s pure lavender oil, so a little goes a long way. Avoid the eyes, lips and mucous membranes. Stop using straight away if it doesn’t suit your skin. Not recommended during pregnancy or for young children."}</p>
+    <div class="panel"><h3>${ja?"原材料":"Ingredients"}</h3><p>${ja?"ラベンダーオイルのみ":"Lavender oil only"}</p></div>`;
+  } else return home();
+  const g=DATA.gifts.find(x=>x.id===id);
+  app.innerHTML = `<button class="back" type="button" onclick="go('gifts')">${t(U.back)}</button>
+  <div class="gift-hero">${ILL[id]}</div>
+  <h1 class="page-title" style="margin-top:18px">${t(g.name)}</h1>${body}`;
+}
+
+/* ---------- ワイン（Googleスプレッドシートから自動で読み込み） ---------- */
+const WINE_API = (window.BR_CONFIG && window.BR_CONFIG.api) || "";
+let wineMenu = null, wineErr = false, wineLoading = false, wineLoadedAt = 0, wineSending = false;
+const J = () => lang === "ja";
+function wineOrderable(w){ return w && (w.availability === "available" || w.availability === "subject"); }
+async function loadWine(force){
+  if(wineLoading) return;
+  if(!WINE_API){ wineErr = true; return; }
+  if(!force && wineMenu && Date.now() - wineLoadedAt < 60000) return;
+  wineLoading = true;
+  try{
+    const r = await fetch(WINE_API + "?action=menu", {cache:"no-store"});
+    const j = await r.json();
+    if(!j.ok) throw new Error("menu");
+    wineMenu = j.data; wineErr = false; wineLoadedAt = Date.now();
+    Object.keys(cart).forEach(id => { const w = wineMenu.wines.find(x => x.id === id); if(!wineOrderable(w)) delete cart[id]; });
+  }catch(e){ wineErr = !wineMenu; }
+  finally{ wineLoading = false; }
+  const h = location.hash.slice(1);
+  if(h === "wine" || h === "wine-order"){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+}
+function wineHours(){ const h = wineMenu && wineMenu.hours; return h ? (J() ? h.label_ja : h.label_en) : (J() ? "8:00〜20:00" : "8:00 AM – 8:00 PM"); }
+function wineIntro(){
+  return `<section class="wm-intro">
+    <p class="wm-kicker">Wine Delivery Service</p>
+    <p class="wm-lead">${J() ? "レストラン「hybrid」が選んだワインとシャンパーニュを、宿まで直接お届けします。" : "Discover a curated selection of wines and champagne from our restaurant, delivered directly to your residence."}</p>
+    <p class="wm-hours">${J() ? "ご注文受付　" : "Order Hours: "}${wineHours()}</p>
+    <p class="wm-small">${J() ? "すべてのご注文は在庫状況により承ります。在庫を確認してご注文が確定しましたら、安全なお支払いリンクをお送りします。" : "All orders are subject to availability. Once your order is confirmed, we will send you a secure payment link."}</p>
+    <p class="wm-small">${J() ? "ご宿泊中の20歳以上のお客様に限ります。お飲みいただけるのは宿泊施設内に限ります。" : "For registered guests aged 20 or older. For consumption within the residence only."}</p>
+  </section>`;
+}
+function wineClosedNote(){
+  const h = wineMenu && wineMenu.hours;
+  if(!h || h.open_now) return "";
+  return `<div class="note wm-closed">${J()
+    ? "ただいまワインのお届けサービスは受付時間外です。<br>ご注文受付　" + wineHours() + "<br>メニューはご覧いただけます。"
+    : "Our wine delivery service is currently closed.<br>Order Hours: " + wineHours() + ".<br>You are welcome to browse the menu."}</div>`;
+}
+const BOTTLE = `<svg viewBox="0 0 60 160" aria-hidden="true"><path d="M24 6h12v34c0 6 10 12 10 26v82c0 4-3 6-6 6H20c-3 0-6-2-6-6V66c0-14 10-20 10-26z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M14 92h32v34H14z" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
+function wineAvail(w){
+  const m = {
+    subject: J() ? "在庫確認が必要です" : "Subject to availability",
+    soldout: J() ? "売り切れ" : "Sold out",
+    unavailable: J() ? "ただいまご用意できません" : "Currently unavailable"
+  };
+  return m[w.availability] ? `<span class="wc-av wc-${w.availability}">${m[w.availability]}</span>` : "";
+}
+function wineCard(w, canOrder){
+  const meta1 = [w.producer, w.region, w.vintage].filter(Boolean).map(esc).join(" · ");
+  const meta2 = [w.grapes, w.volume].filter(Boolean).map(esc).join(" · ");
+  const desc = J() ? (w.desc_ja || w.desc_en) : (w.desc_en || w.desc_ja);
+  const img = w.photo
+    ? `<img src="${esc(w.photo)}" alt="${esc(w.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'wc-ph',innerHTML:BOTTLE}))">`
+    : `<div class="wc-ph">${BOTTLE}</div>`;
+  const q = cart[w.id] || 0;
+  const control = canOrder && wineOrderable(w)
+    ? `<div class="qty"><button type="button" aria-label="${J() ? "減らす" : "Remove one"}" onclick="setQty('${w.id}',-1)">−</button><span>${q}</span><button type="button" aria-label="${J() ? "増やす" : "Add one"}" onclick="setQty('${w.id}',1)">+</button></div>`
+    : "";
+  return `<article class="wcard${wineOrderable(w) ? "" : " is-off"}">
+    <div class="wc-img">${img}</div>
+    <div class="wc-body">
+      ${w.featured ? `<span class="wc-badge">${J() ? "おすすめ" : "Recommended"}</span>` : ""}
+      <h3 class="wc-name">${esc(w.name)}</h3>
+      ${meta1 ? `<div class="wc-meta">${meta1}</div>` : ""}
+      ${meta2 ? `<div class="wc-meta">${meta2}</div>` : ""}
+      ${desc ? `<p class="wc-desc">${esc(desc)}</p>` : ""}
+      <div class="wc-foot"><div><div class="wc-price">${yen(w.price)}</div>${wineAvail(w)}</div>${control}</div>
+    </div>
+  </article>`;
+}
+V.wine = ()=>{
+  loadWine();
+  const sub = J() ? "ワインのご注文" : "Order wine";
+  if(!wineMenu){
+    return page("WINE LIST", sub, wineIntro() + (wineErr
+      ? `<div class="panel"><p>${J() ? "メニューを読み込めませんでした。通信状況をご確認のうえ、もう一度お試しください。" : "We couldn’t load the menu. Please check the connection and try again."}</p><button class="btn ghost" type="button" onclick="loadWine(true)">${J() ? "再読み込み" : "Reload"}</button></div>`
+      : `<div class="panel muted">${J() ? "メニューを読み込んでいます…" : "Loading the menu…"}</div>`));
+  }
+  const h = wineMenu.hours;
+  if(!h.public){
+    return page("WINE LIST", sub, wineIntro() + `<div class="panel"><p>${J() ? "ワインのお届けサービスは準備中です。もうしばらくお待ちください。" : "Our wine delivery service will open soon."}</p></div>`);
+  }
+  const cats = wineMenu.categories;
+  if(!cats.some(c => c.id === wineTab)) wineTab = cats.length ? cats[0].id : "";
+  const list = wineMenu.wines.filter(w => w.category === wineTab);
+  const canOrder = h.open_now;
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  const total = wineMenu.wines.reduce((s, w) => s + (cart[w.id] || 0) * w.price, 0);
+  return page("WINE LIST", sub, `${wineIntro()}${wineClosedNote()}
+  ${cats.length > 1 ? `<div class="tabs" role="tablist">${cats.map(c => `<button role="tab" aria-selected="${c.id === wineTab}" onclick="wineTab='${esc(c.id)}';render()">${esc(J() ? c.label_ja : c.label)}</button>`).join("")}</div>` : ""}
+  <div class="wlist">${list.length ? list.map(w => wineCard(w, canOrder)).join("") : `<div class="panel muted">${J() ? "現在ご用意できるワインはありません。" : "No wines are available at the moment."}</div>`}</div>
+  ${wineMenu.provider ? `<p class="wm-provider">${esc(J() ? wineMenu.provider.ja : wineMenu.provider.en)}</p>` : ""}
+  <div style="height:70px"></div>
+  ${count && canOrder ? `<div class="cartbar"><div class="in"><div><strong>${count}</strong> ${J() ? "本" : count > 1 ? "bottles" : "bottle"}　${yen(total)}</div><a class="btn" href="#wine-order">${J() ? "注文内容の確認へ" : "Review order"}</a></div></div>` : ""}`);
+};
+function setQty(id, d){
+  const max = (wineMenu && wineMenu.max_qty) || 12;
+  const w = wineMenu && wineMenu.wines.find(x => x.id === id);
+  if(d > 0 && !wineOrderable(w)) return;
+  cart[id] = Math.min(max, Math.max(0, (cart[id] || 0) + d));
+  if(!cart[id]) delete cart[id];
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+function wineErrText(code, detail){
+  const m = {
+    closed: J() ? "ただいま受付時間外です。ご注文受付は " + wineHours() + " です。" : "Our wine delivery service is currently closed. Order Hours: " + wineHours() + ".",
+    not_public: J() ? "ワインのお届けサービスは準備中です。" : "Our wine delivery service will open soon.",
+    unavailable: (J() ? "申し訳ありません。「" + detail + "」は現在ご用意できません。数量を変更してください。" : "Sorry, “" + detail + "” is currently unavailable. Please change your selection."),
+    insufficient: (J() ? "申し訳ありません。「" + detail + "」はご希望の数量をご用意できません。数量を減らしてください。" : "Sorry, we can’t provide the requested quantity of “" + detail + "”. Please reduce the quantity."),
+    age: J() ? "20歳以上であることをご確認ください。" : "Please confirm that you are 20 or older.",
+    busy: J() ? "ただいま混み合っています。少し時間をおいてお試しください。" : "We’re receiving many requests. Please try again shortly."
+  };
+  return m[code] || (J() ? "送信できませんでした。通信状況をご確認のうえ、もう一度お試しください。" : "We couldn’t send your request. Please check the connection and try again.");
+}
+function wineOrder(){
+  if(!wineMenu){ loadWine(); return go("wine"); }
+  const items = wineMenu.wines.filter(w => cart[w.id]);
+  if(!items.length || !wineMenu.hours.open_now) return go("wine");
+  const total = items.reduce((s, w) => s + cart[w.id] * w.price, 0);
+  const today = wineMenu.today || iso(0);
+  const tomorrow = (()=>{ const d = new Date(today + "T12:00:00+09:00"); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); })();
+  const methods = [["Email", J() ? "メール" : "Email"], ["WhatsApp", "WhatsApp"], ["LINE", "LINE"], ["Phone", J() ? "電話" : "Phone"]];
+  app.innerHTML = `<button class="back" type="button" onclick="go('wine')">${t(U.back)}</button>
+  <h1 class="page-title">${J() ? "ご注文内容" : "Your request"}</h1>
+  <div class="note">${J() ? "この時点ではご注文は確定しておらず、お支払いも発生しません。在庫を確認してから、お支払いリンクをお送りします。" : "This is a request only — your order is not confirmed yet and no payment is taken now. We will check availability and then send you a secure payment link."}</div>
+  <div class="panel">${items.map(w => `<div class="wine"><div><div class="w-n">${esc(w.name)}${w.vintage ? " " + esc(w.vintage) : ""}</div><div class="w-p">${yen(w.price)} × ${cart[w.id]}</div></div><div class="w-p" style="align-self:center">${yen(w.price*cart[w.id])}</div></div>`).join("")}
+  <p style="margin:6px 0 0"><a href="#wine" class="muted" style="font-size:13px">${J() ? "数量を変更する" : "Change quantities"}</a></p>
+  <p style="text-align:right;margin-top:8px"><strong>${J() ? "合計（税込）" : "Total (tax incl.)"} ${yen(total)}</strong></p></div>
+  <div class="panel">
+    <label class="f" for="wo-name">${t(U.name)}<span class="req">${t(U.req)}</span></label>
+    <input class="i" type="text" id="wo-name" autocomplete="off"><div class="err" id="wo-name-err" hidden></div>
+    <label class="f" for="wo-contact">${J() ? "連絡先（メールアドレスまたは電話番号）" : "Contact (email or phone number)"}<span class="req">${t(U.req)}</span></label>
+    <input class="i" type="text" id="wo-contact" autocomplete="off" inputmode="email"><div class="err" id="wo-contact-err" hidden></div>
+    <label class="f">${J() ? "ご希望の連絡方法" : "Preferred contact method"}</label>
+    <div class="choice choice-row">${methods.map(([v, l], i) => `<label><input type="radio" name="wo-method" value="${v}"${i === 0 ? " checked" : ""}><span class="c-t">${l}</span></label>`).join("")}</div>
+    <label class="f" for="wo-res">${J() ? "予約番号（わかる場合）" : "Reservation number (if available)"}</label>
+    <input class="i" type="text" id="wo-res" autocomplete="off">
+    <label class="f" for="wo-date">${J() ? "お届け希望日" : "Delivery date"}</label>
+    <select class="i" id="wo-date"><option value="${today}">${J() ? "本日" : "Today"}</option><option value="${tomorrow}">${J() ? "明日" : "Tomorrow"}</option></select>
+    <label class="f" for="wo-time">${J() ? "お届け希望時間" : "Preferred delivery time"}</label>
+    <select class="i" id="wo-time"><option value="ASAP">${J() ? "できるだけ早く" : "As soon as possible"}</option>${(wineMenu.slots || []).map(x => `<option value="${x}">${x}</option>`).join("")}</select>
+    <label class="f" for="wo-note">${J() ? "備考（任意）" : "Notes (optional)"}</label>
+    <textarea class="i" id="wo-note" placeholder="${J() ? "冷やしてお届け希望、グラスの数 など" : "e.g. please chill the white, number of glasses"}"></textarea>
+    <label class="check"><input type="checkbox" id="wo-age"><span>${J() ? "宿泊者本人で20歳以上であり、宿泊施設内で飲むことを確認しました。" : "I confirm I am a registered guest aged 20 or older, and the wine is for consumption within the residence."}</span></label>
+    <div class="err" id="wo-age-err" hidden></div>
+  </div>
+  <div class="err" id="wo-err" hidden style="margin-bottom:10px"></div>
+  <button class="btn block" type="button" id="wo-send">Request Order</button>
+  <p class="muted" style="text-align:center;font-size:12px;margin-top:8px">${J() ? "在庫状況により、ご用意できない場合があります。" : "Some wines may be unavailable depending on current stock."}</p>`;
+  window.scrollTo(0, 0);
+  document.getElementById("wo-age").onchange = e => { if(e.target.checked) document.getElementById("wo-age-err").hidden = true; };
+  const send = document.getElementById("wo-send");
+  send.onclick = async ()=>{
+    if(wineSending) return;
+    if(!checkReq("wo-name") || !checkReq("wo-contact")) return;
+    const ageEl = document.getElementById("wo-age"), ageErr = document.getElementById("wo-age-err"), err = document.getElementById("wo-err");
+    ageErr.hidden = ageEl.checked; ageErr.textContent = wineErrText("age");
+    if(!ageEl.checked) return;
+    err.hidden = true;
+    wineSending = true; send.disabled = true; send.textContent = J() ? "送信しています…" : "Sending…";
+    const rid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+    send.dataset.rid = send.dataset.rid || rid;
+    try{
+      const r = await fetch(WINE_API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({
+        action:"order", request_id: send.dataset.rid, lang,
+        name: document.getElementById("wo-name").value, contact: document.getElementById("wo-contact").value,
+        contact_method: (document.querySelector('input[name="wo-method"]:checked') || {}).value,
+        reservation: document.getElementById("wo-res").value, delivery_date: document.getElementById("wo-date").value,
+        delivery_time: document.getElementById("wo-time").value, notes: document.getElementById("wo-note").value,
+        age: true, items: Object.keys(cart).map(id => ({id, qty: cart[id]}))
+      })});
+      const j = await r.json();
+      if(!j.ok){
+        err.textContent = wineErrText(j.code, j.error); err.hidden = false;
+        if(j.code === "unavailable" || j.code === "insufficient" || j.code === "closed"){ wineMenu = null; loadWine(true); }
+        return;
+      }
+      Object.keys(cart).forEach(k => delete cart[k]);
+      wineLoadedAt = 0;
+      app.innerHTML = `<div class="done"><div class="seal">Thank you</div>
+        <h1 class="page-title" style="font-size:26px">${J() ? "ご注文リクエストを受け付けました" : "Thank you for your request."}</h1>
+        <p class="muted">${J() ? "受付番号" : "Request number"} #${esc(j.data.order_no)}</p>
+        <p style="text-align:left">${J() ? "レストランに在庫を確認し、お届けの手配が整いましたらご連絡します。確定しましたら、安全なお支払いリンクをお送りします。" : "We will check availability with our restaurant and confirm your delivery arrangements. Once confirmed, we will send you a secure payment link."}</p>
+        <p style="text-align:left">${J() ? "在庫状況により、ご用意できないワインがある場合がございます。" : "Please note that some wines may be unavailable depending on current stock."}</p>
+        <button class="btn" type="button" onclick="go('')">${t(U.backHome)}</button></div>`;
+      window.scrollTo(0, 0);
+    }catch(e){
+      err.textContent = wineErrText(); err.hidden = false;
+    }finally{
+      wineSending = false;
+      if(document.body.contains(send)){ send.disabled = false; send.textContent = "Request Order"; }
+    }
+  };
+}
+function iso(addDays){const d=new Date();d.setDate(d.getDate()+addDays);return d.toISOString().slice(0,10);}
+
+/* ---------- リネン・清掃 ---------- */
+const SERVICES = [
+  {id:"linen", ja:"リネン交換", en:"Linen change", dja:"シーツ・カバー類の交換", den:"Fresh sheets and covers", lead:2, price:PH},
+  {id:"full", ja:"フルクリーニング（約3時間）", en:"Full cleaning (about 3 hours)", dja:"リネン交換、タオル交換、ゴミ回収を含む全体清掃", den:"Whole-house clean including linen, towels and rubbish", lead:2, price:PH},
+  {id:"towel", ja:"タオル交換・ゴミ回収のみ（約10分）", en:"Towels & rubbish only (about 10 min)", dja:"当日のご依頼も承ります", den:"Same-day requests welcome", lead:0, price:PH}
+];
+V.service = ()=> page("LINEN & CLEANING",lang==="ja"?"リネン交換・清掃のご予約":"Book linen change or cleaning",`
+  <div class="panel">
+    <label class="f">${lang==="ja"?"ご希望の内容":"What you need"}</label>
+    <div class="choice">${SERVICES.map((s,i)=>`<label><input type="radio" name="svc" value="${s.id}" ${i===0?"checked":""}><span><span class="c-t">${lang==="ja"?s.ja:s.en}</span><br><span class="c-d">${lang==="ja"?s.dja:s.den}　${lang==="ja"?"料金：":"Price: "}${t(s.price)}</span></span></label>`).join("")}</div>
+    <div class="note" id="svc-note"></div>
+    <label class="f" for="sv-date">${lang==="ja"?"ご希望日":"Date"}<span class="req">${t(U.req)}</span></label>
+    <input class="i" type="date" id="sv-date">
+    <div class="err" id="sv-date-err" hidden></div>
+    <label class="f" for="sv-time">${lang==="ja"?"ご希望の時間帯":"Time"}</label>
+    <select class="i" id="sv-time"><option>${lang==="ja"?"午前（10:00〜12:00）":"Morning (10:00–12:00)"}</option><option>${lang==="ja"?"午後（13:00〜16:00）":"Afternoon (1:00–4:00 pm)"}</option></select>
+    ${textField("sv-name",t(U.name),true,"text","name")}
+    ${emailField("sv-email")}
+    <label class="f" for="sv-note2">${lang==="ja"?"ご要望（任意）":"Notes (optional)"}</label>
+    <textarea class="i" id="sv-note2"></textarea>
+  </div>
+  <button class="btn block" type="button" id="sv-send">${lang==="ja"?"予約を送信する":"Send booking"}</button>`);
+function serviceInit(){
+  const date=document.getElementById("sv-date"), note=document.getElementById("svc-note");
+  const upd=()=>{
+    const s=SERVICES.find(x=>x.id===document.querySelector('input[name="svc"]:checked').value);
+    date.min=iso(s.lead);
+    if(!date.value||date.value<date.min) date.value=date.min;
+    note.textContent = s.lead
+      ? (lang==="ja"?`ご利用日の${s.lead}日前までにご予約ください。最短で ${date.min} から承ります。`:`Please book at least ${s.lead} days ahead. Earliest date: ${date.min}.`)
+      : (lang==="ja"?"当日のご依頼も承りますが、スタッフの状況によりお受けできない場合があります。その際はメールでご連絡します。":"Same-day requests are welcome, but we may not always be able to send staff. We’ll email you if we can’t.");
+  };
+  document.querySelectorAll('input[name="svc"]').forEach(r=>r.addEventListener("change",upd)); upd();
+  document.getElementById("sv-send").onclick=()=>{
+    const er=document.getElementById("sv-date-err");
+    if(!date.value||date.value<date.min){er.hidden=false;er.textContent=lang==="ja"?`${date.min} 以降の日付を選んでください。`:`Choose ${date.min} or later.`;return;}
+    er.hidden=true;
+    if(!checkReq("sv-name")||!checkEmail("sv-email")) return;
+    store.set("br-name",document.getElementById("sv-name").value.trim());
+    done(lang==="ja"?"ご予約のご希望を受け付けました。確定のご連絡をメールでお送りします。":"We’ve received your request and will email you to confirm.");
+  };
+}
+
+/* ---------- レンタカー ---------- */
+let carStep=0; const car={};
+const TERMS = {
+ja:`<h4>車両</h4><p>軽バン［車種・装備は後で入力］</p>
+<h4>1. 免責金額（お客様負担額）</h4><p>対物免責金額：［仮］100,000円<br>車両免責金額：［仮］100,000円<br>相手車両がある事故の場合、合計［仮］200,000円のご負担となります。</p>
+<h4>2. 営業補償（NOC）</h4><p>事故・喫煙・その他お客様の責任による修理や清掃が必要な場合、貸出可能になるまで1日あたり［仮］20,000円を申し受けます。</p>
+<h4>3. 鍵の紛失・破損</h4><p>交換費用：［仮］　次のお客様への貸出ができない期間は、別途NOC（1日あたり［仮］20,000円）を申し受けます。</p>
+<h4>4. 保険適用外（実費を全額ご負担）</h4><p>タイヤ（パンク、バースト、ホイールの損傷）、ガラス（飛び石等によるヒビ・割れ）、車内（汚損、備品の破損、電子タバコを含む喫煙の臭い）、油種間違いによる故障、レッカー費用のうち［仮］15万円を超える分。</p>
+<h4>5. 警察への報告義務</h4><p>事故の大小に関わらず、必ず警察（110番）と管理人へ連絡してください。警察の事故証明がない場合、修理費の全額がお客様負担となります。</p>
+<h4>6. ご利用中のお願い</h4><p>車内禁煙、ペットの同乗不可。冬季はスタッドレスタイヤを装備しています。雪道では速度を控えめに。運転できるのは、同意書に署名した方のみです。</p>`,
+en:`<h4>Vehicle</h4><p>Kei van [model and equipment to be added]</p>
+<h4>1. Deductibles</h4><p>Property damage: [draft] ¥100,000<br>Vehicle damage: [draft] ¥100,000<br>Accidents involving another vehicle: [draft] ¥200,000 in total.</p>
+<h4>2. Non-Operation Charge (NOC)</h4><p>If repair or cleaning is needed due to an accident, smoking or other damage caused by the renter: [draft] ¥20,000 per day until the car can be rented again.</p>
+<h4>3. Key loss or damage</h4><p>Replacement fee: [draft]. If the next rental can’t go ahead, NOC of [draft] ¥20,000 per day also applies.</p>
+<h4>4. Not covered by insurance (paid in full)</h4><p>Tyres (punctures, blowouts, wheel damage), windscreen (chips or cracks from stones), interior (stains, damage, smoking or vaping odour), wrong fuel, and towing costs over [draft] ¥150,000.</p>
+<h4>5. Police report</h4><p>For every accident, however small, call the police (110) and the host immediately. Without a police accident report, you pay the full cost of repairs.</p>
+<h4>6. While driving</h4><p>No smoking or pets. Studless winter tyres are fitted in winter; drive slowly on snow. Only the person who signs this agreement may drive.</p>`
+};
+function carView(){
+  const steps=lang==="ja"?["お客様情報","免許証","免責事項","署名・送信"]:["Your details","Licence","Terms","Sign & send"];
+  let body="";
+  if(carStep===0){
+    body=`<div class="panel">
+      <p class="muted">${lang==="ja"?"宿の軽バンをご利用いただけます。海外の方は国際運転免許証（ジュネーブ条約）とパスポートが必要です。":"You can use the house’s kei van. Overseas guests need an International Driving Permit (Geneva Convention) and passport."}</p>
+      ${textField("c-name",lang==="ja"?"お名前（免許証と同じ表記）":"Full name (as on licence)",true,"text","name")}
+      ${textField("c-birth",lang==="ja"?"生年月日":"Date of birth",true,"date","bday")}
+      ${textField("c-addr",lang==="ja"?"ご住所":"Home address",true,"text","street-address")}
+      ${textField("c-tel",t(U.phone),true,"tel","tel")}
+      ${emailField("c-email")}
+      ${textField("c-lic",lang==="ja"?"免許証番号":"Licence number",true)}
+      ${textField("c-exp",lang==="ja"?"免許証の有効期限":"Licence expiry",true,"date")}
+      <div class="row"><div style="flex:1">${textField("c-from",lang==="ja"?"利用開始日":"From",true,"date")}</div><div style="flex:1">${textField("c-to",lang==="ja"?"返却日":"To",true,"date")}</div></div>
+    </div><button class="btn block" type="button" id="c-next">${lang==="ja"?"次へ":"Next"}</button>`;
+  } else if(carStep===1){
+    body=`<div class="panel"><p>${lang==="ja"?"iPadの背面カメラで、免許証の表と裏を撮影してください。机に置き、文字がはっきり読めるよう明るい場所でどうぞ。":"Use the iPad’s rear camera to photograph the front and back of your licence. Lay it flat in good light so the text is readable."}</p>
+      <div class="photo">
+        <label>${car.f?`<img src="${car.f}" alt="">`:(lang==="ja"?"表面を撮影":"Front")}<input type="file" accept="image/*" capture="environment" data-side="f"></label>
+        <label>${car.b?`<img src="${car.b}" alt="">`:(lang==="ja"?"裏面を撮影":"Back")}<input type="file" accept="image/*" capture="environment" data-side="b"></label>
+      </div>
+      <p class="muted" style="margin-top:8px">${lang==="ja"?"海外の方は、国際運転免許証とパスポートの写真もお願いします［項目は後で追加］。":"Overseas guests: IDP and passport photos too [fields to be added]."}</p>
+      <div class="err" id="ph-err" hidden></div></div>
+      <div class="row"><button class="btn ghost" type="button" onclick="carStep=0;render()">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-next">${lang==="ja"?"次へ":"Next"}</button></div>`;
+  } else if(carStep===2){
+    body=`<div class="panel"><div class="terms">${TERMS[lang]}</div>
+      <label class="check"><input type="checkbox" id="t1"><span>${lang==="ja"?"上記の免責事項を読み、内容に同意します。":"I have read and agree to the terms above."}</span></label>
+      <label class="check"><input type="checkbox" id="t2"><span>${lang==="ja"?"入力した個人情報と免許証の写真を、レンタカー契約の確認のために使用することに同意します（保管期間：［後で入力］）。":"I agree that my details and licence photos are used to confirm this rental (kept for [to be added])."}</span></label>
+      <div class="err" id="t-err" hidden></div></div>
+      <div class="row"><button class="btn ghost" type="button" onclick="carStep=1;render()">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-next">${lang==="ja"?"次へ":"Next"}</button></div>`;
+  } else {
+    body=`<div class="panel"><p>${lang==="ja"?"下の枠に指でご署名ください。":"Sign in the box with your finger."}</p>
+      <canvas class="sig" id="sig"></canvas>
+      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">${esc(car.name||"")}　${new Date().toLocaleDateString(lang==="ja"?"ja-JP":"en-GB")}</span><button class="copy" type="button" id="sig-clear">${lang==="ja"?"書き直す":"Clear"}</button></div>
+      <div class="err" id="sig-err" hidden></div></div>
+      <div class="row"><button class="btn ghost" type="button" onclick="carStep=2;render()">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-send">${lang==="ja"?"同意書を送信する":"Send agreement"}</button></div>`;
+  }
+  app.innerHTML = page("RENT CAR",lang==="ja"?"レンタカーのお申し込み":"Apply for the rental car",
+    `<div class="stepper">${steps.map((s,i)=>`<span class="${i<=carStep?"on":""}"></span>`).join("")}</div>
+     <p class="muted" style="margin:0 0 6px">${carStep+1} / 4　${steps[carStep]}</p>${body}`);
+  carInit();
+}
+function carInit(){
+  const nx=document.getElementById("c-next");
+  if(carStep===0){
+    ["c-name","c-birth","c-addr","c-tel","c-lic","c-exp","c-from","c-to"].forEach(k=>{ if(car[k]) document.getElementById(k).value=car[k]; });
+    nx.onclick=()=>{
+      for(const k of ["c-name","c-birth","c-addr","c-tel"]) if(!checkReq(k)) return;
+      if(!checkEmail("c-email")) return;
+      for(const k of ["c-lic","c-exp","c-from","c-to"]) if(!checkReq(k)) return;
+      ["c-name","c-birth","c-addr","c-tel","c-lic","c-exp","c-from","c-to"].forEach(k=>car[k]=document.getElementById(k).value.trim());
+      car.name=car["c-name"]; carStep=1; render(); window.scrollTo(0,0);
+    };
+  } else if(carStep===1){
+    document.querySelectorAll('.photo input').forEach(inp=>inp.onchange=()=>{
+      const f=inp.files[0]; if(!f) return;
+      const r=new FileReader(); r.onload=()=>{car[inp.dataset.side]=r.result; render();}; r.readAsDataURL(f);
+    });
+    nx.onclick=()=>{ if(!car.f||!car.b){const e=document.getElementById("ph-err");e.hidden=false;e.textContent=lang==="ja"?"表と裏の両方を撮影してください。":"Add both the front and back.";return;} carStep=2; render(); window.scrollTo(0,0); };
+  } else if(carStep===2){
+    nx.onclick=()=>{ if(!document.getElementById("t1").checked||!document.getElementById("t2").checked){const e=document.getElementById("t-err");e.hidden=false;e.textContent=lang==="ja"?"両方にチェックしてください。":"Tick both boxes to continue.";return;} carStep=3; render(); window.scrollTo(0,0); };
+  } else {
+    const cv=document.getElementById("sig"), ctx=cv.getContext("2d");
+    const ratio=window.devicePixelRatio||1; cv.width=cv.clientWidth*ratio; cv.height=cv.clientHeight*ratio; ctx.scale(ratio,ratio);
+    ctx.lineWidth=2.2; ctx.lineCap="round"; ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#000";
+    let drawing=false, inked=false;
+    const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+    cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);};
+    cv.onpointermove=e=>{if(!drawing)return;const [x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();inked=true;};
+    cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+    document.getElementById("sig-clear").onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);inked=false;};
+    document.getElementById("c-send").onclick=()=>{
+      if(!inked){const e=document.getElementById("sig-err");e.hidden=false;e.textContent=lang==="ja"?"ご署名をお願いします。":"Please sign to continue.";return;}
+      Object.keys(car).forEach(k=>delete car[k]); carStep=0;
+      done(lang==="ja"?"同意書と免許証の写真を受け付けました。内容を確認し、鍵のお渡しについてメールでご連絡します。":"We’ve received your agreement and licence photos. We’ll email you about the key handover.");
+    };
+  }
+}
+
+/* ---------- その他 ---------- */
+V.restaurant = ()=> page("RESTAURANT hybrid",lang==="ja"?"レストラン":"Restaurant",`
+  <div class="panel"><p>${lang==="ja"?"ご宿泊のゲストには、hybridでの特別サービスをご用意しています。":"Guests of the house enjoy a special service at hybrid."}</p>
+  <p class="ph">${lang==="ja"?"［特別サービスの内容］":"[Details of the service]"}</p>
+  <p class="muted">${lang==="ja"?"ご予約：":"Reservations: "}<span class="ph">${t(PH)}</span></p></div>`);
+
+V.area = ()=> page("AREA",lang==="ja"?"宿（北城8015-1）から車での所要時間の目安です。":"Approximate driving times from the house.",
+  DATA.area.map(a=>`<div class="panel"><h3>${t(a.g)}</h3>${a.note?`<p class="muted">${t(a.note)}</p>`:""}${a.items.map(i=>`<div class="telrow"><span>${lang==="ja"?i[0]:i[1]}</span><span class="muted" style="flex:none">${i[3]?t(i[3]):(lang==="ja"?`約${i[2]}分`:`${i[2]} min`)}</span></div>`).join("")}</div>`).join("")
+  +`<p class="muted">${lang==="ja"?"おすすめのお店はGoogleマップでも共有しています ":"Our favourite places are also on Google Maps "}<span class="ph">${lang==="ja"?"［リンク］":"[link]"}</span></p>`);
+
+V.checkout = ()=>{
+  const items = lang==="ja"
+    ? ["ゴミを分別してまとめる","備品を元の場所に戻す","食器・キッチン用品を洗う","窓とドアをすべて閉める","エアコン・暖房・照明をすべて切る","忘れ物がないか確認する","ドアに鍵をかけて退出する","管理人に退出のご連絡をする"]
+    : ["Sort and bag the rubbish","Return items to where you found them","Wash dishes and kitchenware","Close all windows and doors","Turn off air-con, heating and lights","Check for anything left behind","Lock the door as you leave","Let the host know you’ve left"];
+  return page("CHECK-OUT",lang==="ja"?"チェックアウトは10:00です。":"Check-out is at 10:00 am.",`
+  <div class="panel"><p>${lang==="ja"?"レイトチェックアウトは30分ごとに¥5,000（税別・現金）で承ります。チェックアウト時に直接ご請求いたします。":"Late check-out is ¥5,000 per 30 minutes (excl. tax, cash), paid at check-out."}</p></div>
+  <div class="panel"><h3>${lang==="ja"?"ご退出前のチェックリスト":"Before you go"}</h3>${items.map((x,i)=>`<label class="check"><input type="checkbox"><span>${x}</span></label>`).join("")}</div>
+  <a class="btn block" href="#review">${lang==="ja"?"ご感想を書く":"Leave feedback"}</a>`);
+};
+
+let stars=0;
+V.review = ()=> page("REVIEW",lang==="ja"?"ご滞在の感想や、改善のご意見をお聞かせください。":"Tell us about your stay and anything we could do better.",`
+  <div class="panel">
+    <label class="f">${lang==="ja"?"ご滞在の満足度":"How was your stay?"}</label>
+    <div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n}" class="${n<=stars?"on":""}" data-n="${n}">★</button>`).join("")}</div>
+    <label class="f" for="rv-text">${lang==="ja"?"ご感想・ご意見":"Your comments"}<span class="req">${t(U.req)}</span></label>
+    <textarea class="i" id="rv-text" placeholder="${lang==="ja"?"良かったこと、気になったことなど、なんでもどうぞ":"What you enjoyed, what could be better — anything at all"}"></textarea>
+    <div class="err" id="rv-text-err" hidden></div>
+    <label class="f" for="rv-name">${lang==="ja"?"お名前（任意）":"Name (optional)"}</label>
+    <input class="i" id="rv-name" type="text" value="${esc(store.get("br-name"))}">
+    <label class="f" for="rv-email">${lang==="ja"?"メールアドレス（任意）":"Email (optional)"}</label>
+    <input class="i" id="rv-email" type="email" value="${esc(store.get("br-email"))}">
+  </div>
+  <button class="btn block" type="button" id="rv-send">${lang==="ja"?"感想を送信する":"Send feedback"}</button>
+  <div class="panel" style="margin-top:22px"><h3>${lang==="ja"?"レビューサイトへの投稿":"Post a public review"}</h3>
+  <p class="muted">${lang==="ja"?"よろしければ、ご予約いただいたサイトにもレビューをお寄せください。":"If you’d like, please also review us where you booked."}</p>
+  <div class="row"><span class="btn ghost">Google <span class="ph">［リンク］</span></span><span class="btn ghost">Airbnb <span class="ph">［リンク］</span></span></div></div>`);
+function reviewInit(){
+  document.querySelectorAll("#stars button").forEach(b=>b.onclick=()=>{stars=+b.dataset.n;document.querySelectorAll("#stars button").forEach(x=>x.classList.toggle("on",+x.dataset.n<=stars));});
+  document.getElementById("rv-send").onclick=()=>{ if(!checkReq("rv-text")) return; stars=0;
+    done(lang==="ja"?"貴重なご意見をありがとうございました。今後の宿づくりに活かします。":"Thank you — your feedback helps us shape the house."); };
+}
+
+function troubleBody(){
+  const ja = lang==="ja";
+  const P = s=>`<span class="ph">${s}</span>`;
+  return `<h2 class="page-title" style="font-size:26px;margin-top:30px">${ja?"もしものとき":"If things go wrong"}</h2>
+  <div class="panel"><h3>${ja?"停電のとき":"Power cut"}</h3>
+    <ol class="steps">
+      <li>${ja?`懐中電灯を使ってください（場所：${P("［後で入力］")}）。ろうそくなど火は使わないでください。`:`Use the torch (location: ${P("[to be added]")}). Please don’t use candles or open flames.`}</li>
+      <li>${ja?"窓の外を見て、近所の家や街灯に電気がついているか確認してください。":"Look outside: are the neighbours’ lights and street lights on?"}</li>
+      <li>${ja?`近所はついているのに宿だけ消えている場合は、分電盤（場所：${P("［後で入力］")}）を確認します。ブレーカーが「切」になっていたら、使っていた家電（オーブン、ドライヤー、暖房など）をいくつか止めてから「入」に戻してください。同時にたくさんの家電を使うと落ちやすくなります。`:`If only the house is dark, check the breaker panel (location: ${P("[to be added]")}). If a switch is off, turn off some appliances you were using (oven, hair dryer, heater) and switch it back on. Running many appliances at once can trip it.`}</li>
+      <li>${ja?"大きな「漏電しゃ断器」が落ちている場合や、戻してもすぐにまた落ちる場合は、そのままにして管理人にご連絡ください。":"If the main earth-leakage breaker has tripped, or a switch keeps tripping, leave it off and contact the host."}</li>
+      <li>${ja?"近所も停電している場合は、復旧をお待ちください。冷蔵庫・冷凍庫はなるべく開けず、オーブンやドライヤーなど熱を出す家電はスイッチを切っておくと、復旧したときに安全です。":"If the whole area is out, wait for power to return. Keep the fridge and freezer closed, and switch off heat-producing appliances (oven, hair dryer) so they don’t come back on unattended."}</li>
+      <li>${ja?"どちらの場合も、管理人までご連絡ください。電力会社への確認は管理人が行います。":"Either way, please let the host know. We’ll check with the power company."}</li>
+    </ol>
+    <div class="note">${ja?`冬の停電では暖房も止まります。厚着をして、毛布（場所：${P("［後で入力］")}）で暖をとってください。室内での炭やカセットコンロでの暖房は、一酸化炭素中毒の危険があるため絶対にやめてください。車の中で暖をとる場合も、マフラー（排気口）が雪で埋まると危険です。`:`In winter the heating stops during a power cut. Wear warm layers and use the blankets (location: ${P("[to be added]")}). Never heat the room with charcoal or a gas camping stove — there is a risk of carbon monoxide poisoning. If you warm up in a car, make sure snow isn’t blocking the exhaust pipe.`}</div>
+  </div>
+  <div class="panel"><h3>${ja?"地震のとき":"Earthquake"}</h3>
+    <ol class="steps">
+      <li>${ja?"揺れている間は、机の下などで頭を守り、無理に外へ飛び出さないでください。":"While it’s shaking, protect your head under a table and don’t run outside."}</li>
+      <li>${ja?"揺れがおさまったら、コンロや暖房など火の元を確認し、ドアを開けて出口を確保してください。":"When it stops, check the stove and heaters, and open a door to keep your exit clear."}</li>
+      <li>${ja?`避難場所：${P("［後で入力］")}`:`Evacuation site: ${P("[to be added]")}`}</li>
+    </ol>
+  </div>
+  <div class="panel"><h3>${ja?"火事のとき":"Fire"}</h3>
+    <ol class="steps">
+      <li>${ja?"大きな声で周りに知らせ、119番に通報してください。":"Shout to alert everyone and call 119."}</li>
+      <li>${ja?`初期消火は消火器（場所：${P("［後で入力］")}）で。天井まで火が回ったら消火はあきらめ、すぐに避難してください。`:`Use the fire extinguisher for a small fire (location: ${P("[to be added]")}). If flames reach the ceiling, stop and get out immediately.`}</li>
+      <li>${ja?"避難したら、管理人にもご連絡ください。":"Once you’re safe, contact the host."}</li>
+    </ol>
+  </div>
+  <div class="panel"><h3>${ja?"大雪・凍結のとき":"Heavy snow or frozen pipes"}</h3>
+    <ol class="steps">
+      <li>${ja?"大雪の日は、無理な外出や運転を控えてください。屋根からの落雪にもご注意ください。":"On heavy-snow days, avoid unnecessary trips and driving. Watch for snow sliding off the roof."}</li>
+      <li>${ja?"水やお湯が出ないときは、配管が凍っている可能性があります。熱湯をかけると破裂することがあるので、そのまま管理人にご連絡ください。":"If no water comes out, the pipes may be frozen. Don’t pour hot water on them — they can burst. Please contact the host."}</li>
+    </ol>
+  </div>`;
+};
+
+V.emergency = ()=> page("EMERGENCY",lang==="ja"?"緊急連絡先・医療機関・タクシー・もしものとき":"Contacts, medical care, taxis & what to do",`
+  <div class="panel"><h3>${lang==="ja"?"通報時は宿の住所をお伝えください":"Give this address when you call"}</h3>
+    <p style="font-size:18px;margin:0">${t(DATA.address)}<button class="copy" data-copy="${DATA.address.ja}">${t(U.copy)}</button></p>
+    ${lang==="en"?`<p class="muted" style="margin-top:6px">${DATA.address.ja}</p>`:""}</div>
+  <p class="note">${lang==="ja"?"このiPadから電話がかけられない場合は、お手持ちの携帯電話から下の番号へおかけください。":"If this iPad can’t make calls, please dial these numbers from your own phone."}</p>
+  ${DATA.emergency.map(g=>`<div class="panel"><h3>${t(g.g)}</h3>${g.items.map(e=>`<div class="telrow"><span>${t(e.n)}${e.s?`<small>${t(e.s)}</small>`:""}</span>${e.t?`<a href="tel:${e.t.replace(/-/g,"")}">${e.t}</a>`:""}</div>`).join("")}</div>`).join("")}
+  <div class="panel"><h3>${lang==="ja"?"管理人":"Host"}</h3><div class="telrow"><span>IZUMI</span><a href="tel:${DATA.contact.tel.replace(/-/g,"")}">${DATA.contact.tel}</a></div></div>
+  ${troubleBody()}`);
+V.trouble = V.emergency;
+
+V.contact = ()=> page("CONTACT",lang==="ja"?"ご滞在中のご質問やお困りごとは、お気軽にご連絡ください。":"Questions or problems during your stay? Get in touch any time.",`
+  <div class="panel fast"><h3>${lang==="ja"?"いちばん早いのはWhatsAppかLINEです":"WhatsApp or LINE is fastest"}</h3>
+    <p class="muted">${lang==="ja"?"ご滞在中のご連絡は、WhatsAppかLINEでいただくと、いちばん早くお返事できます。":"During your stay, message us on WhatsApp or LINE for the quickest reply."}</p>
+    <div class="only-ipad"><p class="muted" style="margin-top:4px">${lang==="ja"?"お手持ちのスマホのカメラで読み取ってください。":"Scan with your phone’s camera."}</p>
+      <div class="qrs">
+        <figure><svg class="qr" viewBox="0 0 41 41" shape-rendering="crispEdges" role="img" aria-label="WhatsApp QR"><rect width="41" height="41" fill="#fff"/><path fill="#000" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM10,2h1v1h-1zM14,2h1v1h-1zM15,2h1v1h-1zM16,2h1v1h-1zM17,2h1v1h-1zM18,2h1v1h-1zM19,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM24,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM30,2h1v1h-1zM32,2h1v1h-1zM33,2h1v1h-1zM34,2h1v1h-1zM35,2h1v1h-1zM36,2h1v1h-1zM37,2h1v1h-1zM38,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM11,3h1v1h-1zM12,3h1v1h-1zM13,3h1v1h-1zM14,3h1v1h-1zM16,3h1v1h-1zM18,3h1v1h-1zM21,3h1v1h-1zM22,3h1v1h-1zM23,3h1v1h-1zM24,3h1v1h-1zM25,3h1v1h-1zM27,3h1v1h-1zM28,3h1v1h-1zM30,3h1v1h-1zM32,3h1v1h-1zM38,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM11,4h1v1h-1zM14,4h1v1h-1zM15,4h1v1h-1zM16,4h1v1h-1zM17,4h1v1h-1zM21,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM25,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM32,4h1v1h-1zM34,4h1v1h-1zM35,4h1v1h-1zM36,4h1v1h-1zM38,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM14,5h1v1h-1zM16,5h1v1h-1zM18,5h1v1h-1zM19,5h1v1h-1zM22,5h1v1h-1zM23,5h1v1h-1zM24,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM32,5h1v1h-1zM34,5h1v1h-1zM35,5h1v1h-1zM36,5h1v1h-1zM38,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM13,6h1v1h-1zM15,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM21,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM32,6h1v1h-1zM34,6h1v1h-1zM35,6h1v1h-1zM36,6h1v1h-1zM38,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM12,7h1v1h-1zM14,7h1v1h-1zM15,7h1v1h-1zM18,7h1v1h-1zM20,7h1v1h-1zM25,7h1v1h-1zM26,7h1v1h-1zM28,7h1v1h-1zM30,7h1v1h-1zM32,7h1v1h-1zM38,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM26,8h1v1h-1zM28,8h1v1h-1zM30,8h1v1h-1zM32,8h1v1h-1zM33,8h1v1h-1zM34,8h1v1h-1zM35,8h1v1h-1zM36,8h1v1h-1zM37,8h1v1h-1zM38,8h1v1h-1zM13,9h1v1h-1zM14,9h1v1h-1zM18,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM25,9h1v1h-1zM27,9h1v1h-1zM2,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM11,10h1v1h-1zM13,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM17,10h1v1h-1zM18,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM30,10h1v1h-1zM31,10h1v1h-1zM34,10h1v1h-1zM36,10h1v1h-1zM37,10h1v1h-1zM38,10h1v1h-1zM2,11h1v1h-1zM5,11h1v1h-1zM6,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM16,11h1v1h-1zM18,11h1v1h-1zM19,11h1v1h-1zM22,11h1v1h-1zM23,11h1v1h-1zM24,11h1v1h-1zM26,11h1v1h-1zM27,11h1v1h-1zM29,11h1v1h-1zM31,11h1v1h-1zM33,11h1v1h-1zM34,11h1v1h-1zM35,11h1v1h-1zM36,11h1v1h-1zM37,11h1v1h-1zM2,12h1v1h-1zM3,12h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM9,12h1v1h-1zM15,12h1v1h-1zM17,12h1v1h-1zM19,12h1v1h-1zM21,12h1v1h-1zM23,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM28,12h1v1h-1zM29,12h1v1h-1zM32,12h1v1h-1zM34,12h1v1h-1zM38,12h1v1h-1zM3,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM10,13h1v1h-1zM11,13h1v1h-1zM13,13h1v1h-1zM15,13h1v1h-1zM18,13h1v1h-1zM19,13h1v1h-1zM20,13h1v1h-1zM22,13h1v1h-1zM25,13h1v1h-1zM26,13h1v1h-1zM28,13h1v1h-1zM29,13h1v1h-1zM36,13h1v1h-1zM37,13h1v1h-1zM38,13h1v1h-1zM2,14h1v1h-1zM4,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM13,14h1v1h-1zM14,14h1v1h-1zM17,14h1v1h-1zM21,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM25,14h1v1h-1zM28,14h1v1h-1zM32,14h1v1h-1zM38,14h1v1h-1zM3,15h1v1h-1zM4,15h1v1h-1zM6,15h1v1h-1zM11,15h1v1h-1zM13,15h1v1h-1zM14,15h1v1h-1zM17,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM23,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM27,15h1v1h-1zM29,15h1v1h-1zM34,15h1v1h-1zM35,15h1v1h-1zM5,16h1v1h-1zM6,16h1v1h-1zM7,16h1v1h-1zM8,16h1v1h-1zM13,16h1v1h-1zM16,16h1v1h-1zM17,16h1v1h-1zM19,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM29,16h1v1h-1zM32,16h1v1h-1zM34,16h1v1h-1zM35,16h1v1h-1zM36,16h1v1h-1zM38,16h1v1h-1zM2,17h1v1h-1zM4,17h1v1h-1zM5,17h1v1h-1zM10,17h1v1h-1zM13,17h1v1h-1zM14,17h1v1h-1zM15,17h1v1h-1zM20,17h1v1h-1zM26,17h1v1h-1zM28,17h1v1h-1zM29,17h1v1h-1zM31,17h1v1h-1zM33,17h1v1h-1zM35,17h1v1h-1zM36,17h1v1h-1zM37,17h1v1h-1zM38,17h1v1h-1zM2,18h1v1h-1zM4,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM12,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM16,18h1v1h-1zM17,18h1v1h-1zM19,18h1v1h-1zM21,18h1v1h-1zM23,18h1v1h-1zM24,18h1v1h-1zM25,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM32,18h1v1h-1zM33,18h1v1h-1zM36,18h1v1h-1zM37,18h1v1h-1zM3,19h1v1h-1zM5,19h1v1h-1zM9,19h1v1h-1zM12,19h1v1h-1zM13,19h1v1h-1zM15,19h1v1h-1zM18,19h1v1h-1zM20,19h1v1h-1zM21,19h1v1h-1zM23,19h1v1h-1zM26,19h1v1h-1zM28,19h1v1h-1zM29,19h1v1h-1zM36,19h1v1h-1zM2,20h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM10,20h1v1h-1zM14,20h1v1h-1zM16,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM21,20h1v1h-1zM22,20h1v1h-1zM26,20h1v1h-1zM27,20h1v1h-1zM28,20h1v1h-1zM29,20h1v1h-1zM31,20h1v1h-1zM32,20h1v1h-1zM33,20h1v1h-1zM35,20h1v1h-1zM38,20h1v1h-1zM2,21h1v1h-1zM3,21h1v1h-1zM7,21h1v1h-1zM10,21h1v1h-1zM12,21h1v1h-1zM14,21h1v1h-1zM17,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM24,21h1v1h-1zM25,21h1v1h-1zM27,21h1v1h-1zM28,21h1v1h-1zM31,21h1v1h-1zM32,21h1v1h-1zM33,21h1v1h-1zM34,21h1v1h-1zM38,21h1v1h-1zM3,22h1v1h-1zM4,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM11,22h1v1h-1zM12,22h1v1h-1zM13,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM22,22h1v1h-1zM25,22h1v1h-1zM30,22h1v1h-1zM32,22h1v1h-1zM33,22h1v1h-1zM34,22h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM10,23h1v1h-1zM15,23h1v1h-1zM16,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM23,23h1v1h-1zM25,23h1v1h-1zM26,23h1v1h-1zM29,23h1v1h-1zM30,23h1v1h-1zM34,23h1v1h-1zM36,23h1v1h-1zM38,23h1v1h-1zM2,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM14,24h1v1h-1zM15,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM18,24h1v1h-1zM19,24h1v1h-1zM22,24h1v1h-1zM23,24h1v1h-1zM25,24h1v1h-1zM26,24h1v1h-1zM28,24h1v1h-1zM29,24h1v1h-1zM30,24h1v1h-1zM32,24h1v1h-1zM33,24h1v1h-1zM35,24h1v1h-1zM38,24h1v1h-1zM3,25h1v1h-1zM4,25h1v1h-1zM11,25h1v1h-1zM13,25h1v1h-1zM16,25h1v1h-1zM18,25h1v1h-1zM20,25h1v1h-1zM22,25h1v1h-1zM24,25h1v1h-1zM25,25h1v1h-1zM26,25h1v1h-1zM31,25h1v1h-1zM32,25h1v1h-1zM33,25h1v1h-1zM34,25h1v1h-1zM35,25h1v1h-1zM36,25h1v1h-1zM37,25h1v1h-1zM38,25h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM16,26h1v1h-1zM17,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM21,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM29,26h1v1h-1zM30,26h1v1h-1zM32,26h1v1h-1zM37,26h1v1h-1zM38,26h1v1h-1zM2,27h1v1h-1zM3,27h1v1h-1zM6,27h1v1h-1zM7,27h1v1h-1zM10,27h1v1h-1zM11,27h1v1h-1zM13,27h1v1h-1zM15,27h1v1h-1zM17,27h1v1h-1zM19,27h1v1h-1zM21,27h1v1h-1zM22,27h1v1h-1zM27,27h1v1h-1zM28,27h1v1h-1zM29,27h1v1h-1zM30,27h1v1h-1zM33,27h1v1h-1zM34,27h1v1h-1zM35,27h1v1h-1zM2,28h1v1h-1zM3,28h1v1h-1zM5,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM9,28h1v1h-1zM14,28h1v1h-1zM18,28h1v1h-1zM19,28h1v1h-1zM23,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM31,28h1v1h-1zM37,28h1v1h-1zM38,28h1v1h-1zM2,29h1v1h-1zM4,29h1v1h-1zM6,29h1v1h-1zM7,29h1v1h-1zM9,29h1v1h-1zM11,29h1v1h-1zM12,29h1v1h-1zM15,29h1v1h-1zM17,29h1v1h-1zM18,29h1v1h-1zM21,29h1v1h-1zM24,29h1v1h-1zM26,29h1v1h-1zM30,29h1v1h-1zM33,29h1v1h-1zM34,29h1v1h-1zM35,29h1v1h-1zM36,29h1v1h-1zM37,29h1v1h-1zM2,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM11,30h1v1h-1zM13,30h1v1h-1zM15,30h1v1h-1zM17,30h1v1h-1zM18,30h1v1h-1zM20,30h1v1h-1zM24,30h1v1h-1zM25,30h1v1h-1zM27,30h1v1h-1zM28,30h1v1h-1zM30,30h1v1h-1zM31,30h1v1h-1zM32,30h1v1h-1zM33,30h1v1h-1zM34,30h1v1h-1zM35,30h1v1h-1zM36,30h1v1h-1zM10,31h1v1h-1zM11,31h1v1h-1zM12,31h1v1h-1zM14,31h1v1h-1zM15,31h1v1h-1zM17,31h1v1h-1zM18,31h1v1h-1zM20,31h1v1h-1zM21,31h1v1h-1zM22,31h1v1h-1zM24,31h1v1h-1zM26,31h1v1h-1zM28,31h1v1h-1zM30,31h1v1h-1zM34,31h1v1h-1zM36,31h1v1h-1zM2,32h1v1h-1zM3,32h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM7,32h1v1h-1zM8,32h1v1h-1zM10,32h1v1h-1zM11,32h1v1h-1zM13,32h1v1h-1zM15,32h1v1h-1zM17,32h1v1h-1zM18,32h1v1h-1zM19,32h1v1h-1zM21,32h1v1h-1zM22,32h1v1h-1zM23,32h1v1h-1zM24,32h1v1h-1zM25,32h1v1h-1zM27,32h1v1h-1zM28,32h1v1h-1zM30,32h1v1h-1zM32,32h1v1h-1zM34,32h1v1h-1zM37,32h1v1h-1zM38,32h1v1h-1zM2,33h1v1h-1zM8,33h1v1h-1zM10,33h1v1h-1zM13,33h1v1h-1zM14,33h1v1h-1zM16,33h1v1h-1zM17,33h1v1h-1zM21,33h1v1h-1zM22,33h1v1h-1zM23,33h1v1h-1zM25,33h1v1h-1zM26,33h1v1h-1zM27,33h1v1h-1zM29,33h1v1h-1zM30,33h1v1h-1zM34,33h1v1h-1zM2,34h1v1h-1zM4,34h1v1h-1zM5,34h1v1h-1zM6,34h1v1h-1zM8,34h1v1h-1zM10,34h1v1h-1zM16,34h1v1h-1zM17,34h1v1h-1zM18,34h1v1h-1zM22,34h1v1h-1zM24,34h1v1h-1zM26,34h1v1h-1zM28,34h1v1h-1zM29,34h1v1h-1zM30,34h1v1h-1zM31,34h1v1h-1zM32,34h1v1h-1zM33,34h1v1h-1zM34,34h1v1h-1zM38,34h1v1h-1zM2,35h1v1h-1zM4,35h1v1h-1zM5,35h1v1h-1zM6,35h1v1h-1zM8,35h1v1h-1zM10,35h1v1h-1zM16,35h1v1h-1zM17,35h1v1h-1zM18,35h1v1h-1zM20,35h1v1h-1zM21,35h1v1h-1zM25,35h1v1h-1zM26,35h1v1h-1zM27,35h1v1h-1zM29,35h1v1h-1zM30,35h1v1h-1zM31,35h1v1h-1zM32,35h1v1h-1zM35,35h1v1h-1zM37,35h1v1h-1zM2,36h1v1h-1zM4,36h1v1h-1zM5,36h1v1h-1zM6,36h1v1h-1zM8,36h1v1h-1zM11,36h1v1h-1zM12,36h1v1h-1zM13,36h1v1h-1zM14,36h1v1h-1zM19,36h1v1h-1zM23,36h1v1h-1zM24,36h1v1h-1zM25,36h1v1h-1zM26,36h1v1h-1zM28,36h1v1h-1zM30,36h1v1h-1zM31,36h1v1h-1zM34,36h1v1h-1zM37,36h1v1h-1zM38,36h1v1h-1zM2,37h1v1h-1zM8,37h1v1h-1zM12,37h1v1h-1zM13,37h1v1h-1zM17,37h1v1h-1zM19,37h1v1h-1zM21,37h1v1h-1zM22,37h1v1h-1zM25,37h1v1h-1zM29,37h1v1h-1zM31,37h1v1h-1zM32,37h1v1h-1zM34,37h1v1h-1zM36,37h1v1h-1zM37,37h1v1h-1zM38,37h1v1h-1zM2,38h1v1h-1zM3,38h1v1h-1zM4,38h1v1h-1zM5,38h1v1h-1zM6,38h1v1h-1zM7,38h1v1h-1zM8,38h1v1h-1zM10,38h1v1h-1zM12,38h1v1h-1zM14,38h1v1h-1zM17,38h1v1h-1zM20,38h1v1h-1zM21,38h1v1h-1zM25,38h1v1h-1zM28,38h1v1h-1zM30,38h1v1h-1zM32,38h1v1h-1zM33,38h1v1h-1zM35,38h1v1h-1zM38,38h1v1h-1z"/></svg><figcaption>WhatsApp</figcaption></figure>
+        <figure>${DATA.contact.line?"":`<div class="qr qr-ph">${lang==="ja"?"［LINEのQRコード］":"[LINE QR code]"}</div>`}<figcaption>LINE</figcaption></figure>
+      </div></div>
+    <div class="only-phone row" style="margin-top:8px">
+      <a class="btn" href="${DATA.contact.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn" href="${DATA.contact.line||"#contact"}" target="_blank" rel="noopener">LINE</a>
+    </div>
+  </div>
+  <div class="panel"><dl class="kv">
+    <dt>${lang==="ja"?"管理人":"Host"}</dt><dd>${DATA.contact.name}</dd>
+    <dt>${t(U.phone)}</dt><dd><a href="tel:${DATA.contact.tel.replace(/-/g,"")}">${DATA.contact.tel}</a></dd>
+    <dt>Mail</dt><dd>${DATA.contact.mail}</dd>
+  </dl></div>
+  <div class="panel"><h3>${lang==="ja"?"メッセージフォーム（メールでお返事します）":"Message form (we’ll reply by email)"}</h3>
+    ${textField("m-name",t(U.name),true,"text","name")}
+    ${emailField("m-email")}
+    <label class="f" for="m-text">${lang==="ja"?"メッセージ":"Message"}<span class="req">${t(U.req)}</span></label>
+    <textarea class="i" id="m-text"></textarea><div class="err" id="m-text-err" hidden></div>
+    <button class="btn block" type="button" id="m-send" style="margin-top:14px">${lang==="ja"?"メッセージを送信する":"Send message"}</button>
+  </div>`);
+function contactInit(){
+  document.getElementById("m-send").onclick=()=>{
+    if(!checkReq("m-name")||!checkEmail("m-email")||!checkReq("m-text")) return;
+    store.set("br-name",document.getElementById("m-name").value.trim());
+    done(lang==="ja"?"メッセージを送信しました。管理人よりメールでお返事します。お急ぎの場合は、WhatsAppかLINEがいちばん早くお返事できます。":"Message sent. The host will reply by email. For anything urgent, WhatsApp or LINE gets the quickest reply.");
+  };
+}
+
+/* =========================================================
+   描画・ルーティング
+   ========================================================= */
+function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  document.getElementById("dockMsg").textContent=t(U.msgHost);
+  document.getElementById("dockSos").textContent=t(U.sos);
+  document.getElementById("protoNote").textContent=t(U.proto);
+  const h=location.hash.slice(1);
+  document.getElementById("protoNote").hidden = h.startsWith("wine");
+  app.className = h ? "page" : "";
+  const dock=document.getElementById("dock");
+  dock.hidden = (h==="wine"&&Object.keys(cart).length>0);
+  if(!h) home();
+  else if(h.startsWith("eq-")) equipment(h.slice(3));
+  else if(h.startsWith("gift-")) giftDetail(h.slice(5));
+  else if(h==="wine-order") wineOrder();
+  else if(h==="car") carView();
+  else if(V[h]){ app.innerHTML=V[h](); if(h==="service")serviceInit(); if(h==="review")reviewInit(); if(h==="contact")contactInit(); }
+  else home();
+  app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.copy).then(()=>{b.textContent=t(U.copied);setTimeout(()=>b.textContent=t(U.copy),1500);}).catch(()=>{});});
+}
+let lastHash=location.hash;
+window.addEventListener("hashchange",()=>{ render(); if(location.hash!==lastHash) window.scrollTo(0,0); lastHash=location.hash; });
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;store.set("br-lang",lang);render();});
+
+/* 緊急連絡先 */
+const sheet=document.getElementById("sosSheet");
+document.getElementById("dockSos").onclick=()=>go("emergency");
+document.getElementById("sosClose").onclick=()=>sheet.hidden=true;
+sheet.onclick=e=>{if(e.target===sheet)sheet.hidden=true;};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")sheet.hidden=true;});
+
+/* 操作がないまま5分たったらホームに戻し、入力途中の個人情報（免許証写真など）を消す */
+let idleT; const IDLE_MS=5*60*1000;
+function idleReset(){ clearTimeout(idleT); idleT=setTimeout(()=>{
+  Object.keys(car).forEach(k=>delete car[k]); carStep=0; sheet.hidden=true;
+  if(location.hash) location.hash=""; else render();
+  window.scrollTo(0,0);
+}, IDLE_MS); }
+["pointerdown","keydown","scroll","input"].forEach(ev=>addEventListener(ev,idleReset,{passive:true})); idleReset();
+
+/* 管理人用：ロゴを3秒長押し → 暗証番号 → 次のゲストのためにリセット */
+const ADMIN_PIN="0000"; // 本番前に変更
+function resetForNextGuest(){
+  try{["br-email","br-name","br-lang"].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  Object.keys(cart).forEach(k=>delete cart[k]); Object.keys(car).forEach(k=>delete car[k]);
+  carStep=0; stars=0; wineTab=""; lang="ja";
+  if(location.hash) location.hash=""; else render();
+}
+let pressT;
+const markEl=document.querySelector(".mark");
+markEl.addEventListener("pointerdown",()=>{ pressT=setTimeout(()=>{
+  const pin=prompt("管理人用：暗証番号を入力してください");
+  if(pin===ADMIN_PIN && confirm("次のゲストのために、入力されたメールアドレス・お名前・カートをすべて消去します。よろしいですか？")){ resetForNextGuest(); alert("リセットしました"); }
+},3000); });
+["pointerup","pointerleave","pointercancel"].forEach(ev=>markEl.addEventListener(ev,()=>clearTimeout(pressT)));
+markEl.addEventListener("contextmenu",e=>e.preventDefault());
+
+render();
+</script>
+</body>
+</html>

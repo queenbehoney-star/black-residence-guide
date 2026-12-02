@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BR Admin">
+<title>BR Wine Admin</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="../config.js"></script>
+<style>
+:root{
+  --bg:#F2F2F0; --surface:#FFFFFF; --band:#E4E4E2; --ink:#1F1F1F; --sub:#6B6B68;
+  --line:#D9D9D6; --gold:#8E7D24; --accent:#2B2B2B; --accent-ink:#FFFFFF; --warn:#7A4B12; --warn-bg:#F6EEDC;
+  --ok:#2F6B3A; --ok-bg:#E3EFE4; --bad:#B3261E; --bad-bg:#F9E3E1; --info:#2D5778; --info-bg:#E2ECF4;
+  --display:"Gilda Display","Didot","Bodoni 72",Georgia,serif;
+  --body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1B1B1A; --surface:#252524; --band:#2E2E2C; --ink:#EDEDEA; --sub:#A3A39E;
+    --line:#3A3A38; --gold:#C9B458; --accent:#EDEDEA; --accent-ink:#1B1B1A; --warn:#E9C78A; --warn-bg:#3A3122;
+    --ok:#9BD3A5; --ok-bg:#22352A; --bad:#F2B8B5; --bad-bg:#3C2523; --info:#A9C9E6; --info-bg:#22303C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1B1B1A; --surface:#252524; --band:#2E2E2C; --ink:#EDEDEA; --sub:#A3A39E;
+  --line:#3A3A38; --gold:#C9B458; --accent:#EDEDEA; --accent-ink:#1B1B1A; --warn:#E9C78A; --warn-bg:#3A3122;
+  --ok:#9BD3A5; --ok-bg:#22352A; --bad:#F2B8B5; --bad-bg:#3C2523; --info:#A9C9E6; --info-bg:#22303C;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--display);font-size:20px;letter-spacing:.03em}
+.brand small{font-family:var(--body);font-size:11px;letter-spacing:.2em;color:var(--sub);margin-left:6px}
+.who{font-size:13px;color:var(--sub);display:flex;gap:8px;align-items:center}
+h1{font-family:var(--display);font-weight:400;color:var(--gold);font-size:28px;margin:18px 0 8px;line-height:1.2}
+h2{font-size:16px;margin:22px 0 8px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.muted{color:var(--sub);font-size:14px}
+.small{font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:500;text-decoration:none;min-height:46px;font-size:15px}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.danger{background:var(--surface);color:var(--bad);border-color:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label.f{display:block;margin:12px 0 4px;font-size:13px;font-weight:500;color:var(--sub)}
+input.i,select.i,textarea.i{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea.i{min-height:90px;resize:vertical}
+.check{display:flex;gap:8px;align-items:center;font-size:15px;margin:10px 0}
+.check input{width:20px;height:20px;accent-color:var(--gold)}
+/* badges */
+.badge{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap;background:var(--band);color:var(--ink)}
+.b-new{background:var(--warn-bg);color:var(--warn)}
+.b-wait{background:var(--info-bg);color:var(--info)}
+.b-pay{background:var(--warn-bg);color:var(--warn)}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-end{background:var(--band);color:var(--sub)}
+.b-bad{background:var(--bad-bg);color:var(--bad)}
+/* dashboard */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;display:block}
+.tile .n{font-family:var(--display);font-size:34px;line-height:1.1}
+.tile .l{font-size:13px;color:var(--sub)}
+.tile.hot{border-color:var(--gold)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.toggle{position:relative;width:58px;height:34px;flex:none}
+.toggle input{opacity:0;width:0;height:0}
+.toggle span{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+.toggle span::before{content:"";position:absolute;width:28px;height:28px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked + span{background:var(--ok)}
+.toggle input:checked + span::before{transform:translateX(24px)}
+/* list */
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:center;text-decoration:none}
+.item:first-child{border-top:0}
+.thumb{width:52px;height:68px;border-radius:8px;background:var(--band);object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:10px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.name{font-weight:500;line-height:1.35}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;white-space:nowrap;cursor:pointer;font-size:14px}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+/* stepper */
+.step{display:flex;align-items:center;gap:6px;flex:none}
+.step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:24px;line-height:1;cursor:pointer}
+.step input{width:58px;height:48px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:20px;font-family:var(--display)}
+.step.low input{border-color:var(--warn);color:var(--warn)}
+.step.zero input{border-color:var(--bad);color:var(--bad)}
+/* order detail */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.kv dt{color:var(--sub);font-size:13px}
+.kv dd{margin:0;word-break:break-word}
+.line{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.line:first-child{border-top:0}
+.total{display:flex;justify-content:space-between;font-weight:700;padding-top:10px;border-top:1px solid var(--line);margin-top:6px}
+.paybox{border:1px solid var(--gold);border-radius:14px;padding:16px;background:var(--surface);margin:12px 0}
+.qrwrap{display:flex;justify-content:center;padding:6px}
+.qrwrap canvas{width:220px;height:220px;image-rendering:pixelated;border-radius:8px;background:#fff;padding:8px}
+.urlrow{display:flex;gap:6px}
+.urlrow input{flex:1;min-width:0;font-size:13px}
+.msg{white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:220px;overflow:auto}
+.hist{font-size:12.5px;color:var(--sub);margin:0;padding-left:1.2em}
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:11px;color:var(--sub);padding:6px 2px;border-radius:10px;position:relative}
+.nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.nav a[aria-current="page"]{color:var(--ink);background:var(--bg)}
+.nav .dot{position:absolute;top:2px;right:calc(50% - 20px);background:var(--gold);color:#fff;border-radius:999px;font-size:10px;padding:0 5px;min-width:16px;text-align:center}
+/* toast & modal */
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:10px;z-index:60;font-size:14px;max-width:90vw;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.toast.err{background:var(--bad);color:#fff}
+.busy{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center}
+.busy span{background:var(--surface);border:1px solid var(--line);padding:10px 18px;border-radius:10px;font-size:14px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{background:var(--surface);width:100%;max-width:620px;border-radius:18px 18px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:18px}}
+.handle{cursor:grab;touch-action:none;padding:8px 4px;color:var(--sub);font-size:20px;line-height:1;user-select:none}
+.dragging{opacity:.6;background:var(--band)}
+.photo-edit{display:flex;gap:14px;align-items:flex-start}
+.photo-edit .ph{width:110px;height:146px;border-radius:10px;background:var(--band);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px}
+.photo-edit .ph img{width:100%;height:100%;object-fit:cover}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sel{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.bulkbar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:10px 12px;margin-top:12px}
+.bulkbar select,.bulkbar input{background:var(--surface);color:var(--ink)}
+.login{max-width:380px;margin:12vh auto 0;padding:0 20px}
+.login .mark{text-align:center;font-family:var(--display);font-size:40px;letter-spacing:-4px;line-height:1}
+.login .mark .b{display:inline-block;transform:scaleX(-1)}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.okmsg{background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <div class="mark"><span class="b">B</span>R</div>
+  <h1 style="text-align:center;font-size:24px">Wine Admin</h1>
+  <p class="muted" style="text-align:center">THE BLACK RESIDENCE 管理画面</p>
+  <form id="loginForm" class="panel">
+    <label class="f" for="lgName">名前</label>
+    <input class="i" id="lgName" autocomplete="username" required>
+    <label class="f" for="lgPw">パスワード</label>
+    <input class="i" id="lgPw" type="password" autocomplete="current-password" required>
+    <label class="check small"><input type="checkbox" id="lgKeep" checked>この端末にログインを保存する（共用iPadではオフ）</label>
+    <div id="lgErr" class="warn" hidden></div>
+    <button class="btn block" type="submit">ログイン</button>
+  </form>
+</div>
+
+<div id="shell" hidden>
+  <header class="top">
+    <div class="brand">BR<small>WINE ADMIN</small></div>
+    <div class="who"><span id="whoName"></span><button class="btn ghost sm" type="button" id="logoutBtn">ログアウト</button></div>
+  </header>
+  <main class="wrap" id="view"></main>
+  <nav class="nav"><div class="in">
+    <a href="#dash" data-nav="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>ホーム</a>
+    <a href="#orders" data-nav="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>注文<span class="dot" id="navDot" hidden></span></a>
+    <a href="#wines" data-nav="wines"><svg viewBox="0 0 24 24"><path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0z"/><path d="M12 12.5V20M8.5 21h7"/></svg>ワイン</a>
+    <a href="#stock" data-nav="stock"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>在庫</a>
+    <a href="#settings" data-nav="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</a>
+  </div></nav>
+</div>
+<div id="sheet" class="sheet" hidden><div class="box" id="sheetBox"></div></div>
+<div id="busy" class="busy" hidden><span>処理しています…</span></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>/* QR Code Generator for JavaScript — Copyright (c) 2009 Kazuhiko Arase — MIT license */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script>
+"use strict";
+const API = (window.BR_CONFIG && window.BR_CONFIG.api) || "";
+const S = { token:"", me:null, dash:null, orders:[], wines:[], cats:[], low:1, settings:null, filter:"active", wfilter:{q:"",cat:"",arch:false}, sel:new Set(), reorder:false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen = n => "¥" + Number(n || 0).toLocaleString("ja-JP");
+const view = $("view");
+
+/* ---------- 通信 ---------- */
+const store = {
+  get(){ try{ return sessionStorage.getItem("br-admin") || localStorage.getItem("br-admin") || ""; }catch(e){ return ""; } },
+  set(v, keep){ try{ (keep ? localStorage : sessionStorage).setItem("br-admin", v); }catch(e){} },
+  clear(){ try{ localStorage.removeItem("br-admin"); sessionStorage.removeItem("br-admin"); }catch(e){} }
+};
+let busyN = 0;
+function busy(on){ busyN += on ? 1 : -1; $("busy").hidden = busyN <= 0; }
+async function api(action, data, opts){
+  if(!API) throw new Error("config.js に Apps Script のURLが設定されていません");
+  const quiet = opts && opts.quiet;
+  if(!quiet) busy(true);
+  try{
+    const r = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({action, token:S.token}, data || {}))});
+    const j = await r.json();
+    if(!j.ok){
+      if(j.code === "auth" && action !== "login"){ logout(true); }
+      const e = new Error(j.error || "エラー"); e.code = j.code; throw e;
+    }
+    return j.data;
+  }catch(e){
+    if(e instanceof TypeError) throw new Error("通信できませんでした。電波を確認してください");
+    throw e;
+  }finally{ if(!quiet) busy(false); }
+}
+let toastT;
+function toast(msg, err){ const t = $("toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, err ? 5000 : 2200); }
+async function run(fn){ try{ return await fn(); }catch(e){ toast(e.message, true); } }
+function openSheet(html){ $("sheetBox").innerHTML = html; $("sheet").hidden = false; }
+function closeSheet(){ $("sheet").hidden = true; $("sheetBox").innerHTML = ""; }
+$("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeSheet(); });
+
+/* ---------- ログイン ---------- */
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("lgErr").hidden = true;
+  try{
+    const d = await api("login", {name: $("lgName").value, password: $("lgPw").value});
+    S.token = d.token; S.me = {name:d.name, role:d.role};
+    store.set(d.token, $("lgKeep").checked);
+    $("lgPw").value = "";
+    start();
+  }catch(err){ $("lgErr").textContent = err.message; $("lgErr").hidden = false; }
+});
+function logout(expired){
+  store.clear(); S.token = ""; S.me = null;
+  $("shell").hidden = true; $("login").hidden = false;
+  if(expired) { $("lgErr").textContent = "ログインしてください"; $("lgErr").hidden = false; }
+}
+$("logoutBtn").onclick = () => logout();
+async function start(){
+  $("login").hidden = true; $("shell").hidden = false;
+  $("whoName").textContent = S.me.name + (S.me.role === "owner" ? "（オーナー）" : "");
+  if(!location.hash) location.hash = "dash"; else route();
+}
+async function boot(){
+  if(!API){ document.body.innerHTML = '<div class="login"><div class="panel">config.js に Apps Script のURLを設定してください。</div></div>'; return; }
+  S.token = store.get();
+  if(!S.token){ logout(); return; }
+  try{ S.me = await api("me", {}, {quiet:true}); start(); }catch(e){ logout(); }
+}
+
+/* ---------- ルーティング ---------- */
+window.addEventListener("hashchange", route);
+function route(){
+  if(!S.me) return;
+  /* メッセージのひな形は注文画面でも使うので最初に読み込む */
+  if(!S.settings){ api("settings_get", {}, {quiet:true}).then(x => { S.settings = x; route(); }).catch(() => { S.settings = {}; route(); }); return; }
+  const h = location.hash.slice(1) || "dash";
+  const [p, arg] = h.split("/");
+  document.querySelectorAll("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav === p || (p === "order" && a.dataset.nav === "orders") || (p === "wine" && a.dataset.nav === "wines") || (p === "log" && a.dataset.nav === "stock") ? "page" : "false"));
+  window.scrollTo(0, 0);
+  ({dash:vDash, orders:vOrders, order:() => vOrder(arg), wines:vWines, wine:() => vWine(arg), stock:vStock, log:() => vLog(arg), settings:vSettings}[p] || vDash)();
+}
+
+/* ---------- 共通表示 ---------- */
+const ST = {
+  "New Request":["新規注文","b-new"], "Checking Availability":["在庫確認中","b-wait"], "Awaiting Guest Confirmation":["変更内容確認待ち","b-wait"],
+  "Confirmed":["注文承認","b-wait"], "Awaiting Payment":["決済待ち","b-pay"], "Paid":["決済完了","b-ok"], "Out for Delivery":["配達中","b-ok"],
+  "Delivered":["配達完了","b-end"], "Cancelled":["キャンセル","b-end"], "Expired":["期限切れ","b-bad"]
+};
+const badge = s => `<span class="badge ${(ST[s] || ["", "b-end"])[1]}">${esc((ST[s] || [s])[0])}</span>`;
+const WST = {"Available":"販売中","Subject to Availability":"在庫確認が必要","Unavailable":"販売停止中"};
+const AV = {available:["販売中","b-ok"], subject:["在庫確認","b-wait"], soldout:["売り切れ","b-bad"], unavailable:["販売停止","b-end"]};
+const avBadge = a => `<span class="badge ${AV[a][1]}">${AV[a][0]}</span>`;
+const thumb = (url, cls) => `<div class="${cls || "thumb"}">${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : "No photo"}</div>`;
+function deliveryText(o, en){
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const t = o.delivery_time === "ASAP" ? (en ? "as soon as possible" : "できるだけ早く") : o.delivery_time;
+  if(o.delivery_date === today) return en ? "Today, " + t : "本日 " + t;
+  const d = new Date(o.delivery_date + "T12:00:00");
+  if(isNaN(d)) return t;
+  return en ? d.toLocaleDateString("en-US", {month:"short", day:"numeric"}) + ", " + t : (d.getMonth() + 1) + "月" + d.getDate() + "日 " + t;
+}
+
+/* ---------- ダッシュボード ---------- */
+async function vDash(){
+  view.innerHTML = `<h1>Dashboard</h1><div class="muted">読み込み中…</div>`;
+  const d = await run(() => api("dashboard", {}, {quiet:true}));
+  if(!d) return;
+  S.dash = d; updateDot(d.new_requests);
+  const h = d.hours;
+  view.innerHTML = `<h1>Dashboard</h1>
+  <div class="panel switch"><div><div class="name">注文受付</div><div class="muted small">${h.public ? (h.open_now ? "受付中（" + esc(h.label_ja) + "）" : (!h.enabled ? "一時停止中" : h.closed_today ? "本日は臨時休業" : "受付時間外（" + esc(h.label_ja) + "）")) : "注文機能は非公開です（設定で公開）"}</div></div>
+    <label class="toggle" title="注文受付ON/OFF"><input type="checkbox" id="ordToggle" ${h.enabled ? "checked" : ""}><span></span></label></div>
+  ${!d.square.ready ? `<div class="warn">Squareが未接続です。決済URLは手動登録で使えます。自動発行は「設定 → Square連携」から。</div>` : d.square.env === "sandbox" ? `<div class="warn">Square：テスト環境（Sandbox）に接続中です。実際の決済はできません。</div>` : ""}
+  <div class="tiles">
+    <a class="tile${d.new_requests ? " hot" : ""}" href="#orders" data-f="New Request"><div class="n">${d.new_requests}</div><div class="l">新規注文</div></a>
+    <a class="tile" href="#orders" data-f="active"><div class="n">${d.open}</div><div class="l">未対応・確認中</div></a>
+    <a class="tile" href="#orders" data-f="Awaiting Payment"><div class="n">${d.awaiting_payment}</div><div class="l">決済待ち</div></a>
+    <a class="tile" href="#orders" data-f="deliver"><div class="n">${d.to_deliver}</div><div class="l">配達待ち・配達中</div></a>
+    <div class="tile"><div class="n" style="font-size:26px">${yen(d.today_sales)}</div><div class="l">本日の売上（決済済み）</div></div>
+    <a class="tile${d.sold_out.length ? " hot" : ""}" href="#stock"><div class="n">${d.sold_out.length}</div><div class="l">売り切れ商品</div></a>
+  </div>
+  ${d.sold_out.length ? `<div class="panel"><div class="name">売り切れ</div><div class="muted">${d.sold_out.map(esc).join("、")}</div></div>` : ""}
+  ${d.low_stock.length ? `<div class="panel"><div class="name">在庫不足</div><div class="muted">${d.low_stock.map(esc).join("、")}</div></div>` : ""}`;
+  view.querySelectorAll("[data-f]").forEach(a => a.onclick = () => { S.filter = a.dataset.f; });
+  $("ordToggle").onchange = e => run(async () => { const r = await api("ordering_toggle", {enabled: e.target.checked}); toast(r.enabled ? "注文受付を再開しました" : "注文受付を停止しました"); vDash(); });
+}
+function updateDot(n){ const d = $("navDot"); d.hidden = !n; d.textContent = n; }
+
+/* ---------- 注文一覧 ---------- */
+const FILTERS = [["active","対応中"],["New Request","新規"],["Awaiting Payment","決済待ち"],["deliver","配達"],["all","すべて"]];
+async function vOrders(){
+  view.innerHTML = `<h1>Orders</h1><div class="chips">${FILTERS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${S.filter === k}">${l}</button>`).join("")}</div><div id="olist" class="muted">読み込み中…</div>`;
+  view.querySelectorAll(".chips button").forEach(b => b.onclick = () => { S.filter = b.dataset.k; vOrders(); });
+  const req = S.filter === "active" ? {active:true} : (S.filter === "all" || S.filter === "deliver") ? {} : {status:S.filter};
+  let list = await run(() => api("orders", req, {quiet:true}));
+  if(!list) return;
+  if(S.filter === "deliver") list = list.filter(o => o.status === "Paid" || o.status === "Out for Delivery");
+  S.orders = list;
+  updateDot(list.filter(o => o.status === "New Request").length || (S.dash ? S.dash.new_requests : 0));
+  $("olist").className = "";
+  $("olist").innerHTML = list.length ? `<div class="list">${list.map(o => `
+    <a class="item" href="#order/${esc(o.order_no)}">
+      ${thumb(o.items[0] && o.items[0].photo)}
+      <div class="grow"><div class="between"><span class="name">#${esc(o.order_no)}　${esc(o.name)}</span>${badge(o.status)}</div>
+      <div class="muted small">${esc(o.items.map(i => i.name + " ×" + i.qty).join("、"))}</div>
+      <div class="between small"><span>${yen(o.total)}</span><span class="muted">配達 ${esc(deliveryText(o))}</span></div></div></a>`).join("")}</div>`
+    : `<div class="panel muted">該当する注文はありません</div>`;
+}
+
+/* ---------- 注文詳細 ---------- */
+let cur = null;
+async function vOrder(no){
+  view.innerHTML = `<p><a href="#orders" class="muted">← 注文一覧</a></p><div class="muted">読み込み中…</div>`;
+  const list = await run(() => api("orders", {limit:400}, {quiet:true}));
+  if(!list) return;
+  cur = list.find(o => o.order_no === no);
+  if(!cur){ view.innerHTML = `<p><a href="#orders">← 注文一覧</a></p><div class="panel">注文が見つかりません</div>`; return; }
+  renderOrder();
+}
+function renderOrder(){
+  const o = cur, s = o.status;
+  const done = ["Delivered","Cancelled","Expired"].includes(s);
+  const paid = o.payment_status === "PAID";
+  const act = [];
+  if(s === "New Request") act.push(`<button class="btn ghost" data-st="Checking Availability">在庫確認中にする</button>`);
+  if(["New Request","Checking Availability","Awaiting Guest Confirmation"].includes(s)) act.push(`<button class="btn gold" data-st="Confirmed">承認する（在庫を確保）</button>`);
+  if(["New Request","Checking Availability","Awaiting Guest Confirmation","Confirmed","Awaiting Payment"].includes(s)) act.push(`<button class="btn ghost" id="editItems">内容を変更・代替商品</button>`);
+  if(s === "Paid") act.push(`<button class="btn gold" data-st="Out for Delivery">配達に出発</button>`);
+  if(s === "Out for Delivery") act.push(`<button class="btn gold" data-st="Delivered">配達完了</button>`);
+  view.innerHTML = `<p><a href="#orders" class="muted">← 注文一覧</a></p>
+  <div class="between"><h1 style="margin:6px 0">Order #${esc(o.order_no)}</h1>${badge(s)}</div>
+  <div class="muted small">注文日時 ${esc(o.created_at)}</div>
+  <div class="panel"><dl class="kv">
+    <dt>お名前</dt><dd>${esc(o.name)}</dd>
+    <dt>連絡先</dt><dd>${esc(o.contact)} <button class="btn ghost sm" data-copy="${esc(o.contact)}">コピー</button></dd>
+    <dt>希望連絡</dt><dd>${esc(o.contact_method)}</dd>
+    ${o.reservation ? `<dt>予約番号</dt><dd>${esc(o.reservation)}</dd>` : ""}
+    <dt>配達予定</dt><dd>${esc(deliveryText(o))} <button class="btn ghost sm" id="editDel">変更</button></dd>
+    ${o.notes ? `<dt>備考</dt><dd>${esc(o.notes)}</dd>` : ""}
+    <dt>言語</dt><dd>${o.lang === "ja" ? "日本語" : "English"}</dd>
+  </dl></div>
+  <div class="panel">${o.items.map(i => `<div class="line">${thumb(i.photo)}<div class="grow"><div class="name">${esc(i.name)}${i.vintage ? " " + esc(i.vintage) : ""}</div><div class="muted small">${esc([i.producer, i.volume].filter(Boolean).join(" · "))}</div><div class="small">${yen(i.price)} × ${i.qty}</div></div><div>${yen(i.price * i.qty)}</div></div>`).join("")}
+    <div class="total"><span>合計（税込）</span><span>${yen(o.total)}</span></div>
+    ${o.reserved ? `<div class="muted small" style="margin-top:6px">在庫確保済み</div>` : ""}</div>
+  ${act.length ? `<div class="grid2">${act.join("")}</div>` : ""}
+  ${payPanel(o)}
+  ${["New Request","Checking Availability"].includes(s) ? `<div class="panel"><div class="name">在庫切れの場合</div><p class="muted small">ゲストに在庫切れを伝え、代替を提案するメッセージです。</p>${shareButtons("unavailable")}</div>` : ""}
+  ${s === "Awaiting Guest Confirmation" ? `<div class="panel"><div class="name">変更内容の確認</div><p class="muted small">ゲストの了承を得てから「承認する」を押してください。</p><div class="msg">${esc(buildMsg("changes"))}</div>${shareButtons("changes")}</div>` : ""}
+  <div class="panel"><label class="f" for="memo" style="margin-top:0">スタッフ用メモ</label><textarea class="i" id="memo">${esc(o.staff_memo)}</textarea><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="saveMemo">メモを保存</button></div></div>
+  ${!done && (!paid || S.me.role === "owner") ? `<button class="btn danger block" id="cancelBtn">${paid ? "キャンセル（返金はSquareで）" : "注文をキャンセル"}</button>` : ""}
+  <h2>履歴</h2><ol class="hist">${o.history.map(h => `<li>${esc(h.at)}　${esc((ST[h.s] || [h.s])[0])}　${esc(h.by)}${h.note ? "　" + esc(h.note) : ""}</li>`).join("")}</ol>`;
+  bindOrder();
+}
+function payPanel(o){
+  const s = o.status;
+  if(s === "Confirmed" || (s === "Awaiting Payment" && !o.payment_url)){
+    return `<div class="paybox"><div class="name">決済URL</div><p class="muted small">「決済URL発行」でレストランのSquareに金額 ${yen(o.total)} の決済ページを作ります。</p>
+      <div class="grid2"><button class="btn gold" id="createLink">決済URL発行</button><button class="btn ghost" id="addLink">URLを手動登録</button></div></div>`;
+  }
+  if(!o.payment_url || !["Awaiting Payment","Paid","Out for Delivery","Delivered","Expired"].includes(s)) return "";
+  const paid = o.payment_status === "PAID";
+  return `<div class="paybox">
+    <div class="between"><div class="name">決済</div>${paid ? `<span class="badge b-ok">決済完了 ${esc(o.paid_at.slice(5, 16))}</span>` : `<span class="badge b-pay">決済待ち</span>`}</div>
+    ${!paid && o.payment_deadline ? `<div class="muted small">決済期限 ${esc(o.payment_deadline.slice(0, 16))}${o.payment_auto ? "（期限を過ぎると自動で無効化し在庫を戻します）" : ""}</div>` : ""}
+    ${paid && o.sq_payment_id ? `<div class="muted small">Square取引ID ${esc(o.sq_payment_id)}</div>` : ""}
+    ${!paid ? `
+    <div class="qrwrap"><canvas id="qr" width="240" height="240" aria-label="決済QRコード"></canvas></div>
+    <div class="urlrow"><input class="i" id="payUrl" value="${esc(o.payment_url)}" readonly><button class="btn ghost sm" data-copy="${esc(o.payment_url)}">コピー</button></div>
+    <div class="grid3" style="margin-top:10px">
+      <button class="btn ghost sm" id="saveQr">QR保存</button>
+      <button class="btn ghost sm" id="bigQr">QR拡大</button>
+      <button class="btn ghost sm" id="shareNative">共有…</button>
+    </div>
+    <h2 style="margin-top:16px">決済案内メッセージ</h2>
+    <div class="msg">${esc(buildMsg("payment"))}</div>
+    ${shareButtons("payment")}
+    <div class="grid2" style="margin-top:12px">
+      ${o.payment_auto ? `<button class="btn" id="checkPay">決済状況を確認</button>` : `<button class="btn" id="manualPaid">決済を確認済みにする</button>`}
+      <button class="btn ghost" id="reLink">URLを再発行・差し替え</button>
+    </div>` : ""}
+  </div>`;
+}
+function shareButtons(kind){
+  return `<div class="grid2" style="margin-top:10px">
+    <button class="btn ghost sm" data-share="whatsapp" data-kind="${kind}">WhatsApp</button>
+    <button class="btn ghost sm" data-share="line" data-kind="${kind}">LINE</button>
+    <button class="btn ghost sm" data-share="email" data-kind="${kind}">メール</button>
+    <button class="btn sm" data-share="copy" data-kind="${kind}">メッセージをコピー</button></div>`;
+}
+function buildMsg(kind){
+  const o = cur, st = S.settings || {};
+  const tpl = {payment: st.tpl_payment, unavailable: st.tpl_unavailable, changes: st.tpl_changes}[kind] || "";
+  const items = o.items.map(i => "- " + i.name + (i.vintage ? " " + i.vintage : "") + (i.volume ? " " + i.volume : "") + " × " + i.qty + "  ¥" + (i.price * i.qty).toLocaleString("en-US")).join("\n");
+  return tpl.replace(/\{order\}/g, "#" + o.order_no).replace(/\{items\}/g, items).replace(/\{total\}/g, Number(o.total).toLocaleString("en-US"))
+    .replace(/\{delivery\}/g, deliveryText(o, true)).replace(/\{url\}/g, o.payment_url || "").replace(/\{name\}/g, o.name);
+}
+function phoneIntl(s){
+  const d = String(s).replace(/[^\d+]/g, "");
+  if(!/\d{9,}/.test(d)) return "";
+  if(d.startsWith("+")) return d.slice(1);
+  if(d.startsWith("0")) return "81" + d.slice(1);
+  return d;
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast("コピーしました");
+}
+function share(kind, how){
+  const msg = buildMsg(kind), o = cur;
+  const isMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.contact.trim());
+  if(how === "copy") return copyText(msg);
+  if(how === "whatsapp"){ const n = phoneIntl(o.contact); window.open("https://wa.me/" + n + "?text=" + encodeURIComponent(msg), "_blank"); }
+  if(how === "line") window.open("https://line.me/R/share?text=" + encodeURIComponent(msg), "_blank");
+  if(how === "email") location.href = "mailto:" + (isMail ? encodeURIComponent(o.contact.trim()) : "") + "?subject=" + encodeURIComponent("THE BLACK RESIDENCE — Wine order #" + o.order_no) + "&body=" + encodeURIComponent(msg);
+}
+function drawQr(canvas, url, size){
+  const q = qrcode(0, "M"); q.addData(url); q.make();
+  const n = q.getModuleCount(), quiet = 4, cell = Math.floor(size / (n + quiet * 2));
+  const px = cell * (n + quiet * 2);
+  canvas.width = px; canvas.height = px;
+  const c = canvas.getContext("2d");
+  c.fillStyle = "#fff"; c.fillRect(0, 0, px, px); c.fillStyle = "#000";
+  for(let r = 0; r < n; r++) for(let k = 0; k < n; k++) if(q.isDark(r, k)) c.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+  return canvas;
+}
+function qrBlob(){ return new Promise(res => drawQr(document.createElement("canvas"), cur.payment_url, 900).toBlob(res, "image/png")); }
+function bindOrder(){
+  const o = cur;
+  view.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copyText(b.dataset.copy));
+  view.querySelectorAll("[data-st]").forEach(b => b.onclick = () => setStatus(b.dataset.st));
+  view.querySelectorAll("[data-share]").forEach(b => b.onclick = () => share(b.dataset.kind, b.dataset.share));
+  const q = $("qr"); if(q) drawQr(q, o.payment_url, 240);
+  const on = (id, fn) => { const el = $(id); if(el) el.onclick = fn; };
+  on("saveMemo", () => run(async () => { cur = await api("order_memo", {order_no:o.order_no, memo:$("memo").value}); toast("メモを保存しました"); }));
+  on("cancelBtn", () => { if(confirm("注文 #" + o.order_no + " をキャンセルしますか？\n確保した在庫は戻り、未払いの決済URLは無効になります。")) setStatus("Cancelled"); });
+  on("createLink", () => run(async () => { cur = await api("order_create_link", {order_no:o.order_no}); toast("決済URLを発行しました"); renderOrder(); }));
+  on("addLink", addLinkSheet);
+  on("reLink", () => openSheet(`<h2 style="margin-top:0">決済URLの再発行・差し替え</h2><p class="muted small">今の決済URLは無効になります（未払いの場合）。</p>
+    <div class="grid2"><button class="btn gold" id="rlAuto">Squareで再発行</button><button class="btn ghost" id="rlMan">URLを手動登録</button></div><button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">閉じる</button>`) ||
+    ($("rlAuto").onclick = () => { closeSheet(); run(async () => { cur = await api("order_create_link", {order_no:o.order_no}); toast("決済URLを再発行しました"); renderOrder(); }); },
+     $("rlMan").onclick = () => { closeSheet(); addLinkSheet(); }));
+  on("checkPay", () => run(async () => { const r = await api("order_check_payment", {order_no:o.order_no}); cur = r.order; toast(r.paid ? "決済完了を確認しました" : "まだ支払われていません"); renderOrder(); }));
+  on("manualPaid", () => openSheet(`<h2 style="margin-top:0">決済を確認済みにする</h2><p class="muted small">Squareアプリで入金を確認してから、取引ID（レシート番号）を入力してください。</p>
+    <input class="i" id="txn" placeholder="Squareの取引ID"><div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="closeSheet()">やめる</button><button class="btn gold" id="txnOk">決済完了にする</button></div>`) ||
+    ($("txnOk").onclick = () => run(async () => { cur = await api("order_confirm_payment", {order_no:o.order_no, txn_id:$("txn").value}); closeSheet(); toast("決済完了にしました"); renderOrder(); })));
+  on("saveQr", async () => { const b = await qrBlob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "BR-payment-" + o.order_no + ".png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+  on("bigQr", () => { openSheet(`<div class="qrwrap"><canvas id="qrBig" style="width:min(80vw,420px);height:auto"></canvas></div><p style="text-align:center" class="muted">Order #${esc(o.order_no)}　${yen(o.total)}</p><button class="btn block" onclick="closeSheet()">閉じる</button>`); drawQr($("qrBig"), o.payment_url, 840); });
+  on("shareNative", async () => {
+    const msg = buildMsg("payment");
+    try{
+      const b = await qrBlob(); const f = new File([b], "BR-payment-" + o.order_no + ".png", {type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f], text:msg});
+      else if(navigator.share) await navigator.share({text:msg});
+      else copyText(msg);
+    }catch(e){ if(e.name !== "AbortError") copyText(msg); }
+  });
+  on("editDel", () => openSheet(`<h2 style="margin-top:0">配達予定</h2><label class="f">日付</label><input class="i" type="date" id="dd" value="${esc(o.delivery_date)}"><label class="f">時間（例 19:30）</label><input class="i" id="dt" value="${esc(o.delivery_time === "ASAP" ? "" : o.delivery_time)}" placeholder="19:30">
+    <div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="closeSheet()">やめる</button><button class="btn" id="ddOk">保存</button></div>`) ||
+    ($("ddOk").onclick = () => run(async () => { cur = await api("order_delivery", {order_no:o.order_no, date:$("dd").value, time:$("dt").value || "ASAP"}); closeSheet(); renderOrder(); })));
+  on("editItems", editItemsSheet);
+}
+function addLinkSheet(){
+  openSheet(`<h2 style="margin-top:0">決済URLを手動登録</h2><p class="muted small">Squareで作成したリンク決済のURL（https://square.link/… など）を貼り付けてください。金額 ${yen(cur.total)} と一致しているか確認してください。</p>
+    <input class="i" id="manUrl" placeholder="https://square.link/u/…" inputmode="url"><div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="closeSheet()">やめる</button><button class="btn gold" id="manOk">登録</button></div>`);
+  $("manOk").onclick = () => run(async () => { cur = await api("order_set_link", {order_no:cur.order_no, url:$("manUrl").value.trim()}); closeSheet(); toast("決済URLを登録しました"); renderOrder(); });
+}
+async function setStatus(st){
+  await run(async () => { cur = await api("order_status", {order_no:cur.order_no, status:st}); toast("「" + ST[st][0] + "」にしました"); renderOrder(); });
+}
+async function editItemsSheet(){
+  const w = await run(() => api("wines", {}, {quiet:true})); if(!w) return;
+  S.wines = w.wines; S.cats = w.categories;
+  const items = cur.items.map(i => ({id:i.id, name:i.name, price:i.price, qty:i.qty}));
+  const draw = () => {
+    $("eiList").innerHTML = items.map((i, k) => `<div class="line"><div class="grow"><div class="name">${esc(i.name)}</div><div class="muted small">${yen(i.price)}</div></div>
+      <div class="step"><button type="button" data-k="${k}" data-d="-1">−</button><input value="${i.qty}" readonly><button type="button" data-k="${k}" data-d="1">+</button></div></div>`).join("") || `<p class="muted">商品がありません</p>`;
+    $("eiList").querySelectorAll("button").forEach(b => b.onclick = () => { const it = items[b.dataset.k]; it.qty = Math.max(0, it.qty + Number(b.dataset.d)); draw(); });
+    $("eiTotal").textContent = yen(items.reduce((s, i) => s + i.price * i.qty, 0));
+  };
+  const opts = S.wines.filter(x => !x.archived && x.price > 0).map(x => `<option value="${esc(x.id)}">${esc(x.name)}　${yen(x.price)}（在庫${x.stock}・${WST[x.status]}）</option>`).join("");
+  openSheet(`<h2 style="margin-top:0">内容を変更・代替商品</h2><p class="muted small">数量を0にすると削除されます。変更後は「変更内容確認待ち」になり、ゲストの了承後に承認します。</p>
+    <div id="eiList"></div>
+    <label class="f">代替商品を追加</label><div class="row"><select class="i grow" id="eiAdd"><option value="">選択してください</option>${opts}</select><button class="btn ghost sm" id="eiAddBtn">追加</button></div>
+    <div class="total"><span>変更後の合計</span><span id="eiTotal"></span></div>
+    <div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="closeSheet()">やめる</button><button class="btn gold" id="eiSave">変更を保存</button></div>`);
+  draw();
+  $("eiAddBtn").onclick = () => { const id = $("eiAdd").value; if(!id) return; const x = S.wines.find(w => w.id === id); const it = items.find(i => i.id === id); if(it) it.qty++; else items.push({id, name:x.name, price:x.price, qty:1}); draw(); };
+  $("eiSave").onclick = () => run(async () => { cur = await api("order_items", {order_no:cur.order_no, items:items.map(i => ({id:i.id, qty:i.qty}))}); closeSheet(); toast("内容を変更しました。ゲストに確認してください"); renderOrder(); });
+}
+
+/* ---------- ワイン一覧 ---------- */
+async function loadWines(){ const w = await api("wines", {}, {quiet:true}); S.wines = w.wines; S.cats = w.categories; S.low = w.low_stock; return w; }
+function filteredWines(){
+  const f = S.wfilter, q = f.q.trim().toLowerCase();
+  return S.wines.filter(w => (f.arch ? w.archived : !w.archived) && (!f.cat || w.category === f.cat) &&
+    (!q || (w.name + " " + w.producer + " " + w.region + " " + catLabel(w.category)).toLowerCase().includes(q)));
+}
+const catLabel = id => { const c = S.cats.find(x => x.id === id); return c ? (c.label_ja || c.label) : ""; };
+async function vWines(){
+  view.innerHTML = `<h1>Wine Menu</h1><div class="muted">読み込み中…</div>`;
+  if(!await run(loadWines)) return;
+  drawWines();
+}
+function drawWines(){
+  const f = S.wfilter, list = filteredWines();
+  const canReorder = !f.q && !f.arch;
+  view.innerHTML = `<div class="between"><h1>Wine Menu</h1><a class="btn sm" href="#wine/new">＋ 追加</a></div>
+  <input class="i" id="wq" type="search" placeholder="ワイン名・生産者・カテゴリーで検索" value="${esc(f.q)}">
+  <div class="chips" style="margin-top:8px"><button data-c="" aria-pressed="${!f.cat}">すべて</button>${S.cats.map(c => `<button data-c="${esc(c.id)}" aria-pressed="${f.cat === c.id}">${esc(c.label_ja || c.label)}</button>`).join("")}</div>
+  <div class="row small" style="margin:2px 0 8px">
+    <button class="btn ghost sm" id="selMode">${S.selMode ? "選択を終了" : "まとめて編集"}</button>
+    ${canReorder ? `<button class="btn ghost sm" id="ordMode">${S.reorder ? "並び替えを終了" : "並び替え"}</button>` : ""}
+    <button class="btn ghost sm" id="catBtn">カテゴリー管理</button>
+    <label class="check small" style="margin:0 0 0 auto"><input type="checkbox" id="archT" ${f.arch ? "checked" : ""}>アーカイブ</label>
+  </div>
+  ${S.reorder ? `<div class="warn small">≡ をドラッグするか ▲▼ で並び替えると、すぐに保存されます。</div>` : ""}
+  <div class="list" id="wl">${list.map(w => `
+    <div class="item" data-id="${esc(w.id)}">
+      ${S.selMode ? `<input type="checkbox" class="sel" data-sel="${esc(w.id)}" ${S.sel.has(w.id) ? "checked" : ""}>` : ""}
+      ${S.reorder ? `<span class="handle" aria-label="ドラッグで並び替え">≡</span>` : ""}
+      <a href="#wine/${esc(w.id)}" class="row grow" style="text-decoration:none;flex-wrap:nowrap">${thumb(w.photo_url)}
+      <div class="grow"><div class="name">${esc(w.name)}${w.featured ? ' <span class="badge b-wait">おすすめ</span>' : ""}</div>
+        <div class="muted small">${esc(catLabel(w.category))}　${yen(w.price)}　在庫 ${w.stock}</div>
+        <div class="row" style="gap:4px;margin-top:2px">${avBadge(w.availability)}${w.public ? '<span class="badge b-ok">公開</span>' : '<span class="badge b-end">非公開</span>'}</div></div></a>
+      ${S.reorder ? `<div style="display:flex;flex-direction:column;gap:4px"><button class="btn ghost sm" data-mv="-1">▲</button><button class="btn ghost sm" data-mv="1">▼</button></div>` : ""}
+    </div>`).join("") || `<div class="item muted">該当するワインはありません</div>`}</div>
+  ${S.selMode ? bulkBar() : ""}`;
+  $("wq").oninput = e => { S.wfilter.q = e.target.value; const p = e.target.selectionStart; drawWines(); const q = $("wq"); q.focus(); q.setSelectionRange(p, p); };
+  view.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { S.wfilter.cat = b.dataset.c; drawWines(); });
+  $("archT").onchange = e => { S.wfilter.arch = e.target.checked; S.reorder = false; drawWines(); };
+  $("selMode").onclick = () => { S.selMode = !S.selMode; S.sel.clear(); S.reorder = false; drawWines(); };
+  if($("ordMode")) $("ordMode").onclick = () => { S.reorder = !S.reorder; S.selMode = false; drawWines(); };
+  $("catBtn").onclick = catSheet;
+  view.querySelectorAll("[data-sel]").forEach(c => c.onchange = () => { c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); const n = $("selN"); if(n) n.textContent = S.sel.size; });
+  if(S.selMode) bindBulk();
+  if(S.reorder) bindReorder();
+}
+function bulkBar(){
+  return `<div class="bulkbar"><div class="between small"><span><span id="selN">${S.sel.size}</span> 件を選択</span><button class="btn ghost sm" id="selAll">表示中をすべて選択</button></div>
+  <div class="row" style="margin-top:8px"><select class="i grow" id="bop">
+    <option value="public:1">公開する</option><option value="public:0">非公開にする</option>
+    <option value="status:Available">販売中にする</option><option value="status:Subject to Availability">在庫確認が必要にする</option><option value="status:Unavailable">販売停止にする</option>
+    <option value="featured:1">おすすめにする</option><option value="featured:0">おすすめを外す</option>
+    ${S.cats.map(c => `<option value="category:${esc(c.id)}">カテゴリー → ${esc(c.label_ja || c.label)}</option>`).join("")}
+    <option value="price">価格を変更…</option>
+    <option value="stockadd">在庫を追加…</option><option value="stocksub">在庫を減らす…</option><option value="stockset">在庫数を指定…</option>
+    <option value="archive:1">アーカイブ</option><option value="archive:0">アーカイブから復元</option>
+  </select><input class="i" id="bval" type="number" inputmode="numeric" min="0" placeholder="数" style="width:90px"><button class="btn gold sm" id="bgo">実行</button></div></div>`;
+}
+function bindBulk(){
+  $("selAll").onclick = () => { filteredWines().forEach(w => S.sel.add(w.id)); drawWines(); };
+  $("bgo").onclick = () => run(async () => {
+    const ids = [...S.sel]; if(!ids.length) throw new Error("ワインを選択してください");
+    const op = $("bop").value, v = $("bval").value;
+    if(op.startsWith("stock")){
+      if(v === "") throw new Error("数を入力してください");
+      const n = Number(v);
+      const changes = ids.map(id => op === "stockset" ? {id, set:n} : {id, delta: op === "stockadd" ? n : -n});
+      await api("stock_bulk", {changes, reason:"一括変更"});
+    }else if(op === "price"){
+      if(!v) throw new Error("価格を入力してください");
+      await api("wines_bulk", {ids, op:"price", value:Number(v)});
+    }else{
+      const [k, val] = op.split(/:(.*)/s);
+      const value = ["public","featured","archive"].includes(k) ? val === "1" : val;
+      await api("wines_bulk", {ids, op:k, value});
+    }
+    await loadWines(); toast(ids.length + "件を更新しました"); drawWines();
+  });
+}
+function bindReorder(){
+  const wl = $("wl");
+  const save = () => run(async () => {
+    const shown = [...wl.querySelectorAll("[data-id]")].map(e => e.dataset.id);
+    const rest = S.wines.filter(w => !shown.includes(w.id)).sort((a, b) => a.sort - b.sort).map(w => w.id);
+    // 表示中（カテゴリー絞り込み時）の順番だけを入れ替え、他は元の位置を保つ
+    const all = S.wines.slice().sort((a, b) => a.sort - b.sort).map(w => w.id);
+    let k = 0; const merged = all.map(id => shown.includes(id) ? shown[k++] : id);
+    const w = await api("wines_reorder", {ids: merged.length ? merged : shown.concat(rest)}, {quiet:true});
+    S.wines = w.wines; toast("並び順を保存しました");
+  });
+  wl.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
+    const it = b.closest("[data-id]");
+    if(b.dataset.mv === "-1" && it.previousElementSibling) wl.insertBefore(it, it.previousElementSibling);
+    else if(b.dataset.mv === "1" && it.nextElementSibling) wl.insertBefore(it.nextElementSibling, it);
+    save();
+  });
+  wl.querySelectorAll(".handle").forEach(h => {
+    h.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      const it = h.closest("[data-id]"); it.classList.add("dragging"); h.setPointerCapture(e.pointerId);
+      const move = ev => {
+        const over = document.elementFromPoint(ev.clientX, ev.clientY);
+        const tgt = over && over.closest && over.closest("#wl [data-id]");
+        if(tgt && tgt !== it){ const r = tgt.getBoundingClientRect(); wl.insertBefore(it, ev.clientY < r.top + r.height / 2 ? tgt : tgt.nextElementSibling); }
+      };
+      const up = () => { it.classList.remove("dragging"); h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); save(); };
+      h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+    });
+  });
+}
+function catSheet(){
+  const cats = S.cats.map(c => Object.assign({}, c));
+  const draw = () => {
+    $("cl").innerHTML = cats.map((c, k) => `<div class="line" style="gap:6px"><div class="grow"><input class="i" data-k="${k}" data-f="label" value="${esc(c.label)}" placeholder="English"><input class="i" style="margin-top:4px" data-k="${k}" data-f="label_ja" value="${esc(c.label_ja)}" placeholder="日本語"></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ghost sm" data-u="${k}">▲</button><button class="btn ghost sm" data-dn="${k}">▼</button><button class="btn danger sm" data-x="${k}">削除</button></div></div>`).join("");
+    $("cl").querySelectorAll("input").forEach(i => i.oninput = () => { cats[i.dataset.k][i.dataset.f] = i.value; });
+    $("cl").querySelectorAll("[data-u]").forEach(b => b.onclick = () => { const k = +b.dataset.u; if(k > 0){ [cats[k - 1], cats[k]] = [cats[k], cats[k - 1]]; draw(); } });
+    $("cl").querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { const k = +b.dataset.dn; if(k < cats.length - 1){ [cats[k + 1], cats[k]] = [cats[k], cats[k + 1]]; draw(); } });
+    $("cl").querySelectorAll("[data-x]").forEach(b => b.onclick = () => { cats.splice(+b.dataset.x, 1); draw(); });
+  };
+  openSheet(`<h2 style="margin-top:0">カテゴリー管理</h2><p class="muted small">ワインが登録されているカテゴリーは削除できません。</p><div id="cl"></div>
+    <button class="btn ghost sm" id="cAdd" style="margin-top:8px">＋ カテゴリーを追加</button>
+    <div class="grid2" style="margin-top:14px"><button class="btn ghost" onclick="closeSheet()">やめる</button><button class="btn" id="cSave">保存</button></div>`);
+  draw();
+  $("cAdd").onclick = () => { cats.push({id:"", label:"", label_ja:""}); draw(); };
+  $("cSave").onclick = () => run(async () => { await api("categories_save", {categories:cats}); await loadWines(); closeSheet(); toast("カテゴリーを保存しました"); drawWines(); });
+}
+
+/* ---------- ワイン編集 ---------- */
+async function vWine(id){
+  if(!S.wines.length || !S.cats.length){ view.innerHTML = `<div class="muted">読み込み中…</div>`; if(!await run(loadWines)) return; }
+  const isNew = id === "new";
+  const w = isNew ? {id:"", name:"", category:(S.cats[0] || {}).id, price:"", stock:0, status:"Available", public:false, featured:false, producer:"", region:"", vintage:"", grapes:"", volume:"750ml", desc_ja:"", desc_en:"", photo_url:"", archived:false, sold_count:0} : S.wines.find(x => x.id === id);
+  if(!w){ view.innerHTML = `<p><a href="#wines">← ワイン一覧</a></p><div class="panel">見つかりません</div>`; return; }
+  const fld = (k, label, ph, type) => `<label class="f" for="f_${k}">${label}</label><input class="i" id="f_${k}" ${type ? `type="${type}" inputmode="numeric"` : ""} value="${esc(w[k])}" placeholder="${esc(ph || "")}">`;
+  view.innerHTML = `<p><a href="#wines" class="muted">← ワイン一覧</a></p><h1>${isNew ? "ワインを追加" : esc(w.name)}</h1>
+  ${w.archived ? `<div class="warn">アーカイブ中です（宿泊者には表示されません）</div>` : ""}
+  <div class="panel"><div class="photo-edit">
+    <div class="ph" id="phBox">${w.photo_url ? `<img src="${esc(w.photo_url)}" alt="">` : "写真なし"}</div>
+    <div class="grow">
+      <label class="btn ghost sm block filebtn" style="margin-bottom:8px">カメラで撮影<input type="file" accept="image/*" capture="environment" id="phCam"></label>
+      <label class="btn ghost sm block filebtn" style="margin-bottom:8px">写真を選ぶ<input type="file" accept="image/*" id="phPick"></label>
+      ${w.photo_url ? `<button class="btn ghost sm block" id="phDel">写真を削除</button>` : ""}
+      <p class="muted small" style="margin:6px 0 0">自動で縮小してから保存します。${isNew ? "先に「保存」してから写真を登録できます。" : ""}</p>
+    </div></div></div>
+  <div class="panel">
+    ${fld("name", "ワイン名（必須）", "Ruinart Blanc de Blancs")}
+    <div class="grid2"><div><label class="f" for="f_category">カテゴリー（必須）</label><select class="i" id="f_category">${S.cats.map(c => `<option value="${esc(c.id)}" ${c.id === w.category ? "selected" : ""}>${esc(c.label_ja || c.label)}</option>`).join("")}</select></div>
+    <div>${fld("price", "税込価格（円・必須）", "18000", "number")}</div></div>
+    <div class="grid2"><div>${fld("producer", "生産者", "Ruinart")}</div><div>${fld("region", "原産国・産地", "France, Champagne")}</div></div>
+    <div class="grid2"><div>${fld("vintage", "ヴィンテージ", "NV / 2019")}</div><div>${fld("volume", "容量", "750ml")}</div></div>
+    ${fld("grapes", "ブドウ品種", "Chardonnay")}
+    <label class="f" for="f_desc_en">味わい・説明（英語）</label><textarea class="i" id="f_desc_en">${esc(w.desc_en)}</textarea>
+    <label class="f" for="f_desc_ja">味わい・説明（日本語）</label><textarea class="i" id="f_desc_ja">${esc(w.desc_ja)}</textarea>
+    <p class="muted small">名前・写真・価格以外は任意です。空欄の項目は宿泊者の画面に表示されません。</p>
+  </div>
+  <div class="panel">
+    <label class="f" for="f_status" style="margin-top:0">販売状態</label>
+    <select class="i" id="f_status">${Object.keys(WST).map(k => `<option value="${k}" ${k === w.status ? "selected" : ""}>${WST[k]}</option>`).join("")}</select>
+    ${isNew ? `<label class="f" for="f_stock">最初の在庫数</label><input class="i" id="f_stock" type="number" inputmode="numeric" min="0" value="0">` : `<p class="small" style="margin:10px 0 0">在庫 <b>${w.stock}</b>本 <a href="#stock" class="muted">在庫画面で変更</a></p>`}
+    <label class="check"><input type="checkbox" id="f_public" ${w.public ? "checked" : ""}>宿泊者に公開する</label>
+    <label class="check"><input type="checkbox" id="f_featured" ${w.featured ? "checked" : ""}>おすすめとして表示</label>
+  </div>
+  <button class="btn block" id="wSave">保存</button>
+  ${isNew ? "" : `<div class="grid2" style="margin-top:10px">
+    <button class="btn ghost" id="wDup">複製</button>
+    <button class="btn ghost" id="wArc">${w.archived ? "アーカイブから復元" : "アーカイブ"}</button></div>
+    ${S.me.role === "owner" ? `<button class="btn danger block" id="wDel" style="margin-top:10px">完全に削除（注文履歴がない場合のみ）</button>` : ""}
+    <p class="muted small">最終更新 ${esc(w.updated_at)} ${esc(w.updated_by)}</p>`}`;
+  const val = k => $("f_" + k).value;
+  $("wSave").onclick = () => run(async () => {
+    const d = {id:w.id || undefined, name:val("name"), category:val("category"), price:val("price") === "" ? 0 : Number(val("price")), producer:val("producer"), region:val("region"),
+      vintage:val("vintage"), volume:val("volume"), grapes:val("grapes"), desc_en:val("desc_en"), desc_ja:val("desc_ja"), status:val("status"),
+      public:$("f_public").checked, featured:$("f_featured").checked};
+    if(isNew) d.stock = Number(val("stock") || 0);
+    const r = await api("wine_save", {wine:d});
+    await loadWines(); toast("保存しました");
+    if(isNew) location.hash = "wine/" + r.id; else vWine(r.id);
+  });
+  const upload = async file => {
+    if(!file || isNew) { if(isNew) toast("先に保存してください", true); return; }
+    await run(async () => {
+      const data = await compressImage(file);
+      await api("wine_photo", {id:w.id, data, mime:"image/jpeg"});
+      await loadWines(); toast("写真を保存しました"); vWine(w.id);
+    });
+  };
+  $("phCam").onchange = e => upload(e.target.files[0]);
+  $("phPick").onchange = e => upload(e.target.files[0]);
+  const on = (id, fn) => { const el = $(id); if(el) el.onclick = fn; };
+  on("phDel", () => confirm("写真を削除しますか？") && run(async () => { await api("wine_photo_delete", {id:w.id}); await loadWines(); vWine(w.id); }));
+  on("wDup", () => run(async () => { const r = await api("wine_duplicate", {id:w.id}); await loadWines(); toast("複製しました（非公開・在庫0）"); location.hash = "wine/" + r.id; }));
+  on("wArc", () => run(async () => { await api("wine_archive", {id:w.id, archived:!w.archived}); await loadWines(); toast(w.archived ? "復元しました" : "アーカイブしました"); vWine(w.id); }));
+  on("wDel", () => confirm("「" + w.name + "」を完全に削除しますか？元に戻せません。") && run(async () => { await api("wine_delete", {id:w.id}); await loadWines(); toast("削除しました"); location.hash = "wines"; }));
+}
+async function compressImage(file){
+  let src;
+  try{ src = await createImageBitmap(file, {imageOrientation:"from-image"}); }
+  catch(e){
+    src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("この写真は読み込めませんでした（JPEGかPNGでお試しください）")); im.src = URL.createObjectURL(file); });
+  }
+  const max = 1400, w = src.width, h = src.height, k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.82).split(",")[1];
+}
+
+/* ---------- 在庫 ---------- */
+const pend = {};
+async function vStock(){
+  view.innerHTML = `<h1>Inventory</h1><div class="muted">読み込み中…</div>`;
+  if(!await run(loadWines)) return;
+  drawStock();
+}
+function drawStock(){
+  const list = S.wines.filter(w => !w.archived);
+  view.innerHTML = `<div class="between"><h1>Inventory</h1><a class="btn ghost sm" href="#log">変更履歴</a></div>
+  <p class="muted small">宿専用の販売可能数です（レストランのSquare在庫とは連動しません）。＋−はすぐに保存されます。在庫が0になると自動で売り切れ表示になります。</p>
+  <div class="list">${list.map(w => {
+    const cls = w.stock <= 0 ? "zero" : w.stock <= S.low ? "low" : "";
+    return `<div class="item" data-id="${esc(w.id)}" style="flex-wrap:wrap">${thumb(w.photo_url)}
+      <div class="grow" style="min-width:140px"><div class="name">${esc(w.name)}</div><div class="row" style="gap:4px;margin-top:2px">${avBadge(w.availability)}${w.public ? "" : '<span class="badge b-end">非公開</span>'}${cls === "low" ? '<span class="badge b-pay">在庫不足</span>' : ""}</div>
+        <select class="i" data-status style="margin-top:6px;padding:6px 8px;font-size:14px">${Object.keys(WST).map(k => `<option value="${k}" ${k === w.status ? "selected" : ""}>${WST[k]}</option>`).join("")}</select></div>
+      <div class="step ${cls}"><button type="button" data-d="-1" aria-label="1本減らす">−</button><input type="number" inputmode="numeric" min="0" value="${w.stock}" data-set aria-label="在庫数"><button type="button" data-d="1" aria-label="1本追加">+</button></div>
+    </div>`;}).join("") || `<div class="item muted">ワインがありません</div>`}</div>
+  <p class="muted small" style="margin-top:12px">複数商品の在庫をまとめて変える場合は「ワイン → まとめて編集」から。</p>`;
+  view.querySelectorAll("[data-id]").forEach(row => {
+    const id = row.dataset.id, inp = row.querySelector("[data-set]");
+    row.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+      const w = S.wines.find(x => x.id === id);
+      const d = Number(b.dataset.d);
+      if(w.stock + d < 0) return toast("在庫は0未満にできません", true);
+      w.stock += d; inp.value = w.stock;
+      pend[id] = (pend[id] || 0) + d;
+      clearTimeout(pend["t" + id]);
+      pend["t" + id] = setTimeout(() => flushStock(id), 700);
+    });
+    inp.onchange = () => run(async () => {
+      const v = Math.max(0, Math.floor(Number(inp.value) || 0));
+      const r = await api("stock_adjust", {id, set:v}, {quiet:true});
+      Object.assign(S.wines.find(x => x.id === id), r); toast("在庫を " + r.stock + " にしました"); drawStock();
+    });
+    row.querySelector("[data-status]").onchange = e => run(async () => {
+      const r = await api("wine_save", {wine:{id, status:e.target.value}}, {quiet:true});
+      Object.assign(S.wines.find(x => x.id === id), r); toast("販売状態を変更しました"); drawStock();
+    });
+  });
+}
+async function flushStock(id){
+  const d = pend[id]; delete pend[id];
+  if(!d) return;
+  try{
+    const r = await api("stock_adjust", {id, delta:d}, {quiet:true});
+    Object.assign(S.wines.find(x => x.id === id), r);
+    toast("在庫 " + (d > 0 ? "+" : "") + d + " → " + r.stock + "本");
+    if(location.hash === "#stock") drawStock();
+  }catch(e){ toast(e.message, true); await loadWines(); if(location.hash === "#stock") drawStock(); }
+}
+async function vLog(){
+  view.innerHTML = `<p><a href="#stock" class="muted">← 在庫</a></p><h1>在庫の変更履歴</h1><div class="muted">読み込み中…</div>`;
+  const logs = await run(() => api("stock_log", {limit:120}, {quiet:true}));
+  if(!logs) return;
+  view.innerHTML = `<p><a href="#stock" class="muted">← 在庫</a></p><h1>在庫の変更履歴</h1>
+  <div class="list">${logs.map(l => `<div class="item"><div class="grow"><div class="name">${esc(l.wine_name)}　<span style="color:${l.delta > 0 ? "var(--ok)" : "var(--bad)"}">${l.delta > 0 ? "+" : ""}${l.delta}</span>　<span class="muted small">${l.before} → ${l.after}</span></div>
+    <div class="muted small">${esc(l.at)}　${esc(l.by)}　${esc(l.reason)}${l.undone ? "（取り消し済み）" : ""}</div></div>
+    ${!l.undone && !l.reason.startsWith("注文 #") && !l.reason.startsWith("取り消し") ? `<button class="btn ghost sm" data-undo="${esc(l.log_id)}">取り消す</button>` : ""}</div>`).join("") || `<div class="item muted">履歴はまだありません</div>`}</div>`;
+  view.querySelectorAll("[data-undo]").forEach(b => b.onclick = () => run(async () => { await api("stock_undo", {log_id:b.dataset.undo}); toast("取り消しました"); vLog(); }));
+}
+
+/* ---------- 設定 ---------- */
+async function vSettings(){
+  view.innerHTML = `<h1>Settings</h1><div class="muted">読み込み中…</div>`;
+  const [st, sq] = await Promise.all([run(() => api("settings_get", {}, {quiet:true})), run(() => api("square_status", {}, {quiet:true}))]);
+  if(!st) return;
+  S.settings = st;
+  const owner = S.me.role === "owner";
+  const f = (k, label, ph) => `<label class="f" for="s_${k}">${label}</label><input class="i" id="s_${k}" value="${esc(st[k])}" placeholder="${esc(ph || "")}" ${owner ? "" : "disabled"}>`;
+  const ta = (k, label) => `<label class="f" for="s_${k}">${label}</label><textarea class="i" id="s_${k}" style="min-height:180px" ${owner ? "" : "disabled"}>${esc(st[k])}</textarea>`;
+  const ck = (k, label) => `<label class="check"><input type="checkbox" id="s_${k}" ${st[k] === "TRUE" ? "checked" : ""} ${owner ? "" : "disabled"}>${label}</label>`;
+  view.innerHTML = `<h1>Settings</h1>
+  ${owner ? "" : `<div class="warn">設定の変更はオーナーのみ可能です。注文受付のON/OFFはホーム画面から変更できます。</div>`}
+  <h2>注文受付</h2><div class="panel">
+    ${ck("service_public", "注文機能を公開する（営業許可・免許の確認後にオン）")}
+    ${ck("ordering_enabled", "注文を受け付ける（オフで一時停止）")}
+    <div class="grid2">${f("open_time", "受付開始", "8:00")}${f("close_time", "受付終了", "20:00")}</div>
+    ${f("closed_dates", "臨時休業日（カンマ区切り）", "2026-12-31, 2027-01-01")}
+    <div class="grid2">${f("delivery_start", "配達可能 開始", "10:00")}${f("delivery_end", "配達可能 終了", "21:00")}</div>
+    <div class="grid3">${f("slot_minutes", "時間の刻み（分）", "30")}${f("max_qty", "1商品の上限", "12")}${f("low_stock", "在庫不足の警告", "1")}</div>
+    ${f("payment_deadline_hours", "決済期限（決済URL発行から何時間）", "3")}
+  </div>
+  <h2>通知</h2><div class="panel">
+    ${f("notify_email", "注文通知を受け取るメール（複数はカンマ区切り）", "you@gmail.com, contact@blackresidence.com")}
+    ${ck("guest_ack_email", "宿泊者がメールアドレスを入力した場合、受付メールを自動送信")}
+    ${f("admin_url", "管理画面のURL（通知メールに記載）", location.origin + location.pathname)}
+  </div>
+  <h2>表示・メッセージ</h2><div class="panel">
+    ${f("provider_en", "提供者の表示（英語）")}${f("provider_ja", "提供者の表示（日本語）")}
+    <p class="muted small">メッセージでは {order} {items} {total} {delivery} {url} {name} が注文内容に置き換わります。</p>
+    ${ta("tpl_payment", "決済案内メッセージ")}${ta("tpl_unavailable", "在庫切れのメッセージ")}${ta("tpl_changes", "変更内容の確認メッセージ")}
+  </div>
+  ${owner ? `<button class="btn block" id="sSave">設定を保存</button>` : ""}
+  <h2>Square連携</h2><div class="panel" id="sqBox">${sq ? squareBox(sq) : ""}</div>
+  ${owner ? `<h2>スタッフ</h2><div class="panel" id="staffBox"><div class="muted">読み込み中…</div></div>` : ""}
+  <h2>パスワード変更</h2><div class="panel">
+    <label class="f" for="pwCur">現在のパスワード</label><input class="i" type="password" id="pwCur" autocomplete="current-password">
+    <label class="f" for="pwNew">新しいパスワード（10文字以上）</label><input class="i" type="password" id="pwNew" autocomplete="new-password">
+    <button class="btn ghost" id="pwSave" style="margin-top:10px">変更する</button></div>`;
+  if(owner) $("sSave").onclick = () => run(async () => {
+    const d = {};
+    Object.keys(st).forEach(k => { const el = $("s_" + k); if(el) d[k] = el.type === "checkbox" ? (el.checked ? "TRUE" : "FALSE") : el.value; });
+    S.settings = await api("settings_save", {settings:d}); toast("設定を保存しました");
+  });
+  $("pwSave").onclick = () => run(async () => { await api("password_change", {current:$("pwCur").value, password:$("pwNew").value}); $("pwCur").value = $("pwNew").value = ""; toast("パスワードを変更しました"); });
+  bindSquare();
+  if(owner) staffBox();
+}
+function squareBox(sq){
+  const owner = S.me.role === "owner";
+  return `<div class="between"><div><div class="name">${sq.ready ? "接続済み" : "未接続"}　<span class="badge ${sq.env === "production" ? "b-ok" : "b-wait"}">${sq.env === "production" ? "本番" : "テスト（Sandbox）"}</span></div>
+    <div class="muted small">決済URLの発行と決済確認にだけ使う権限：${sq.scopes.join(", ")}<br>商品・在庫・顧客・銀行口座・返金の機能はこの画面から使えません。</div></div></div>
+    ${!sq.location_set ? `<div class="warn">レストランのロケーションIDが未設定です。</div>` : ""}
+    ${owner ? `<label class="f" for="locId">レストランのSquareロケーションID</label><div class="row"><input class="i grow" id="locId" placeholder="例 L1A2B3C4D5E6F" autocomplete="off"><button class="btn ghost sm" id="locSave">保存</button></div>
+    ${sq.env === "production" ? `<div class="grid2" style="margin-top:12px">${sq.app_set ? `<button class="btn gold" id="sqConnect">${sq.connected ? "Squareと再接続" : "Squareと接続"}</button>` : `<div class="muted small">先にスプレッドシートのメニューから本番アプリIDを登録してください。</div>`}${sq.connected ? `<button class="btn danger" id="sqDisc">接続を解除</button>` : ""}</div>
+      <p class="muted small">「Squareと接続」はレストランのSquareアカウントでログインして許可します（最初の1回のみ）。トークンはサーバー側に保存され、この画面には表示されません。</p>` : `<p class="muted small">テスト環境です。本番に切り替えるには、スプレッドシートのメニュー「Square：本番アプリIDとシークレットを登録」を実行してください。</p>`}` : ""}`;
+}
+function bindSquare(){
+  const on = (id, fn) => { const el = $(id); if(el) el.onclick = fn; };
+  on("locSave", () => run(async () => { const sq = await api("square_location", {location_id:$("locId").value.trim()}); $("sqBox").innerHTML = squareBox(sq); bindSquare(); toast("ロケーションIDを保存しました"); }));
+  on("sqConnect", () => run(async () => { const r = await api("square_auth_url"); window.open(r.url, "_blank"); toast("Squareの画面で許可したら、この画面を再読み込みしてください"); }));
+  on("sqDisc", () => confirm("Squareとの接続を解除しますか？決済URLの自動発行ができなくなります。") && run(async () => { const sq = await api("square_disconnect"); $("sqBox").innerHTML = squareBox(sq); bindSquare(); }));
+}
+async function staffBox(){
+  const list = await run(() => api("staff_list", {}, {quiet:true})); if(!list) return;
+  $("staffBox").innerHTML = `<div class="list">${list.map(s => `<div class="item"><div class="grow"><div class="name">${esc(s.name)}</div><div class="muted small">${s.role === "owner" ? "オーナー" : "スタッフ"}${s.active ? "" : "（停止中）"}</div></div>
+    ${s.name !== S.me.name ? `<button class="btn ghost sm" data-act="${esc(s.name)}" data-v="${s.active ? 0 : 1}">${s.active ? "停止" : "再開"}</button>` : ""}<button class="btn ghost sm" data-pw="${esc(s.name)}">パスワード再設定</button></div>`).join("")}</div>
+    <h2>スタッフを追加</h2><div class="grid2"><input class="i" id="nsName" placeholder="名前"><select class="i" id="nsRole"><option value="staff">スタッフ</option><option value="owner">オーナー</option></select></div>
+    <input class="i" id="nsPw" type="password" placeholder="パスワード（10文字以上）" style="margin-top:8px" autocomplete="new-password"><button class="btn ghost" id="nsAdd" style="margin-top:8px">追加</button>
+    <p class="muted small">スタッフは注文・ワイン・在庫を操作できます。設定・Square連携・スタッフ管理・完全削除・決済済み注文のキャンセルはオーナーのみです。</p>`;
+  $("staffBox").querySelectorAll("[data-act]").forEach(b => b.onclick = () => run(async () => { await api("staff_save", {name:b.dataset.act, active:b.dataset.v === "1"}); staffBox(); }));
+  $("staffBox").querySelectorAll("[data-pw]").forEach(b => b.onclick = () => { const p = prompt(b.dataset.pw + " の新しいパスワード（10文字以上）"); if(p) run(async () => { await api("staff_save", {name:b.dataset.pw, password:p}); toast("再設定しました"); }); });
+  $("nsAdd").onclick = () => run(async () => { await api("staff_save", {name:$("nsName").value, role:$("nsRole").value, password:$("nsPw").value, active:true}); toast("追加しました"); staffBox(); });
+}
+
+/* 画面を開いている間、新規注文を1分ごとに確認 */
+setInterval(async () => {
+  if(!S.me || document.hidden) return;
+  try{ const d = await api("dashboard", {}, {quiet:true}); if(S.dash && d.new_requests > S.dash.new_requests) toast("新しい注文があります"); S.dash = d; updateDot(d.new_requests); }catch(e){}
+}, 60000);
+boot();
+</script>
+</body>
+</html>

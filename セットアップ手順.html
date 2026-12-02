@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR ワイン注文 セットアップ手順</title>
+<style>
+:root{--bg:#F2F2F0;--s:#fff;--ink:#1F1F1F;--sub:#6B6B68;--line:#D9D9D6;--gold:#8E7D24;--warn:#7A4B12;--warnbg:#F6EEDC}
+@media (prefers-color-scheme:dark){:root{--bg:#1B1B1A;--s:#252524;--ink:#EDEDEA;--sub:#A3A39E;--line:#3A3A38;--gold:#C9B458;--warn:#E9C78A;--warnbg:#3A3122}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;line-height:1.8;font-size:16px}
+main{max-width:760px;margin:0 auto;padding:24px 16px 80px}
+h1{font-family:Georgia,serif;font-weight:400;color:var(--gold);font-size:30px;margin:10px 0}
+h2{font-size:19px;margin:34px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0}
+ol{padding-left:1.4em}li{margin:6px 0}
+code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px;word-break:break-all}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:15px}
+.muted{color:var(--sub);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+</style></head><body><main>
+<h1>ワイン注文システム セットアップ手順</h1>
+<p class="muted">THE BLACK RESIDENCE Webマニュアル ＋ Googleスプレッドシート ＋ Google Apps Script ＋ Square</p>
+
+<div class="card"><b>フォルダの中身</b>
+<table>
+<tr><td><code>netlify-upload/</code></td><td>Netlifyにアップロードするフォルダ（今のマニュアル＋ワインメニュー、<code>admin/</code>＝管理画面、<code>config.js</code>＝接続先の設定）</td></tr>
+<tr><td><code>google-apps-script/Code.gs</code></td><td>スプレッドシートに貼り付けるプログラム（注文受付・在庫・Square連携）</td></tr>
+<tr><td><code>google-apps-script/appsscript.json</code></td><td>タイムゾーン等の設定（任意）</td></tr>
+</table></div>
+
+<h2>1. スプレッドシートを用意する（約10分）</h2>
+<ol>
+<li>Googleドライブで新しいスプレッドシートを作り、名前を「BR Wine 管理」にします。</li>
+<li>メニュー「拡張機能」→「Apps Script」を開きます。</li>
+<li>Apps Script の画面に最初から入っている <code>コード.gs</code>（<code>function myFunction() {}</code> と書かれたもの）の中身をすべて消します。</li>
+<li>Macの「ダウンロード」→「black-residence-wine」→「google-apps-script」フォルダにある <code>Code.gs</code> を、右クリック →「このアプリケーションで開く」→「テキストエディット」で開きます。</li>
+<li>テキストエディットで ⌘A（すべて選択）→ ⌘C（コピー）し、Apps Script の <code>コード.gs</code> に ⌘V で貼り付けて、⌘S で保存します。</li>
+<li>左の歯車（プロジェクトの設定）で、タイムゾーンを「(GMT+09:00) 東京」にします。</li>
+<li>スプレッドシートのタブに戻って再読み込みすると、メニューに「BLACK RESIDENCE」が出ます。</li>
+<li>「BLACK RESIDENCE」→「1. 初期設定」を実行します。Googleの確認画面が出たら、自分のアカウントを選んで許可します（「このアプリは確認されていません」と出た場合は「詳細」→「BR Wine 管理（安全ではないページ）に移動」。自分で作ったプログラムなので問題ありません）。</li>
+<li>「2. オーナーのログインを作成」を実行し、名前（例：IZUMI）と10文字以上のパスワードを決めます。</li>
+</ol>
+<p class="muted">シート Wines（商品）、Orders（注文）、StockLog（在庫履歴）、Settings（設定）、Staff、Audit（操作履歴）、Categories が自動で作られます。写真はドライブの「THE BLACK RESIDENCE Wine Photos」フォルダに保存されます。</p>
+
+<h2>2. ウェブアプリとして公開する（約3分）</h2>
+<ol>
+<li>Apps Script 画面の右上「デプロイ」→「新しいデプロイ」。</li>
+<li>種類の選択（歯車）で「ウェブアプリ」。</li>
+<li>次のユーザーとして実行：<b>自分</b>／アクセスできるユーザー：<b>全員</b> にして「デプロイ」。</li>
+<li>表示された「ウェブアプリのURL」（<code>https://script.google.com/macros/s/…/exec</code>）をコピーします。</li>
+</ol>
+<div class="note">「全員」にしても、誰でも見られるのは公開中のワインメニューだけです。注文の閲覧・在庫・設定はログインしないと操作できません。</div>
+<p class="muted">あとで Code.gs を差し替えた場合は「デプロイ」→「デプロイを管理」→ 鉛筆 →「バージョン：新バージョン」→「デプロイ」。URLは変わりません。</p>
+
+<h2>3. Netlifyに反映する（約3分）</h2>
+<ol>
+<li>Macの「ダウンロード」→「black-residence-wine」→「netlify-upload」フォルダにある <code>config.js</code> を、右クリック →「このアプリケーションで開く」→「テキストエディット」で開きます。<code>api: ""</code> の "" の中に、2でコピーしたURLを貼り付けて ⌘S で保存します（例：<code>api: "https://script.google.com/macros/s/……/exec"</code>）。</li>
+<li>Netlify にログイン → サイト「heartfelt-speculoos-7876e3」→「Deploys」。</li>
+<li><code>netlify-upload</code> フォルダごと、ページ下部の枠にドラッグ＆ドロップします。</li>
+<li>管理画面 <code>https://heartfelt-speculoos-7876e3.netlify.app/admin/</code> を開き、1で作った名前とパスワードでログインします。iPhoneでは共有ボタン→「ホーム画面に追加」で、アプリのように使えます。</li>
+</ol>
+<div class="note">ゲスト用の共用iPadでは管理画面にログインしないでください。ログインする場合は「この端末にログインを保存する」をオフにしてください。</div>
+
+<h2>4. 最初の設定</h2>
+<ol>
+<li>管理画面「設定」で「管理画面のURL」に上のURLを入れて保存（通知メールにリンクが付きます）。</li>
+<li>「ワイン」→「＋追加」でワインを登録し、「カメラで撮影」で写真を登録。「公開する」にチェック。</li>
+<li>「在庫」で宿専用の本数を入力します。</li>
+<li>営業許可の確認が済むまで、「設定」の「注文機能を公開する」はオフのままにしておきます（ゲストには「準備中」と表示されます）。</li>
+</ol>
+
+<h2>5. Squareのテスト（Sandbox・実際のお金は動きません）</h2>
+<ol>
+<li><a href="https://developer.squareup.com/apps">developer.squareup.com</a> に、レストラン（hybrid）のSquareアカウントでログインし、アプリを1つ作ります（名前例：BR Wine）。</li>
+<li>画面上部を「Sandbox」に切り替え、「Credentials」の Sandbox Access token と、「Locations」の Sandbox のロケーションIDを確認します。</li>
+<li>スプレッドシートのメニュー「Square：テスト用（Sandbox）トークンを登録」で、この2つを入力します。</li>
+<li>設定で「注文機能を公開する」を一時的にオン → ゲスト画面からテスト注文 → 管理画面で「承認する」→「決済URL発行」。</li>
+<li>決済ページでテストカード <code>4111 1111 1111 1111</code>（有効期限は未来の日付、CVVは111など）で支払い → 「決済状況を確認」で「決済完了」になればOKです。テスト後は公開をオフに戻します。</li>
+</ol>
+
+<h2>6. 本番のSquareに接続する</h2>
+<ol>
+<li>Developer の画面を「Production」に切り替え、「OAuth」で Redirect URL に、2のウェブアプリURL（…/exec）を登録して保存します。</li>
+<li>同じ画面の Application ID（sq0idp-…）と Application secret（sq0csp-…）を、スプレッドシートのメニュー「Square：本番アプリIDとシークレットを登録」で入力します。</li>
+<li>レストランのSquareダッシュボード「設定 → アカウントとビジネス情報 → ロケーション」で、売上を付けたい店舗のロケーションIDを確認し、管理画面「設定 → Square連携」に入力して保存します。</li>
+<li>「Squareと接続」を押し、レストランのSquareアカウントで許可します（最初の1回だけ。表示される権限は下の4つだけです）。</li>
+</ol>
+<div class="card"><b>Squareに与える権限（必要最小限）</b>
+<table>
+<tr><td>ORDERS_WRITE / PAYMENTS_WRITE</td><td>決済URL（リンク決済）の作成・取り消し</td></tr>
+<tr><td>ORDERS_READ / PAYMENTS_READ</td><td>その注文が実際に支払われたかの照合</td></tr>
+</table>
+<p class="muted" style="margin:8px 0 0">商品・在庫・顧客情報・銀行口座・入金先・スタッフ管理の権限は求めません。トークンはApps Scriptのスクリプトプロパティだけに保存され、管理画面やブラウザには一切送られません。管理画面から行えるのは「この注文の金額で決済URLを作る」「この注文の支払いを確認する」だけで、返金の機能はありません（返金はレストランのSquareで行います）。ClaudeにはSquareの権限を一切渡していません。</p></div>
+
+<h2>運用の流れ</h2>
+<ol>
+<li>ゲストが「Request Order」→ 管理人にメール通知（20分未対応なら再通知）。</li>
+<li>レストランに在庫・配達時間を確認 →「承認する」（宿専用在庫を確保）。在庫切れなら「内容を変更・代替商品」か「在庫切れの場合」のメッセージを送ります。</li>
+<li>「決済URL発行」→ QRコードと英文の決済案内ができるので、WhatsApp・LINE・メール・共有で送ります。</li>
+<li>支払われると10分以内に自動で「決済完了」になり、メールが届きます（すぐ確認したいときは「決済状況を確認」）。</li>
+<li>「配達に出発」→「配達完了」。期限（初期設定3時間）までに支払いがなければ、決済URLを無効にして在庫を戻します。</li>
+</ol>
+
+<h2>費用</h2>
+<p>初期費用・月額とも0円（Googleの無料枠とNetlifyの無料プランで動きます）。Squareのリンク決済手数料（3.6%）は、決済のたびにレストランのSquareで差し引かれます。Googleの無料枠ではメール送信が1日100通までです。</p>
+
+<h2>困ったとき</h2>
+<ul>
+<li>パスワードを忘れた：スプレッドシートのメニュー「2. オーナーのログインを作成・パスワード再設定」。</li>
+<li>端末をなくした：メニュー「全員を強制ログアウト」。</li>
+<li>Squareの接続が切れた：管理画面「設定 → Square連携 → Squareと再接続」。</li>
+<li>スプレッドシートの各シートは直接編集もできますが、列の名前（1行目）は変更しないでください。</li>
+</ul>
+</main></body></html>

@@ -1,0 +1,4 @@
+# Netlify：site フォルダだけを公開する（Code.gs やテストは公開しない）
+[build]
+  publish = "site"
+  command = ""

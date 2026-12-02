@@ -1,0 +1,6 @@
+{
+  "name": "br-guide-tests",
+  "private": true,
+  "scripts": { "test": "node api.test.js && node ui.test.js" },
+  "devDependencies": { "playwright": "*" }
+}

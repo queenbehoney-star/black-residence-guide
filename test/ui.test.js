@@ -1,0 +1,161 @@
+const { chromium, devices } = require('playwright');
+const { start } = require('./server');
+const assert = require('assert');
+const PORT = 8787, B = `http://localhost:${PORT}`;
+const shots = __dirname + '/shots/';
+require('fs').mkdirSync(shots, { recursive: true });
+
+const { E, srv } = start(PORT, E => {
+  const s = { name: 'IZUMI', role: 'owner', active: 'TRUE', created_at: 'x' };
+  E.api.setPw_(s, 'correct-horse-1'); E.api.writeRow_('Staff', s);
+  ['open_time:00:00', 'close_time:23:59', 'service_public:TRUE'].forEach(kv => { const [k, ...v] = kv.split(':'); E.api.setSetting_(k, v.join(':')); });
+  E.api.setProp_('SQUARE_ACCESS_TOKEN', 'TEST_TOKEN'); E.api.setProp_('SQUARE_LOCATION_ID', 'LOC123');
+  const add = (id, o) => E.api.writeRow_('Wines', Object.assign({ id, status: 'Available', public: 'TRUE', archived: 'FALSE', featured: 'FALSE', sold_count: 0, photo_url: '' }, o));
+  add('w1', { category: 'champagne', name: 'Ruinart Blanc de Blancs', producer: 'Ruinart', region: 'France, Champagne', vintage: 'NV', grapes: 'Chardonnay', volume: '750ml', desc_en: 'Fresh citrus and white flowers with a fine, creamy mousse.', desc_ja: '柑橘と白い花の香り、きめ細かな泡。', price: 18000, stock: 3, sort: 10, featured: 'TRUE', photo_url: '/apple-touch-icon.png' });
+  add('w2', { category: 'champagne', name: 'Krug Grande Cuvée', producer: 'Krug', region: 'France, Champagne', volume: '750ml', price: 52000, stock: 0, sort: 20 });
+  add('w3', { category: 'white', name: 'Chablis 1er Cru', producer: 'William Fèvre', vintage: '2021', volume: '750ml', price: 9800, stock: 0, status: 'Subject to Availability', sort: 30 });
+  add('w4', { category: 'red', name: 'Barolo', producer: 'G.D. Vajra', vintage: '2019', grapes: 'Nebbiolo', price: 14000, stock: 2, sort: 40 });
+});
+
+(async () => {
+  const browser = await chromium.launch();
+  const errors = [];
+  const ctx = await browser.newContext(Object.assign({}, devices['iPhone 13']));
+  const page = await ctx.newPage();
+  page.on('pageerror', e => errors.push('guest: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('guest console: ' + m.text()); });
+
+  // ---- guest ----
+  await page.goto(B + '/#wine');
+  await page.waitForSelector('.wcard');
+  await page.screenshot({ path: shots + 'g1-menu-ja.png', fullPage: true });
+  assert.ok(await page.isVisible('text=Wine Delivery Service'));
+  assert.ok(await page.isVisible('text=売り切れ'), 'sold out label');
+  // sold out has no qty buttons
+  assert.strictEqual(await page.locator('.wcard').nth(1).locator('.qty').count(), 0);
+  await page.locator('.wcard').first().locator('button[aria-label="増やす"]').click();
+  await page.locator('.wcard').first().locator('button[aria-label="増やす"]').click();
+  await page.click('.tabs button:has-text("白ワイン")');
+  await page.locator('.wcard').first().locator('button[aria-label="増やす"]').click();
+  assert.ok((await page.textContent('.cartbar')).includes('¥45,800'));
+  await page.click('text=注文内容の確認へ');
+  await page.waitForSelector('#wo-send');
+  await page.click('#wo-send'); // validation
+  assert.ok(await page.isVisible('#wo-name-err'));
+  await page.fill('#wo-name', 'Anna Smith');
+  await page.fill('#wo-contact', 'anna@example.com');
+  await page.selectOption('#wo-time', '19:30');
+  await page.fill('#wo-note', 'Please chill');
+  await page.click('#wo-send');
+  assert.ok(await page.isVisible('#wo-age-err'));
+  await page.check('#wo-age');
+  await page.screenshot({ path: shots + 'g2-form.png', fullPage: true });
+  await page.click('#wo-send');
+  await page.waitForSelector('text=受付番号');
+  await page.screenshot({ path: shots + 'g3-done.png', fullPage: true });
+  assert.ok(E.mails.some(m => m.to === 'anna@example.com'), 'guest ack mail');
+  // EN + localStorage holds no personal info
+  const ls = await page.evaluate(() => JSON.stringify(localStorage));
+  assert.ok(!ls.includes('Anna') && !ls.includes('anna@'), 'no PII stored on device');
+  await page.click('.lang button[data-lang="en"]');
+  await page.goto(B + '/#wine'); await page.waitForSelector('.wcard');
+  assert.ok(await page.isVisible('text=Order Hours: 12:00 AM – 11:59 PM'));
+  await page.screenshot({ path: shots + 'g4-menu-en.png', fullPage: true });
+  // home still works
+  await page.goto(B + '/'); await page.waitForSelector('.hero');
+
+  // closed state
+  E.api.setSetting_('close_time', '00:01');
+  await page.goto(B + '/#wine'); await page.reload(); await page.waitForSelector('.wm-closed');
+  assert.strictEqual(await page.locator('.qty').count(), 0, 'no ordering when closed');
+  await page.screenshot({ path: shots + 'g5-closed.png', fullPage: true });
+  E.api.setSetting_('close_time', '23:59');
+
+  // ---- admin ----
+  const a = await ctx.newPage();
+  a.on('pageerror', e => errors.push('admin: ' + e.message));
+  a.on('console', m => { if (m.type() === 'error') errors.push('admin console: ' + m.text()); });
+  await a.goto(B + '/admin/');
+  await a.fill('#lgName', 'IZUMI'); await a.fill('#lgPw', 'correct-horse-1'); await a.click('#loginForm button');
+  await a.waitForSelector('.tiles');
+  await a.screenshot({ path: shots + 'a1-dash.png', fullPage: true });
+  await a.click('.nav a[data-nav="orders"]');
+  await a.waitForSelector('.item');
+  await a.click('.item');
+  await a.waitForSelector('text=Order #00001');
+  await a.screenshot({ path: shots + 'a2-order-new.png', fullPage: true });
+  await a.click('button:has-text("承認する")');
+  await a.waitForSelector('#createLink');
+  await a.click('#createLink');
+  await a.waitForSelector('#qr');
+  await a.screenshot({ path: shots + 'a3-order-pay.png', fullPage: true });
+  const msg = await a.textContent('.paybox .msg');
+  assert.ok(msg.includes('Order: #00001') && msg.includes('Total: ¥45,800') && msg.includes('https://sandbox.square.link/'), 'payment message');
+  assert.ok(msg.includes('Today, 19:30'), 'delivery in message: ' + msg);
+  // stock reserved: w1 3 -> 1
+  assert.strictEqual(E.api.readAll_('Wines').find(w => w.id === 'w1').stock, '1');
+  // pay at square and check
+  const so = Object.values(E.sq.orders)[0]; E.sq.pay(so.id);
+  await a.click('#checkPay');
+  await a.waitForSelector('button:has-text("配達に出発")');
+  await a.click('button:has-text("配達に出発")');
+  await a.waitForSelector('button:has-text("配達完了")');
+  // wines
+  await a.click('.nav a[data-nav="wines"]');
+  await a.waitForSelector('#wl .item');
+  await a.screenshot({ path: shots + 'a4-wines.png', fullPage: true });
+  await a.click('text=＋ 追加');
+  await a.waitForSelector('#f_name');
+  await a.fill('#f_name', 'Domaine Tempier Rosé');
+  await a.selectOption('#f_category', 'rose');
+  await a.fill('#f_price', '8800');
+  await a.fill('#f_stock', '4');
+  await a.check('#f_public');
+  await a.click('#wSave');
+  await a.waitForURL(/#wine\/w[0-9a-f]+/);
+  await a.waitForSelector('#wDup');
+  // upload a photo (generated PNG)
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEklEQVR42mNk+M9Qz0AEYBxVSF+FAP5FDvcfRYWgAAAAAElFTkSuQmCC', 'base64');
+  await a.setInputFiles('#phPick', { name: 'x.png', mimeType: 'image/png', buffer: png });
+  await a.waitForSelector('#phDel');
+  const rose = E.api.readAll_('Wines').find(w => w.name === 'Domaine Tempier Rosé');
+  assert.ok(rose && rose.photo_url && rose.stock === '4', 'rose saved with photo & stock');
+  await a.screenshot({ path: shots + 'a5-wine-edit.png', fullPage: true });
+  // inventory +/-
+  await a.click('.nav a[data-nav="stock"]');
+  await a.waitForSelector('[data-id="w4"]');
+  await a.click('[data-id="w4"] [data-d="1"]'); await a.click('[data-id="w4"] [data-d="1"]'); await a.click('[data-id="w4"] [data-d="-1"]');
+  await a.waitForTimeout(1500);
+  assert.strictEqual(E.api.readAll_('Wines').find(w => w.id === 'w4').stock, '3', 'debounced stock +1');
+  await a.fill('[data-id="w2"] [data-set]', '6'); await a.press('[data-id="w2"] [data-set]', 'Enter'); await a.locator('[data-id="w2"] [data-set]').evaluate(e => e.dispatchEvent(new Event('change')));
+  await a.waitForTimeout(800);
+  assert.strictEqual(E.api.readAll_('Wines').find(w => w.id === 'w2').stock, '6', 'direct input');
+  await a.screenshot({ path: shots + 'a6-stock.png', fullPage: true });
+  await a.click('text=変更履歴'); await a.waitForSelector('[data-undo]');
+  await a.screenshot({ path: shots + 'a7-log.png', fullPage: true });
+  // settings
+  await a.click('.nav a[data-nav="settings"]'); await a.waitForSelector('#sSave');
+  await a.screenshot({ path: shots + 'a8-settings.png', fullPage: true });
+  // guest sees new rosé + sold-out restock
+  await page.goto(B + '/#wine'); await page.reload(); await page.waitForSelector('.wcard');
+  assert.ok(await page.isVisible('.tabs button:has-text("Rosé Wine")'), 'new category visible');
+
+  // iPad view of admin order
+  const ip = await browser.newContext(Object.assign({}, devices['iPad (gen 7)']));
+  const g2 = await ip.newPage();
+  await g2.goto(B + '/#wine'); await g2.waitForSelector('.wcard');
+  await g2.screenshot({ path: shots + 'i1-ipad-menu.png' });
+  // dark
+  const dk = await browser.newContext(Object.assign({}, devices['iPhone 13'], { colorScheme: 'dark' }));
+  const d2 = await dk.newPage(); await d2.goto(B + '/#wine'); await d2.waitForSelector('.wcard');
+  await d2.screenshot({ path: shots + 'd1-dark.png', fullPage: true });
+
+  // overflow check
+  for (const p of [page, a]) {
+    const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(ov <= 0, 'horizontal overflow ' + ov);
+  }
+  console.log('ERRORS:', errors.filter(e => !/ERR_NAME_NOT_RESOLVED|fonts\.g|Failed to load resource/.test(e)));
+  await browser.close(); srv.close();
+  console.log('UI OK');
+})().catch(e => { console.error(e); process.exit(1); });
