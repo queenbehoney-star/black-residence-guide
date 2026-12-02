@@ -29,7 +29,7 @@ const { E, srv } = start(PORT, E => {
   await page.goto(B + '/#wine');
   await page.waitForSelector('.wcard');
   await page.screenshot({ path: shots + 'g1-menu-ja.png', fullPage: true });
-  assert.ok(await page.isVisible('text=Wine Delivery Service'));
+  assert.ok(await page.isVisible('text=Drink & Wine Delivery'));
   assert.ok(await page.isVisible('text=売り切れ'), 'sold out label');
   // sold out has no qty buttons
   assert.strictEqual(await page.locator('.wcard').nth(1).locator('.qty').count(), 0);

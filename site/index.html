@@ -244,11 +244,14 @@ textarea.i{min-height:110px;resize:vertical}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 }
 /* wine menu (spreadsheet) */
+.wm-intro p,.wm-closed,.wm-soon p{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.wm-soon{text-align:center;padding:22px 18px}
+.wm-soon p{margin:0;line-height:1.9}
 .wm-intro{text-align:center;padding:6px 8px 4px;margin:4px 0 10px}
 .wm-kicker{font-family:var(--display);color:var(--gold);font-size:22px;letter-spacing:.04em;margin:0 0 6px}
-.wm-lead{margin:0 auto 10px;max-width:32em;font-size:15px}
+.wm-lead{margin:0 auto 14px;max-width:26em;font-size:15px;line-height:1.9}
 .wm-hours{font-family:var(--display);letter-spacing:.06em;font-size:15px;margin:0 0 10px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:inline-block;min-width:60%}
-.wm-small{font-size:12.5px;color:var(--sub);margin:0 auto 4px;max-width:34em}
+.wm-small{font-size:12.5px;color:var(--sub);margin:0 auto 8px;max-width:34em;line-height:1.85}
 .wm-closed{text-align:center}
 .wm-provider{font-size:12px;color:var(--sub);text-align:center;margin:18px 0 0}
 .wlist{display:grid;gap:14px;margin-top:12px}
@@ -418,13 +421,13 @@ const MENU = [
   {g:"gStay", items:[
     ["wifi","WI-FI","Wi-Fi"],["checkin","CHECK-IN","チェックイン・駐車場"],["rules","HOUSE RULES","ハウスルール"],["house","HOUSE GUIDE","設備の使い方"],["gifts","GUEST GIFTS","ゲストギフト・お飲み物"]]},
   {g:"gOrder", items:[
-    ["wine","WINE LIST","ワインのご注文"],["service","LINEN & CLEANING","リネン交換・清掃のご予約"],["car","RENT CAR","レンタカーのお申し込み"]]},
+    ["wine","DRINK & WINE","ドリンク・ワインのご注文"],["service","LINEN & CLEANING","リネン交換・清掃のご予約"],["car","RENT CAR","レンタカーのお申し込み"]]},
   {g:"gAround", items:[
     ["restaurant","RESTAURANT hybrid","レストラン"],["area","AREA","周辺のご案内"]]},
   {g:"gEnd", items:[
     ["checkout","CHECK-OUT","チェックアウト"],["review","REVIEW","ご感想・ご意見"],["contact","CONTACT","管理人へのご連絡"]]}
 ];
-const MENU_EN = {wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",house:"How to use the house",gifts:"Guest gifts & drinks",wine:"Order wine",service:"Book linen change or cleaning",car:"Apply for the rental car",restaurant:"Restaurant",area:"Around the house",checkout:"Check-out",review:"Reviews & feedback",contact:"Contact the host"};
+const MENU_EN = {wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",house:"How to use the house",gifts:"Guest gifts & drinks",wine:"Order drinks & wine",service:"Book linen change or cleaning",car:"Apply for the rental car",restaurant:"Restaurant",area:"Around the house",checkout:"Check-out",review:"Reviews & feedback",contact:"Contact the host"};
 
 /* =========================================================
    状態
@@ -762,19 +765,19 @@ async function loadWine(force){
 function wineHours(){ const h = wineMenu && wineMenu.hours; return h ? (J() ? h.label_ja : h.label_en) : (J() ? "8:00〜20:00" : "8:00 AM – 8:00 PM"); }
 function wineIntro(){
   return `<section class="wm-intro">
-    <p class="wm-kicker">Wine Delivery Service</p>
-    <p class="wm-lead">${J() ? "レストラン「hybrid」が選んだワインとシャンパーニュを、宿まで直接お届けします。" : "Discover a curated selection of wines and champagne from our restaurant, delivered directly to your residence."}</p>
+    <p class="wm-kicker">Drink &amp; Wine Delivery</p>
+    <p class="wm-lead">${J() ? "レストラン「hybrid」が選んだ<wbr>ドリンクやワインを、<wbr>宿まで直接<wbr>お届けします。" : "Discover a curated selection of drinks and wines from our restaurant, delivered directly to your residence."}</p>
     <p class="wm-hours">${J() ? "ご注文受付　" : "Order Hours: "}${wineHours()}</p>
-    <p class="wm-small">${J() ? "すべてのご注文は在庫状況により承ります。在庫を確認してご注文が確定しましたら、安全なお支払いリンクをお送りします。" : "All orders are subject to availability. Once your order is confirmed, we will send you a secure payment link."}</p>
-    <p class="wm-small">${J() ? "ご宿泊中の20歳以上のお客様に限ります。お飲みいただけるのは宿泊施設内に限ります。" : "For registered guests aged 20 or older. For consumption within the residence only."}</p>
+    <p class="wm-small">${J() ? "すべてのご注文は<wbr>在庫状況により承ります。<br>ご注文が確定しましたら、<wbr>安全なお支払いリンクを<wbr>お送りします。" : "All orders are subject to availability.<br>Once your order is confirmed, we will send you a secure payment link."}</p>
+    <p class="wm-small">${J() ? "ご宿泊中の<wbr>20歳以上のお客様に<wbr>限ります。<br>お飲みいただけるのは<wbr>宿泊施設内に限ります。" : "For registered guests aged 20 or older.<br>For consumption within the residence only."}</p>
   </section>`;
 }
 function wineClosedNote(){
   const h = wineMenu && wineMenu.hours;
   if(!h || h.open_now) return "";
   return `<div class="note wm-closed">${J()
-    ? "ただいまワインのお届けサービスは受付時間外です。<br>ご注文受付　" + wineHours() + "<br>メニューはご覧いただけます。"
-    : "Our wine delivery service is currently closed.<br>Order Hours: " + wineHours() + ".<br>You are welcome to browse the menu."}</div>`;
+    ? "ただいま<wbr>受付時間外です。<br>ご注文受付　" + wineHours() + "<br>メニューは<wbr>ご覧いただけます。"
+    : "Our drink & wine delivery service is currently closed.<br>Order Hours: " + wineHours() + ".<br>You are welcome to browse the menu."}</div>`;
 }
 const BOTTLE = `<svg viewBox="0 0 60 160" aria-hidden="true"><path d="M24 6h12v34c0 6 10 12 10 26v82c0 4-3 6-6 6H20c-3 0-6-2-6-6V66c0-14 10-20 10-26z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M14 92h32v34H14z" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
 function wineAvail(w){
@@ -810,15 +813,15 @@ function wineCard(w, canOrder){
 }
 V.wine = ()=>{
   loadWine();
-  const sub = J() ? "ワインのご注文" : "Order wine";
+  const sub = J() ? "ドリンク・ワインのご注文" : "Order drinks & wine";
   if(!wineMenu){
-    return page("WINE LIST", sub, wineIntro() + (wineErr
+    return page("DRINK &amp; WINE", sub, wineIntro() + (wineErr
       ? `<div class="panel"><p>${J() ? "メニューを読み込めませんでした。通信状況をご確認のうえ、もう一度お試しください。" : "We couldn’t load the menu. Please check the connection and try again."}</p><button class="btn ghost" type="button" onclick="loadWine(true)">${J() ? "再読み込み" : "Reload"}</button></div>`
       : `<div class="panel muted">${J() ? "メニューを読み込んでいます…" : "Loading the menu…"}</div>`));
   }
   const h = wineMenu.hours;
   if(!h.public){
-    return page("WINE LIST", sub, wineIntro() + `<div class="panel"><p>${J() ? "ワインのお届けサービスは準備中です。もうしばらくお待ちください。" : "Our wine delivery service will open soon."}</p></div>`);
+    return page("DRINK &amp; WINE", sub, wineIntro() + `<div class="panel wm-soon"><p>${J() ? "ドリンク・ワインの<wbr>お届けサービスは<wbr>準備中です。<br>もうしばらく<wbr>お待ちください。" : "Our drink &amp; wine delivery service<br>will open soon."}</p></div>`);
   }
   const cats = wineMenu.categories;
   if(!cats.some(c => c.id === wineTab)) wineTab = cats.length ? cats[0].id : "";
@@ -826,7 +829,7 @@ V.wine = ()=>{
   const canOrder = h.open_now;
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const total = wineMenu.wines.reduce((s, w) => s + (cart[w.id] || 0) * w.price, 0);
-  return page("WINE LIST", sub, `${wineIntro()}${wineClosedNote()}
+  return page("DRINK &amp; WINE", sub, `${wineIntro()}${wineClosedNote()}
   ${cats.length > 1 ? `<div class="tabs" role="tablist">${cats.map(c => `<button role="tab" aria-selected="${c.id === wineTab}" onclick="wineTab='${esc(c.id)}';render()">${esc(J() ? c.label_ja : c.label)}</button>`).join("")}</div>` : ""}
   <div class="wlist">${list.length ? list.map(w => wineCard(w, canOrder)).join("") : `<div class="panel muted">${J() ? "現在ご用意できるワインはありません。" : "No wines are available at the moment."}</div>`}</div>
   ${wineMenu.provider ? `<p class="wm-provider">${esc(J() ? wineMenu.provider.ja : wineMenu.provider.en)}</p>` : ""}
@@ -843,8 +846,8 @@ function setQty(id, d){
 }
 function wineErrText(code, detail){
   const m = {
-    closed: J() ? "ただいま受付時間外です。ご注文受付は " + wineHours() + " です。" : "Our wine delivery service is currently closed. Order Hours: " + wineHours() + ".",
-    not_public: J() ? "ワインのお届けサービスは準備中です。" : "Our wine delivery service will open soon.",
+    closed: J() ? "ただいま受付時間外です。ご注文受付は " + wineHours() + " です。" : "Our drink & wine delivery service is currently closed. Order Hours: " + wineHours() + ".",
+    not_public: J() ? "ドリンク・ワインのお届けサービスは準備中です。" : "Our drink & wine delivery service will open soon.",
     unavailable: (J() ? "申し訳ありません。「" + detail + "」は現在ご用意できません。数量を変更してください。" : "Sorry, “" + detail + "” is currently unavailable. Please change your selection."),
     insufficient: (J() ? "申し訳ありません。「" + detail + "」はご希望の数量をご用意できません。数量を減らしてください。" : "Sorry, we can’t provide the requested quantity of “" + detail + "”. Please reduce the quantity."),
     age: J() ? "20歳以上であることをご確認ください。" : "Please confirm that you are 20 or older.",
