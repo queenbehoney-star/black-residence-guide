@@ -244,6 +244,7 @@ textarea.i{min-height:110px;resize:vertical}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 }
 /* wine menu (spreadsheet) */
+.wm-cat{font-family:var(--display);font-weight:400;color:var(--gold);font-size:20px;letter-spacing:.04em;margin:22px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .wm-intro p,.wm-closed,.wm-soon p{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .wm-soon{text-align:center;padding:22px 18px}
 .wm-soon p{margin:0;line-height:1.9}
@@ -434,7 +435,7 @@ const MENU_EN = {wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",h
    ========================================================= */
 let lang = "ja";
 const cart = {};
-let wineTab = "";
+let wineTab = "all";
 const store = {
   get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},
   set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -824,14 +825,18 @@ V.wine = ()=>{
     return page("DRINK &amp; WINE", sub, wineIntro() + `<div class="panel wm-soon"><p>${J() ? "ドリンク・ワインの<wbr>お届けサービスは<wbr>準備中です。<br>もうしばらく<wbr>お待ちください。" : "Our drink &amp; wine delivery service<br>will open soon."}</p></div>`);
   }
   const cats = wineMenu.categories;
-  if(!cats.some(c => c.id === wineTab)) wineTab = cats.length ? cats[0].id : "";
-  const list = wineMenu.wines.filter(w => w.category === wineTab);
-  const canOrder = h.open_now;
+  const canOrderNow = h.open_now;
+  if(wineTab !== "all" && !cats.some(c => c.id === wineTab)) wineTab = "all";
+  const empty = `<div class="panel muted">${J() ? "現在ご用意できるワインはありません。" : "No wines are available at the moment."}</div>`;
+  const listHtml = wineTab === "all"
+    ? (cats.map(c => { const ws = wineMenu.wines.filter(w => w.category === c.id); return ws.length ? `<h2 class="wm-cat">${esc(J() ? c.label_ja : c.label)}</h2><div class="wlist">${ws.map(w => wineCard(w, canOrderNow)).join("")}</div>` : ""; }).join("") || empty)
+    : (() => { const ws = wineMenu.wines.filter(w => w.category === wineTab); return `<div class="wlist">${ws.length ? ws.map(w => wineCard(w, canOrderNow)).join("") : empty}</div>`; })();
+  const canOrder = canOrderNow;
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const total = wineMenu.wines.reduce((s, w) => s + (cart[w.id] || 0) * w.price, 0);
   return page("DRINK &amp; WINE", sub, `${wineIntro()}${wineClosedNote()}
-  ${cats.length > 1 ? `<div class="tabs" role="tablist">${cats.map(c => `<button role="tab" aria-selected="${c.id === wineTab}" onclick="wineTab='${esc(c.id)}';render()">${esc(J() ? c.label_ja : c.label)}</button>`).join("")}</div>` : ""}
-  <div class="wlist">${list.length ? list.map(w => wineCard(w, canOrder)).join("") : `<div class="panel muted">${J() ? "現在ご用意できるワインはありません。" : "No wines are available at the moment."}</div>`}</div>
+  ${cats.length > 1 ? `<div class="tabs" role="tablist"><button role="tab" aria-selected="${wineTab === "all"}" onclick="wineTab='all';render()">${J() ? "すべて" : "All"}</button>${cats.map(c => `<button role="tab" aria-selected="${c.id === wineTab}" onclick="wineTab='${esc(c.id)}';render()">${esc(J() ? c.label_ja : c.label)}</button>`).join("")}</div>` : ""}
+  ${listHtml}
   ${wineMenu.provider ? `<p class="wm-provider">${esc(J() ? wineMenu.provider.ja : wineMenu.provider.en)}</p>` : ""}
   <div style="height:70px"></div>
   ${count && canOrder ? `<div class="cartbar"><div class="in"><div><strong>${count}</strong> ${J() ? "本" : count > 1 ? "bottles" : "bottle"}　${yen(total)}</div><a class="btn" href="#wine-order">${J() ? "注文内容の確認へ" : "Review order"}</a></div></div>` : ""}`);
@@ -1248,7 +1253,7 @@ const ADMIN_PIN="0000"; // 本番前に変更
 function resetForNextGuest(){
   try{["br-email","br-name","br-lang"].forEach(k=>localStorage.removeItem(k))}catch(e){}
   Object.keys(cart).forEach(k=>delete cart[k]); Object.keys(car).forEach(k=>delete car[k]);
-  carStep=0; stars=0; wineTab=""; lang="ja";
+  carStep=0; stars=0; wineTab="all"; lang="ja";
   if(location.hash) location.hash=""; else render();
 }
 let pressT;
