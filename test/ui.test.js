@@ -163,6 +163,8 @@ const { E, srv } = start(PORT, E => {
   await a.fill('[data-id="w2"] [data-set]', '6'); await a.press('[data-id="w2"] [data-set]', 'Enter'); await a.locator('[data-id="w2"] [data-set]').evaluate(e => e.dispatchEvent(new Event('change')));
   await a.waitForTimeout(800);
   assert.strictEqual(E.api.readAll_('Wines').find(w => w.id === 'w2').stock, '6', 'direct input');
+  await a.click('.nav a[data-nav="stock"]'); await a.waitForSelector('[data-id="w4"]');
+  assert.ok((await a.textContent('[data-id="w4"]')).includes('最終入荷'), 'stock-in date shown');
   await a.screenshot({ path: shots + 'a6-stock.png', fullPage: true });
   await a.click('text=変更履歴'); await a.waitForSelector('[data-undo]');
   await a.screenshot({ path: shots + 'a7-log.png', fullPage: true });

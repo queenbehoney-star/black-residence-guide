@@ -735,7 +735,25 @@ const pend = {};
 async function vStock(){
   view.innerHTML = `<h1>Inventory</h1><div class="muted">読み込み中…</div>`;
   if(!await run(loadWines)) return;
+  await loadStockIn();
   drawStock();
+}
+/* 在庫変更履歴から、各ワインの「最後に在庫を入れた日」を出す（注文・取り消しによる戻しは除く） */
+async function loadStockIn(){
+  S.stockIn = {};
+  try{
+    const logs = await api("stock_log", {limit:2000}, {quiet:true});
+    logs.forEach(l => {
+      if(l.delta <= 0 || l.undone || l.reason.startsWith("注文 #") || l.reason.startsWith("取り消し")) return;
+      if(!S.stockIn[l.wine_id]) S.stockIn[l.wine_id] = l;   // 新しい順に並んでいる
+    });
+  }catch(e){}
+}
+function inLabel(id){
+  const l = S.stockIn && S.stockIn[id];
+  if(!l) return `<div class="muted small">入荷日：記録なし</div>`;
+  const d = l.at.slice(0, 10).split("-");
+  return `<div class="muted small">最終入荷：${Number(d[1])}/${Number(d[2])}（+${l.delta}本）</div>`;
 }
 function drawStock(){
   const list = S.wines.filter(w => !w.archived);
@@ -744,7 +762,7 @@ function drawStock(){
   <div class="list">${list.map(w => {
     const cls = w.stock <= 0 ? "zero" : w.stock <= S.low ? "low" : "";
     return `<div class="item" data-id="${esc(w.id)}" style="flex-wrap:wrap">${thumb(w.photo_url)}
-      <div class="grow" style="min-width:140px"><div class="name">${esc(w.name)}</div><div class="row" style="gap:4px;margin-top:2px">${avBadge(w.availability)}${w.public ? "" : '<span class="badge b-end">非公開</span>'}${cls === "low" ? '<span class="badge b-pay">在庫不足</span>' : ""}</div>
+      <div class="grow" style="min-width:140px"><div class="name">${esc(w.name)}</div>${inLabel(w.id)}<div class="row" style="gap:4px;margin-top:2px">${avBadge(w.availability)}${w.public ? "" : '<span class="badge b-end">非公開</span>'}${cls === "low" ? '<span class="badge b-pay">在庫不足</span>' : ""}</div>
         <select class="i" data-status style="margin-top:6px;padding:6px 8px;font-size:14px">${Object.keys(WST).map(k => `<option value="${k}" ${k === w.status ? "selected" : ""}>${WST[k]}</option>`).join("")}</select></div>
       <div class="step ${cls}"><button type="button" data-d="-1" aria-label="1本減らす">−</button><input type="number" inputmode="numeric" min="0" value="${w.stock}" data-set aria-label="在庫数"><button type="button" data-d="1" aria-label="1本追加">+</button></div>
     </div>`;}).join("") || `<div class="item muted">ワインがありません</div>`}</div>
@@ -763,7 +781,7 @@ function drawStock(){
     inp.onchange = () => run(async () => {
       const v = Math.max(0, Math.floor(Number(inp.value) || 0));
       const r = await api("stock_adjust", {id, set:v}, {quiet:true});
-      Object.assign(S.wines.find(x => x.id === id), r); toast("在庫を " + r.stock + " にしました"); drawStock();
+      Object.assign(S.wines.find(x => x.id === id), r); await loadStockIn(); toast("在庫を " + r.stock + " にしました"); drawStock();
     });
     row.querySelector("[data-status]").onchange = e => run(async () => {
       const r = await api("wine_save", {wine:{id, status:e.target.value}}, {quiet:true});
@@ -777,6 +795,7 @@ async function flushStock(id){
   try{
     const r = await api("stock_adjust", {id, delta:d}, {quiet:true});
     Object.assign(S.wines.find(x => x.id === id), r);
+    if(d > 0) await loadStockIn();
     toast("在庫 " + (d > 0 ? "+" : "") + d + " → " + r.stock + "本");
     if(location.hash === "#stock") drawStock();
   }catch(e){ toast(e.message, true); await loadWines(); if(location.hash === "#stock") drawStock(); }
