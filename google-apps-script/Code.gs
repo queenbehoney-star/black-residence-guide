@@ -24,6 +24,7 @@ const SCHEMA = {
   Settings: ['key', 'value', 'note'],
   Staff: ['name', 'role', 'pass_hash', 'salt', 'active', 'created_at'],
   Audit: ['at', 'by', 'action', 'detail'],
+  Feedback: ['at', 'category', 'text', 'name', 'contact', 'lang', 'status', 'staff_memo'],
   Items: ['id', 'category', 'name_ja', 'name_en', 'keywords', 'location_ja', 'location_en', 'model', 'how_to_ja', 'how_to_en',
     'notes_ja', 'notes_en', 'photo_url', 'location_photo_url', 'public', 'sort', 'photo_id', 'location_photo_id', 'updated_at', 'updated_by']
 };
@@ -132,6 +133,7 @@ function route_(req) {
   if (a === 'menu') return publicMenu_();
   if (a === 'items') return publicItems_();
   if (a === 'order') return createOrder_(req);
+  if (a === 'feedback') return feedback_(req);
   if (a === 'login') return login_(req);
   const user = auth_(req.token);
   const h = ADMIN[a];
@@ -325,6 +327,28 @@ function createOrder_(req) {
   try { notifyAdmin_('新規注文 #' + order.order_no, orderText_(order) + '\n\n在庫と配達可否を確認してください。'); } catch (e) { console.error(e); }
   try { guestAck_(order, st); } catch (e) { console.error(e); }
   return { order_no: order.order_no };
+}
+
+/* 滞在中のご要望・お困りごと（宿泊者から管理人へ。ログイン不要） */
+const FEEDBACK_CATS = ['設備の不具合', '備品が足りない', '清掃', '騒音・周辺のこと', 'ご要望', 'その他'];
+function feedback_(req) {
+  const text = clean_(req.text, 2000);
+  if (!text) fail_('empty', 'invalid');
+  const cache = CacheService.getScriptCache();
+  const n = int_(cache.get('fb_burst')) + 1;
+  if (n > 10) fail_('busy', 'busy');
+  cache.put('fb_burst', String(n), 600);
+  const cat = FEEDBACK_CATS.indexOf(req.category) >= 0 ? req.category : 'その他';
+  const row = { at: now_(), category: cat, text: text, name: clean_(req.name, 80), contact: clean_(req.contact, 120), lang: req.lang === 'en' ? 'en' : 'ja', status: '未対応', staff_memo: '' };
+  lock_(() => {
+    let s = ss_().getSheetByName('Feedback');
+    if (!s) { s = ss_().insertSheet('Feedback'); s.getRange(1, 1, 1, SCHEMA.Feedback.length).setValues([SCHEMA.Feedback]); s.setFrozenRows(1); }
+    writeRow_('Feedback', row);
+  });
+  try {
+    notifyAdmin_('滞在中のご要望・お困りごと：' + cat, '日時：' + row.at + '\n種類：' + cat + '\nお名前：' + (row.name || '（未記入）') + '\n連絡先：' + (row.contact || '（未記入）') + '\n\n' + text + '\n\nできるだけ早く対応してください。スプレッドシートの「Feedback」シートにも記録されています。');
+  } catch (e) { console.error(e); }
+  return { received: true };
 }
 
 function guestAck_(o, st) {

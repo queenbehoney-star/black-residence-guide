@@ -93,6 +93,17 @@ const { E, srv } = start(PORT, E => {
   await page.goto(B + '/'); await page.fill('#q', 'kitchen'); await page.waitForSelector('.results a');
   await page.screenshot({ path: shots + 'h0-search.png' });
 
+  // ---- requests page ----
+  await page.goto(B + '/#review'); await page.waitForSelector('#rv-send');
+  assert.ok(!(await page.textContent('#app')).includes('レビュー'), 'no review wording on requests page');
+  await page.click('.fb-cat[data-c="設備の不具合"]');
+  await page.fill('#rv-text', '寝室の暖房がつかない');
+  await page.screenshot({ path: shots + 'r1-requests.png', fullPage: true });
+  await page.click('#rv-send'); await page.waitForSelector('.done');
+  assert.ok(E.api.readAll_('Feedback').some(f => f.text === '寝室の暖房がつかない' && f.category === '設備の不具合'), 'request saved');
+  await page.goto(B + '/#checkout'); await page.waitForSelector('text=レビューのお願い');
+  await page.screenshot({ path: shots + 'r2-checkout.png', fullPage: true });
+
   // ---- admin ----
   const a = await ctx.newPage();
   a.on('pageerror', e => errors.push('admin: ' + e.message));

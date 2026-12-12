@@ -192,4 +192,10 @@ okr(B('item_save', { item: { id: 'dryer', location_ja: '2階洗面所' } }), 'st
 okr(A('item_delete', { id: ni.id }), 'delete item');
 bad(post({ action: 'item_save', item: { name_ja: 'x' } }), 'item save needs login', 'auth');
 
+// ---- feedback ----
+bad(post({ action: 'feedback', text: '' }), 'empty feedback', 'invalid');
+const nm = E.mails.length;
+okr(post({ action: 'feedback', category: '備品が足りない', text: 'タオルをもう2枚ほしい', name: 'Anna', contact: 'anna@example.com', lang: 'ja' }), 'feedback');
+ok(E.api.readAll_('Feedback').length === 1 && E.api.readAll_('Feedback')[0].status === '未対応', 'feedback stored');
+ok(E.mails.length === nm + 1 && E.mails[nm].subject.includes('備品が足りない'), 'feedback emailed');
 console.log('ALL PASSED:', pass, 'checks');

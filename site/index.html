@@ -243,6 +243,10 @@ textarea.i{min-height:110px;resize:vertical}
   .hero h1{animation:rise .9s ease-out both}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 }
+/* requests page */
+.fb-cats{display:flex;flex-wrap:wrap;gap:6px}
+.fb-cat{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.fb-cat[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 /* wine menu (spreadsheet) */
 .wm-cat{font-family:var(--display);font-weight:400;color:var(--gold);font-size:20px;letter-spacing:.04em;margin:22px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .wm-intro p,.wm-closed,.wm-soon p{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
@@ -426,9 +430,9 @@ const MENU = [
   {g:"gAround", items:[
     ["restaurant","RESTAURANT hybrid","レストラン"],["area","AREA","周辺のご案内"]]},
   {g:"gEnd", items:[
-    ["checkout","CHECK-OUT","チェックアウト"],["review","REVIEW","ご感想・ご意見"],["contact","CONTACT","管理人へのご連絡"]]}
+    ["checkout","CHECK-OUT","チェックアウト"],["review","REQUESTS","滞在中のご要望・お困りごと"],["contact","CONTACT","管理人へのご連絡"]]}
 ];
-const MENU_EN = {wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",house:"How to use the house",gifts:"Guest gifts & drinks",wine:"Order drinks & wine",service:"Book linen change or cleaning",car:"Apply for the rental car",restaurant:"Restaurant",area:"Around the house",checkout:"Check-out",review:"Reviews & feedback",contact:"Contact the host"};
+const MENU_EN = {wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",house:"How to use the house",gifts:"Guest gifts & drinks",wine:"Order drinks & wine",service:"Book linen change or cleaning",car:"Apply for the rental car",restaurant:"Restaurant",area:"Around the house",checkout:"Check-out",review:"Requests during your stay",contact:"Contact the host"};
 
 /* =========================================================
    状態
@@ -1099,30 +1103,48 @@ V.checkout = ()=>{
   return page("CHECK-OUT",lang==="ja"?"チェックアウトは10:00です。":"Check-out is at 10:00 am.",`
   <div class="panel"><p>${lang==="ja"?"レイトチェックアウトは30分ごとに¥5,000（税別・現金）で承ります。チェックアウト時に直接ご請求いたします。":"Late check-out is ¥5,000 per 30 minutes (excl. tax, cash), paid at check-out."}</p></div>
   <div class="panel"><h3>${lang==="ja"?"ご退出前のチェックリスト":"Before you go"}</h3>${items.map((x,i)=>`<label class="check"><input type="checkbox"><span>${x}</span></label>`).join("")}</div>
-  <a class="btn block" href="#review">${lang==="ja"?"ご感想を書く":"Leave feedback"}</a>`);
+  <div class="panel"><h3>${lang==="ja"?"レビューのお願い":"A small request"}</h3>
+    <p>${lang==="ja"?"ご滞在はいかがでしたか。よろしければ、ご予約いただいたサイトで率直なレビューをお寄せください。いただいた声は、今後の宿づくりの参考にさせていただきます。":"How was your stay? If you have a moment, we’d be grateful for an honest review on the site where you booked. Every comment helps us shape the house."}</p></div>`);
 };
 
-let stars=0;
-V.review = ()=> page("REVIEW",lang==="ja"?"ご滞在の感想や、改善のご意見をお聞かせください。":"Tell us about your stay and anything we could do better.",`
+let fbCat="";
+const FB_CATS=[["設備の不具合","Something isn’t working"],["備品が足りない","Something is missing"],["清掃","Cleaning"],["騒音・周辺のこと","Noise or surroundings"],["ご要望","A request"],["その他","Other"]];
+V.review = ()=> page("REQUESTS",lang==="ja"?"滞在中のご要望・お困りごと":"Requests & anything that needs fixing",`
+  <div class="note">${lang==="ja"?"気になることがあれば、滞在中いつでもお知らせください。管理人が確認して、できるだけ早く対応します。":"If anything needs attention during your stay, just let us know. The host will check and sort it out as quickly as possible."}</div>
   <div class="panel">
-    <label class="f">${lang==="ja"?"ご滞在の満足度":"How was your stay?"}</label>
-    <div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n}" class="${n<=stars?"on":""}" data-n="${n}">★</button>`).join("")}</div>
-    <label class="f" for="rv-text">${lang==="ja"?"ご感想・ご意見":"Your comments"}<span class="req">${t(U.req)}</span></label>
-    <textarea class="i" id="rv-text" placeholder="${lang==="ja"?"良かったこと、気になったことなど、なんでもどうぞ":"What you enjoyed, what could be better — anything at all"}"></textarea>
+    <label class="f">${lang==="ja"?"内容の種類":"What is it about?"}</label>
+    <div class="fb-cats">${FB_CATS.map(([ja,en])=>`<button type="button" class="fb-cat" aria-pressed="${fbCat===ja}" data-c="${ja}">${lang==="ja"?ja:en}</button>`).join("")}</div>
+    <label class="f" for="rv-text">${lang==="ja"?"内容":"Details"}<span class="req">${t(U.req)}</span></label>
+    <textarea class="i" id="rv-text" placeholder="${lang==="ja"?"例：寝室の暖房がつかない／タオルをもう2枚ほしい":"e.g. the bedroom heater won’t turn on / could we have two more towels?"}"></textarea>
     <div class="err" id="rv-text-err" hidden></div>
     <label class="f" for="rv-name">${lang==="ja"?"お名前（任意）":"Name (optional)"}</label>
-    <input class="i" id="rv-name" type="text" value="${esc(store.get("br-name"))}">
-    <label class="f" for="rv-email">${lang==="ja"?"メールアドレス（任意）":"Email (optional)"}</label>
-    <input class="i" id="rv-email" type="email" value="${esc(store.get("br-email"))}">
+    <input class="i" id="rv-name" type="text" autocomplete="off">
+    <label class="f" for="rv-contact">${lang==="ja"?"ご連絡先（任意・メールまたは電話）":"Contact (optional, email or phone)"}</label>
+    <input class="i" id="rv-contact" type="text" autocomplete="off">
   </div>
-  <button class="btn block" type="button" id="rv-send">${lang==="ja"?"感想を送信する":"Send feedback"}</button>
-  <div class="panel" style="margin-top:22px"><h3>${lang==="ja"?"レビューサイトへの投稿":"Post a public review"}</h3>
-  <p class="muted">${lang==="ja"?"よろしければ、ご予約いただいたサイトにもレビューをお寄せください。":"If you’d like, please also review us where you booked."}</p>
-  <div class="row"><span class="btn ghost">Google <span class="ph">［リンク］</span></span><span class="btn ghost">Airbnb <span class="ph">［リンク］</span></span></div></div>`);
+  <div class="err" id="rv-err" hidden style="margin-bottom:10px"></div>
+  <button class="btn block" type="button" id="rv-send">${lang==="ja"?"管理人に送る":"Send to the host"}</button>
+  <p class="muted" style="text-align:center;font-size:12.5px;margin-top:10px">${lang==="ja"?"お急ぎの場合は、画面下の「管理人にメッセージ」または「緊急連絡先」からご連絡ください。":"For anything urgent, use Message the host or Emergency at the bottom of the screen."}</p>`);
 function reviewInit(){
-  document.querySelectorAll("#stars button").forEach(b=>b.onclick=()=>{stars=+b.dataset.n;document.querySelectorAll("#stars button").forEach(x=>x.classList.toggle("on",+x.dataset.n<=stars));});
-  document.getElementById("rv-send").onclick=()=>{ if(!checkReq("rv-text")) return; stars=0;
-    done(lang==="ja"?"貴重なご意見をありがとうございました。今後の宿づくりに活かします。":"Thank you — your feedback helps us shape the house."); };
+  document.querySelectorAll(".fb-cat").forEach(b=>b.onclick=()=>{fbCat=b.dataset.c;document.querySelectorAll(".fb-cat").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===fbCat));});
+  const send=document.getElementById("rv-send");
+  send.onclick=async()=>{
+    if(!checkReq("rv-text")) return;
+    const err=document.getElementById("rv-err"); err.hidden=true;
+    const api=(window.BR_CONFIG&&window.BR_CONFIG.api)||"";
+    send.disabled=true; send.textContent=lang==="ja"?"送信しています…":"Sending…";
+    try{
+      const r=await fetch(api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"feedback",lang,category:fbCat||"その他",
+        text:document.getElementById("rv-text").value,name:document.getElementById("rv-name").value,contact:document.getElementById("rv-contact").value})});
+      const j=await r.json();
+      if(!j.ok) throw new Error(j.error||"error");
+      fbCat="";
+      done(lang==="ja"?"ありがとうございます。管理人が確認して、できるだけ早く対応します。":"Thank you. The host will check and get back to you as soon as possible.");
+    }catch(e){
+      err.textContent=lang==="ja"?"送信できませんでした。お手数ですが、画面下の「管理人にメッセージ」からお知らせください。":"We couldn’t send this. Please use Message the host at the bottom of the screen.";
+      err.hidden=false; send.disabled=false; send.textContent=lang==="ja"?"管理人に送る":"Send to the host";
+    }
+  };
 }
 
 function troubleBody(){
@@ -1215,7 +1237,7 @@ function render(){
   document.getElementById("dockSos").textContent=t(U.sos);
   document.getElementById("protoNote").textContent=t(U.proto);
   const h=location.hash.slice(1);
-  document.getElementById("protoNote").hidden = h.startsWith("wine");
+  document.getElementById("protoNote").hidden = h.startsWith("wine") || h==="review";
   app.className = h ? "page" : "";
   const dock=document.getElementById("dock");
   dock.hidden = (h==="wine"&&Object.keys(cart).length>0);
@@ -1253,7 +1275,7 @@ const ADMIN_PIN="0000"; // 本番前に変更
 function resetForNextGuest(){
   try{["br-email","br-name","br-lang"].forEach(k=>localStorage.removeItem(k))}catch(e){}
   Object.keys(cart).forEach(k=>delete cart[k]); Object.keys(car).forEach(k=>delete car[k]);
-  carStep=0; stars=0; wineTab="all"; lang="ja";
+  carStep=0; fbCat=""; wineTab="all"; lang="ja";
   if(location.hash) location.hash=""; else render();
 }
 let pressT;
