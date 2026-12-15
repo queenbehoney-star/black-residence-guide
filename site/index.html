@@ -992,14 +992,14 @@ function serviceInit(){
 /* ---------- レンタカー ---------- */
 let carStep=0; const car={};
 const TERMS = {
-ja:`<h4>車両</h4><p>軽バン［車種・装備は後で入力］</p>
+ja:`<h4>車両</h4><p>四駆［車種・装備は後で入力］。冬季はスタッドレスタイヤを装備しています。</p><h4>料金</h4><p>レンタル料金は宿泊料金に含まれています。ガソリンは満タンでご返却ください。</p>
 <h4>1. 免責金額（お客様負担額）</h4><p>対物免責金額：［仮］100,000円<br>車両免責金額：［仮］100,000円<br>相手車両がある事故の場合、合計［仮］200,000円のご負担となります。</p>
 <h4>2. 営業補償（NOC）</h4><p>事故・喫煙・その他お客様の責任による修理や清掃が必要な場合、貸出可能になるまで1日あたり［仮］20,000円を申し受けます。</p>
 <h4>3. 鍵の紛失・破損</h4><p>交換費用：［仮］　次のお客様への貸出ができない期間は、別途NOC（1日あたり［仮］20,000円）を申し受けます。</p>
 <h4>4. 保険適用外（実費を全額ご負担）</h4><p>タイヤ（パンク、バースト、ホイールの損傷）、ガラス（飛び石等によるヒビ・割れ）、車内（汚損、備品の破損、電子タバコを含む喫煙の臭い）、油種間違いによる故障、レッカー費用のうち［仮］15万円を超える分。</p>
 <h4>5. 警察への報告義務</h4><p>事故の大小に関わらず、必ず警察（110番）と管理人へ連絡してください。警察の事故証明がない場合、修理費の全額がお客様負担となります。</p>
 <h4>6. ご利用中のお願い</h4><p>車内禁煙、ペットの同乗不可。冬季はスタッドレスタイヤを装備しています。雪道では速度を控えめに。運転できるのは、同意書に署名した方のみです。</p>`,
-en:`<h4>Vehicle</h4><p>Kei van [model and equipment to be added]</p>
+en:`<h4>Vehicle</h4><p>4WD [model and equipment to be added]. Winter tyres are fitted in winter.</p><h4>Price</h4><p>The rental is included in your stay. Please return the car with a full tank.</p>
 <h4>1. Deductibles</h4><p>Property damage: [draft] ¥100,000<br>Vehicle damage: [draft] ¥100,000<br>Accidents involving another vehicle: [draft] ¥200,000 in total.</p>
 <h4>2. Non-Operation Charge (NOC)</h4><p>If repair or cleaning is needed due to an accident, smoking or other damage caused by the renter: [draft] ¥20,000 per day until the car can be rented again.</p>
 <h4>3. Key loss or damage</h4><p>Replacement fee: [draft]. If the next rental can’t go ahead, NOC of [draft] ¥20,000 per day also applies.</p>
@@ -1041,6 +1041,7 @@ function carView(){
   } else if(carStep===2){
     body=`<div class="panel"><div class="terms">${TERMS[lang]}</div>
       <label class="check"><input type="checkbox" id="t1"><span>${ja?"上記の免責事項を読み、内容に同意します。":"I have read and agree to the terms above."}</span></label>
+      <label class="check"><input type="checkbox" id="t3"><span>${ja?"運転する方は21歳以上で、有効な運転免許証を持っています。":"The driver is 21 or older and holds a valid driving licence."}</span></label>
       <label class="check"><input type="checkbox" id="t2"><span>${ja?"入力した情報、免許証などの写真、署名を、レンタカー契約の確認のために保管することに同意します（返却日から1年間保管し、その後削除します）。":"I agree that my details, document photos and signature are kept to confirm this rental (kept for 1 year after return, then deleted)."}</span></label>
       <div class="err" id="t-err" hidden></div></div>
       <div class="row"><button class="btn ghost" type="button" id="c-back">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-next">${ja?"次へ":"Next"}</button></div>`;
@@ -1084,7 +1085,7 @@ function carInit(){
       go2(2);
     };
   } else if(carStep===2){
-    nx.onclick=()=>{ if(!fieldErr("t",!document.getElementById("t1").checked||!document.getElementById("t2").checked,ja?"両方にチェックしてください。":"Tick both boxes to continue.")) return; go2(3); };
+    nx.onclick=()=>{ if(!fieldErr("t",["t1","t2","t3"].some(id=>!document.getElementById(id).checked),ja?"すべてにチェックしてください。":"Tick all the boxes to continue.")) return; go2(3); };
   } else {
     const cv=document.getElementById("sig"), ctx=cv.getContext("2d");
     const ratio=window.devicePixelRatio||1; cv.width=cv.clientWidth*ratio; cv.height=cv.clientHeight*ratio; ctx.scale(ratio,ratio);

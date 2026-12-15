@@ -241,7 +241,7 @@ const { E, srv } = start(PORT, E => {
   await page.click('#c-next'); assert.ok(await page.isVisible('#ph-err'), 'photos required');
   for (const k of ['front', 'back', 'idp', 'passport']) { await page.setInputFiles(`input[data-side="${k}"]`, icon); await page.waitForSelector(`input[data-side="${k}"] >> xpath=.. >> img`); }
   await page.screenshot({ path: shots + 'c1-photos.png', fullPage: true });
-  await page.click('#c-next'); await page.check('#t1'); await page.check('#t2'); await page.click('#c-next');
+  await page.click('#c-next'); await page.check('#t1'); await page.check('#t2'); await page.check('#t3'); await page.click('#c-next');
   await page.waitForSelector('#sig');
   const bx = await page.locator('#sig').boundingBox();
   await page.mouse.move(bx.x + 30, bx.y + 60); await page.mouse.down(); await page.mouse.move(bx.x + 150, bx.y + 90, { steps: 8 }); await page.mouse.up();
