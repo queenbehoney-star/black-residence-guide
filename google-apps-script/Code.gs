@@ -134,6 +134,8 @@ function route_(req) {
   if (a === 'items') return publicItems_();
   if (a === 'order') return createOrder_(req);
   if (a === 'feedback') return feedback_(req);
+  if (a === 'register') return register_(req);
+  if (a === 'car') return carApply_(req);
   if (a === 'login') return login_(req);
   const user = auth_(req.token);
   const h = ADMIN[a];
@@ -1313,6 +1315,10 @@ function onOpen() {
     .addItem('Square：テスト用（Sandbox）トークンを登録', 'setSandboxFromMenu')
     .addItem('Square：本番アプリIDとシークレットを登録', 'setSquareAppFromMenu')
     .addItem('全員を強制ログアウト', 'logoutAll')
+    .addSeparator()
+    .addItem('宿泊者名簿：初期設定（最初に1回）', 'setupRegistration')
+    .addItem('宿泊者名簿：保存先を開く', 'showRegistrationLinks')
+    .addItem('宿泊者名簿：AirbnbのカレンダーURLを登録（未提出者メール用）', 'setRegIcalFromMenu')
     .addToUi();
 }
 function setup() {
@@ -1392,4 +1398,268 @@ function setSquareAppFromMenu() {
 function logoutAll() {
   setProp_('TOKEN_VER', String(int_(prop_('TOKEN_VER')) + 1));
   try { SpreadsheetApp.getUi().alert('全員をログアウトしました。'); } catch (e) { }
+}
+
+/* =========================================================
+   宿泊者名簿・レンタカー申込（ログイン不要の受付のみ）
+   ・個人情報はワイン用とは別の非公開スプレッドシート「BR 宿泊者名簿」に保存
+   ・パスポート・免許証・署名の画像は非公開のドライブフォルダに保存（共有設定は変えない）
+   ・宿泊者には何も返さない（受付番号のみ）。通知メールには名前・予約コード・日付だけを書く
+   ・保管期限を過ぎた行と画像は、毎日の定期処理で削除する
+   ========================================================= */
+const REG_SCHEMA = {
+  '提出状況': ['予約コード', '代表者', 'チェックイン', 'チェックアウト', '人数', '名簿の提出', 'レンタカー', 'レンタカー書類の提出', '最終更新'],
+  '宿泊者名簿': ['受付日時', '予約コード', 'チェックイン', 'チェックアウト', '番号', '氏名', '住所', '電話', 'メール', '日本に住所', '国籍', '旅券番号', 'パスポート画像', '言語', '受付ID', '削除予定日'],
+  'レンタカー': ['受付日時', '予約コード', '氏名', '生年月日', '住所', '電話', 'メール', '免許の種類', '免許証番号', '免許証の有効期限', '利用開始日', '返却日',
+    '免許証（表）', '免許証（裏）', '国際運転免許証', 'パスポート', '署名', '同意した免責事項', '言語', '受付ID', '削除予定日']
+};
+const REG_KEEP_YEARS = 3;      // 宿泊者名簿：チェックアウトから3年
+const CAR_KEEP_YEARS = 1;      // 免許証・同意書：返却日から1年
+const REG_MAX_IMG = 3 * 1024 * 1024; // base64 1枚あたりの上限
+
+function regSs_() {
+  const id = prop_('REG_SS_ID');
+  let ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create('BR 宿泊者名簿（個人情報・共有しない）');
+    setProp_('REG_SS_ID', ss.getId());
+    try { DriveApp.getFileById(ss.getId()).moveTo(regFolder_()); } catch (e) { }
+  }
+  Object.keys(REG_SCHEMA).forEach(name => {
+    let s = ss.getSheetByName(name);
+    if (!s) s = ss.insertSheet(name);
+    const h = REG_SCHEMA[name];
+    if (s.getMaxColumns() < h.length + 2) s.insertColumnsAfter(s.getMaxColumns(), h.length + 2 - s.getMaxColumns());
+    if (!s.getLastRow()) { s.getRange(1, 1, 1, h.length).setValues([h]); s.setFrozenRows(1); }
+  });
+  try { const d = ss.getSheetByName('Sheet1') || ss.getSheetByName('シート1'); if (d && ss.getSheets().length > 1) ss.deleteSheet(d); } catch (e) { }
+  return ss;
+}
+function regFolder_() {
+  const id = prop_('REG_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { } }
+  const f = DriveApp.createFolder('BR 宿泊者名簿（個人情報・共有しない）');
+  setProp_('REG_FOLDER_ID', f.getId());
+  return f;
+}
+function regRows_(ss, name) {
+  const s = ss.getSheetByName(name);
+  const v = s.getDataRange().getDisplayValues();
+  const h = (v[0] || []).map(String), out = [];
+  for (let i = 1; i < v.length; i++) {
+    if (v[i].every(x => x === '')) continue;
+    const o = { _row: i + 1 }; h.forEach((k, j) => o[k] = v[i][j]); out.push(o);
+  }
+  return out;
+}
+function regWrite_(ss, name, obj) {
+  const s = ss.getSheetByName(name);
+  const h = REG_SCHEMA[name];
+  if (!obj._row) { obj._row = s.getLastRow() + 1; if (obj._row > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), 100); }
+  s.getRange(obj._row, 1, 1, h.length).setNumberFormat('@').setValues([h.map(k => obj[k] == null ? '' : String(obj[k]))]);
+  return obj;
+}
+function regDate_(v) { const s = clean_(v, 10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+function regCode_(v) { return clean_(v, 40).replace(/[^A-Za-z0-9\-_]/g, '').toUpperCase(); }
+function addYears_(ymd, n) { const d = ymd || today_(); return (Number(d.slice(0, 4)) + n) + d.slice(4); }
+function regImage_(data, name, folder) {
+  const m = String(data || '').match(/^data:(image\/(?:jpeg|png));base64,(.+)$/);
+  if (!m) return '';
+  if (m[2].length > REG_MAX_IMG) fail_('too_large', 'too_large');
+  const blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name + (m[1] === 'image/png' ? '.png' : '.jpg'));
+  const f = folder.createFile(blob); // 共有設定は変更しない（オーナーのみ閲覧可）
+  return 'https://drive.google.com/file/d/' + f.getId() + '/view';
+}
+function regBurst_() {
+  const cache = CacheService.getScriptCache();
+  const n = int_(cache.get('reg_burst')) + 1;
+  if (n > 20) fail_('busy', 'busy');
+  cache.put('reg_burst', String(n), 600);
+}
+function regStatus_(ss, code, patch) {
+  const rows = regRows_(ss, '提出状況');
+  const r = rows.find(x => x['予約コード'] === code) || { '予約コード': code };
+  Object.keys(patch).forEach(k => { if (patch[k] !== undefined && patch[k] !== '') r[k] = patch[k]; });
+  r['最終更新'] = now_();
+  regWrite_(ss, '提出状況', r);
+}
+function regNotify_(subject, body) {
+  const st = settings_();
+  const to = String(st.notify_email || Session.getEffectiveUser().getEmail()).split(/[,、\s]+/).filter(x => /@/.test(x)).join(',');
+  if (!to) return;
+  const url = prop_('REG_SS_ID') ? '\n\n一覧（オーナーのみ閲覧可）：https://docs.google.com/spreadsheets/d/' + prop_('REG_SS_ID') + '/edit' : '';
+  MailApp.sendEmail({ to: to, subject: '[BR 宿泊者名簿] ' + subject, body: body + url, name: 'THE BLACK RESIDENCE' });
+}
+
+/* 宿泊者名簿 */
+function register_(req) {
+  regBurst_();
+  const code = regCode_(req.code), cin = regDate_(req.checkin), cout = regDate_(req.checkout);
+  if (!code) fail_('code', 'invalid');
+  if (!cin || !cout || cout < cin) fail_('dates', 'invalid');
+  const guests = Array.isArray(req.guests) ? req.guests.slice(0, 10) : [];
+  if (!guests.length) fail_('guests', 'invalid');
+  if (req.consent !== true) fail_('consent', 'invalid');
+  const lang = req.lang === 'en' ? 'en' : 'ja';
+  const clean = guests.map((g, i) => {
+    const o = {
+      name: clean_(g.name, 100), address: clean_(g.address, 300), phone: clean_(g.phone, 40), email: clean_(g.email, 120),
+      resident: g.resident === true, nationality: clean_(g.nationality, 60), passport: clean_(g.passport, 30).toUpperCase(), photo: g.photo
+    };
+    if (!o.name || !o.address) fail_('guest' + (i + 1), 'invalid');
+    if (i === 0 && !o.phone && !o.email) fail_('contact', 'invalid');
+    if (!o.resident && (!o.nationality || !o.passport || !o.photo)) fail_('passport' + (i + 1), 'invalid');
+    return o;
+  });
+  const id = Utilities.getUuid().slice(0, 8).toUpperCase();
+  const at = now_(), del = addYears_(cout, REG_KEEP_YEARS);
+  lock_(() => {
+    const ss = regSs_(), folder = regFolder_();
+    clean.forEach((g, i) => {
+      const url = g.resident ? '' : regImage_(g.photo, code + '_' + (i + 1) + '_passport', folder);
+      regWrite_(ss, '宿泊者名簿', {
+        '受付日時': at, '予約コード': code, 'チェックイン': cin, 'チェックアウト': cout, '番号': i + 1, '氏名': g.name, '住所': g.address,
+        '電話': g.phone, 'メール': g.email, '日本に住所': g.resident ? 'あり' : 'なし', '国籍': g.resident ? '' : g.nationality,
+        '旅券番号': g.resident ? '' : g.passport, 'パスポート画像': url, '言語': lang, '受付ID': id, '削除予定日': del
+      });
+    });
+    regStatus_(ss, code, {
+      '代表者': clean[0].name, 'チェックイン': cin, 'チェックアウト': cout, '人数': clean.length, '名簿の提出': at,
+      'レンタカー': req.car === true ? '希望あり' : (req.car === false ? 'なし' : undefined)
+    });
+  });
+  try {
+    regNotify_('名簿の提出 ' + code, '予約コード：' + code + '\n代表者：' + clean[0].name + '\n日程：' + cin + '〜' + cout + '\n人数：' + clean.length + '名' +
+      (req.car === true ? '\nレンタカー：希望あり' : '') + '\n\n内容はスプレッドシート「BR 宿泊者名簿」で確認してください。');
+  } catch (e) { console.error(e); }
+  return { received: true, id: id };
+}
+
+/* レンタカー申込（免許証・同意書） */
+function carApply_(req) {
+  regBurst_();
+  const code = regCode_(req.code);
+  if (!code) fail_('code', 'invalid');
+  const d = {
+    name: clean_(req.name, 100), birth: regDate_(req.birth), address: clean_(req.address, 300), phone: clean_(req.phone, 40), email: clean_(req.email, 120),
+    kind: req.kind === 'overseas' ? 'overseas' : 'japan', lic: clean_(req.licence, 40), exp: regDate_(req.expiry), from: regDate_(req.from), to: regDate_(req.to)
+  };
+  if (!d.name || !d.birth || !d.address || !d.phone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) || !d.lic || !d.exp || !d.from || !d.to || d.to < d.from) fail_('fields', 'invalid');
+  const img = req.images || {};
+  const need = d.kind === 'overseas' ? ['front', 'back', 'idp', 'passport', 'signature'] : ['front', 'back', 'signature'];
+  need.forEach(k => { if (!img[k]) fail_('image_' + k, 'invalid'); });
+  if (req.agree !== true || req.consent !== true) fail_('consent', 'invalid');
+  const id = Utilities.getUuid().slice(0, 8).toUpperCase();
+  const at = now_();
+  lock_(() => {
+    const ss = regSs_(), folder = regFolder_();
+    const u = {};
+    need.forEach(k => { u[k] = regImage_(img[k], code + '_car_' + k, folder); });
+    regWrite_(ss, 'レンタカー', {
+      '受付日時': at, '予約コード': code, '氏名': d.name, '生年月日': d.birth, '住所': d.address, '電話': d.phone, 'メール': d.email,
+      '免許の種類': d.kind === 'overseas' ? '海外免許＋国際運転免許証' : '日本の免許証', '免許証番号': d.lic, '免許証の有効期限': d.exp,
+      '利用開始日': d.from, '返却日': d.to, '免許証（表）': u.front, '免許証（裏）': u.back, '国際運転免許証': u.idp || '', 'パスポート': u.passport || '',
+      '署名': u.signature, '同意した免責事項': clean_(req.terms_version, 40), '言語': req.lang === 'en' ? 'en' : 'ja', '受付ID': id, '削除予定日': addYears_(d.to, CAR_KEEP_YEARS)
+    });
+    regStatus_(ss, code, { 'レンタカー': '希望あり', 'レンタカー書類の提出': at });
+  });
+  try {
+    regNotify_('レンタカー書類の提出 ' + code, '予約コード：' + code + '\n運転する方：' + d.name + '\n利用期間：' + d.from + '〜' + d.to +
+      '\n\n免許証の写真と署名をスプレッドシート「BR 宿泊者名簿」の「レンタカー」シートで確認し、鍵の受け渡しをご連絡ください。');
+  } catch (e) { console.error(e); }
+  return { received: true, id: id };
+}
+
+/* 保管期限を過ぎた名簿・レンタカー書類を削除（毎日1回） */
+function regCleanup() {
+  if (!prop_('REG_SS_ID')) return;
+  const ss = regSs_(), today = today_();
+  ['宿泊者名簿', 'レンタカー'].forEach(name => {
+    const s = ss.getSheetByName(name);
+    const rows = regRows_(ss, name).filter(r => r['削除予定日'] && r['削除予定日'] <= today);
+    rows.sort((a, b) => b._row - a._row).forEach(r => {
+      Object.keys(r).forEach(k => {
+        const m = String(r[k]).match(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/view$/);
+        if (m) { try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) { } }
+      });
+      s.deleteRow(r._row);
+    });
+  });
+  const keep = {};
+  ['宿泊者名簿', 'レンタカー'].forEach(n => regRows_(ss, n).forEach(r => keep[r['予約コード']] = 1));
+  const st = ss.getSheetByName('提出状況');
+  regRows_(ss, '提出状況').filter(r => !keep[r['予約コード']] && r['チェックアウト'] && addYears_(r['チェックアウト'], REG_KEEP_YEARS) <= today)
+    .sort((a, b) => b._row - a._row).forEach(r => st.deleteRow(r._row));
+}
+
+/* オーナーが最初に1回実行：保存先の作成と毎日の削除処理の登録 */
+function setupRegistration() {
+  const ss = regSs_(); regFolder_();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'regCleanup').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('regCleanup').timeBased().everyDays(1).atHour(4).create();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'regDigest').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('regDigest').timeBased().everyDays(1).atHour(8).create();
+  try { SpreadsheetApp.getUi().alert('宿泊者名簿の保存先を作成しました。\n\n' + ss.getUrl() + '\n\nこのファイルとフォルダは共有しないでください。'); } catch (e) { }
+}
+function showRegistrationLinks() {
+  const ss = regSs_();
+  SpreadsheetApp.getUi().alert('宿泊者名簿：' + ss.getUrl() + '\n画像フォルダ：' + regFolder_().getUrl());
+}
+
+
+/* =========================================================
+   毎朝の「未提出者一覧」メール
+   Airbnbのカレンダー書き出し（iCal）から予約コードとチェックイン日を読み、
+   7日以内に到着する予約のうち、名簿が未提出のもの・レンタカー書類が未提出のものを知らせる
+   （カレンダーURLはスクリプトプロパティ REG_ICAL_URLS に保存。複数はスペース区切り）
+   ========================================================= */
+function icalBookings_(text) {
+  const lines = String(text).replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+  const out = []; let ev = null;
+  lines.forEach(l => {
+    if (l === 'BEGIN:VEVENT') ev = {};
+    else if (l === 'END:VEVENT') { if (ev) out.push(ev); ev = null; }
+    else if (ev) {
+      const i = l.indexOf(':'); if (i < 0) return;
+      const k = l.slice(0, i).split(';')[0], v = l.slice(i + 1);
+      if (k === 'DTSTART' || k === 'DTEND') { const m = v.match(/(\d{4})(\d{2})(\d{2})/); if (m) ev[k] = m[1] + '-' + m[2] + '-' + m[3]; }
+      else if (k === 'SUMMARY' || k === 'DESCRIPTION') ev[k] = v.replace(/\\n/g, '\n').replace(/\\,/g, ',');
+    }
+  });
+  return out.map(e => {
+    const m = String(e.DESCRIPTION || '').match(/reservations\/details\/([A-Z0-9]+)/i);
+    return m && e.DTSTART ? { code: m[1].toUpperCase(), checkin: e.DTSTART, checkout: e.DTEND || '' } : null;
+  }).filter(Boolean);
+}
+function regDigest() {
+  const urls = prop_('REG_ICAL_URLS').split(/\s+/).filter(Boolean);
+  if (!urls.length) return;
+  const today = today_();
+  const in7 = Utilities.formatDate(new Date(Date.now() + 7 * 864e5), TZ, 'yyyy-MM-dd');
+  let books = [];
+  urls.forEach(u => {
+    try { books = books.concat(icalBookings_(UrlFetchApp.fetch(u, { muteHttpExceptions: true }).getContentText())); }
+    catch (e) { console.error('ical ' + e); }
+  });
+  const soon = books.filter(b => b.checkin >= today && b.checkin <= in7).sort((a, b) => a.checkin < b.checkin ? -1 : 1);
+  if (!soon.length) return;
+  const ss = regSs_();
+  const st = {}; regRows_(ss, '提出状況').forEach(r => st[r['予約コード']] = r);
+  const noReg = soon.filter(b => !st[b.code] || !st[b.code]['名簿の提出']);
+  const noCar = soon.filter(b => st[b.code] && st[b.code]['レンタカー'] === '希望あり' && !st[b.code]['レンタカー書類の提出']);
+  if (!noReg.length && !noCar.length) return;
+  const line = b => '・' + b.checkin + ' 着　予約コード ' + b.code + (st[b.code] && st[b.code]['代表者'] ? '　' + st[b.code]['代表者'] : '') + (b.checkin === in7 ? '　← 今日が7日前' : '');
+  regNotify_('未提出のご予約（7日以内に到着）',
+    (noReg.length ? '宿泊者名簿が未提出：\n' + noReg.map(line).join('\n') + '\n\n' : '') +
+    (noCar.length ? 'レンタカー希望で、免許証・同意書が未提出：\n' + noCar.map(line).join('\n') + '\n\n' : '') +
+    '「今日が7日前」の予約には、予約サイトのメッセージでリマインドを送ってください。\nフォームのURL：' + prop_('REG_FORM_URL') + '?code=予約コード');
+}
+function setRegIcalFromMenu() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('AirbnbのカレンダーURL', 'Airbnbの「カレンダーを書き出す」に表示されるURL（.ics）を貼り付けてください。複数ある場合はスペースで区切ります。', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  setProp_('REG_ICAL_URLS', r.getResponseText().trim());
+  if (!prop_('REG_FORM_URL')) setProp_('REG_FORM_URL', 'https://heartfelt-speculoos-7876e3.netlify.app/#register');
+  ui.alert('登録しました。毎朝8時ごろ、7日以内に到着する予約のうち未提出のものがあればメールでお知らせします。');
 }

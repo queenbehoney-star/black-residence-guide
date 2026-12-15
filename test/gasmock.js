@@ -46,6 +46,14 @@ function makeEnv(opts = {}) {
     getSheetByName: n => sheets[n] || null,
     insertSheet: n => (sheets[n] = new Sheet(n)),
   };
+  // 宿泊者名簿用の別スプレッドシート
+  const books = {};
+  function makeBook(id, name) {
+    const sh = { 'シート1': new Sheet('シート1') };
+    return books[id] = { id, name, sheets: sh, getId: () => id, getUrl: () => 'https://docs.google.com/spreadsheets/d/' + id + '/edit',
+      getSheetByName: n => sh[n] || null, insertSheet: n => (sh[n] = new Sheet(n)), getSheets: () => Object.values(sh), deleteSheet: s => { delete sh[s.name]; } };
+  }
+  const triggers = [];
   const toBytes = s => Array.from(Buffer.from(typeof s === 'string' ? s : Buffer.from(s)));
   const fmt = (d, tz, f) => {
     const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(d);
@@ -84,7 +92,7 @@ function makeEnv(opts = {}) {
 
   const g = {
     console,
-    SpreadsheetApp: { getActive: () => ss, getUi: () => { throw new Error('no ui'); } },
+    SpreadsheetApp: { getActive: () => ss, getUi: () => { throw new Error('no ui'); }, create: n => makeBook('SS' + crypto.randomBytes(3).toString('hex'), n), openById: id => { if (!books[id]) throw new Error('nf'); return books[id]; } },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); }, deleteProperty: k => { delete props[k]; } }) },
     CacheService: { getScriptCache: () => ({ get: k => (k in cache ? cache[k] : null), put: (k, v) => { cache[k] = String(v); }, remove: k => { delete cache[k]; } }) },
     LockService: { getScriptLock: () => ({ waitLock() { }, tryLock() { return true; }, releaseLock() { } }) },
@@ -103,17 +111,17 @@ function makeEnv(opts = {}) {
     Session: { getEffectiveUser: () => ({ getEmail: () => 'owner@example.com' }) },
     DriveApp: {
       Access: { ANYONE_WITH_LINK: 'A' }, Permission: { VIEW: 'V' },
-      createFolder: n => ({ getId: () => 'FOLDER1', createFile: b => { const id = 'F' + crypto.randomBytes(4).toString('hex'); files[id] = { blob: b, trashed: false, sharing: null }; return { getId: () => id, setSharing: (a, p) => { files[id].sharing = a + p; } }; } }),
+      createFolder: n => ({ getId: () => n === 'FOLDER1' || /Wine/.test(n) ? 'FOLDER1' : n === 'REGF' || /名簿/.test(n) ? 'REGF' : 'FOLDER1', getUrl: () => 'https://drive.google.com/drive/folders/x', createFile: b => { const id = 'F' + crypto.randomBytes(4).toString('hex'); files[id] = { blob: b, trashed: false, sharing: null, folder: n }; return { getId: () => id, setSharing: (a, p) => { files[id].sharing = a + p; } }; } }),
       getFolderById: id => g.DriveApp.createFolder(id),
-      getFileById: id => ({ setTrashed: t => { if (files[id]) files[id].trashed = t; } })
+      getFileById: id => ({ setTrashed: t => { if (files[id]) files[id].trashed = t; }, moveTo() { } })
     },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ content: s, setMimeType() { return this; } }) },
     HtmlService: { createHtmlOutput: s => ({ content: s, html: true }) },
-    UrlFetchApp: { fetch: squareFetch },
-    ScriptApp: { getProjectTriggers: () => [], deleteTrigger() { }, newTrigger: () => ({ timeBased: () => ({ everyMinutes: () => ({ create() { } }) }) }) },
+    UrlFetchApp: { fetch: (u, o) => (/\.ics/.test(u) ? { getContentText: () => g.__ical || '' } : squareFetch(u, o || {})) },
+    ScriptApp: { getProjectTriggers: () => [], deleteTrigger() { }, newTrigger: h => ({ timeBased: () => ({ everyMinutes: () => ({ create() { triggers.push(h); } }), everyDays: () => ({ atHour: () => ({ create() { triggers.push(h); } }) }) }) }) },
   };
   vm.createContext(g);
-  vm.runInContext(fs.readFileSync(__dirname + '/../google-apps-script/Code.gs', 'utf8') + '\n;this.__exp={doGet,doPost,setup,cron,setPw_,writeRow_,readAll_,setSetting_,setProp_};', g);
-  return { g, api: g.__exp, sheets, props, cache, mails, files, sq };
+  vm.runInContext(fs.readFileSync(__dirname + '/../google-apps-script/Code.gs', 'utf8') + '\n;this.__exp={doGet,doPost,setup,cron,setPw_,writeRow_,readAll_,setSetting_,setProp_,setupRegistration,regCleanup,regDigest};', g);
+  return { g, api: g.__exp, sheets, props, cache, mails, files, sq, books, triggers };
 }
 module.exports = { makeEnv };

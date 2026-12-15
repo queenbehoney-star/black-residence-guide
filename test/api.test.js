@@ -198,4 +198,69 @@ const nm = E.mails.length;
 okr(post({ action: 'feedback', category: '備品が足りない', text: 'タオルをもう2枚ほしい', name: 'Anna', contact: 'anna@example.com', lang: 'ja' }), 'feedback');
 ok(E.api.readAll_('Feedback').length === 1 && E.api.readAll_('Feedback')[0].status === '未対応', 'feedback stored');
 ok(E.mails.length === nm + 1 && E.mails[nm].subject.includes('備品が足りない'), 'feedback emailed');
+
+// ---- 宿泊者名簿・レンタカー ----
+const IMG = 'data:image/jpeg;base64,' + Buffer.from('fakejpeg').toString('base64');
+const g1 = { name: 'Anna Smith', address: '1 High St, Sydney, Australia', phone: '+61 400 000 000', email: 'anna@example.com', resident: false, nationality: 'Australia', passport: 'pa1234567', photo: IMG };
+const g2 = { name: '山田 花子', address: '東京都港区1-1-1', resident: true };
+const regReq = o => Object.assign({ action: 'register', code: 'hm-abc123', checkin: '2027-01-10', checkout: '2027-01-15', consent: true, car: true, guests: [g1, g2] }, o);
+bad(post(regReq({ code: '' })), 'reg needs code', 'invalid');
+bad(post(regReq({ checkout: '2027-01-01' })), 'reg bad dates', 'invalid');
+bad(post(regReq({ consent: false })), 'reg needs consent', 'invalid');
+bad(post(regReq({ guests: [Object.assign({}, g1, { photo: '' })] })), 'non-resident needs passport photo', 'invalid');
+bad(post(regReq({ guests: [Object.assign({}, g1, { phone: '', email: '' })] })), 'lead needs contact', 'invalid');
+const nm2 = E.mails.length;
+const rg = okr(post(regReq()), 'register');
+ok(rg.received && !('guests' in rg), 'register returns nothing personal');
+const book = Object.values(E.books)[0];
+ok(book && E.props.REG_SS_ID === book.id, 'separate register spreadsheet');
+ok(!E.sheets['宿泊者名簿'], 'not in wine spreadsheet');
+const gl = book.sheets['宿泊者名簿'].data;
+ok(gl.length === 3 && gl[1][1] === 'HM-ABC123' && gl[1][11] === 'PA1234567' && gl[1][12].startsWith('https://drive.google.com/file/d/'), 'guest rows');
+ok(gl[2][9] === 'あり' && gl[2][12] === '' && gl[1][15] === '2030-01-15', 'resident row, delete after 3y');
+const regFiles = Object.values(E.files).filter(f => /passport/.test(f.blob.name));
+ok(regFiles.length === 1 && regFiles[0].sharing === null, 'passport image private');
+const stt = book.sheets['提出状況'].data;
+ok(stt.length === 2 && stt[1][1] === 'Anna Smith' && stt[1][6] === '希望あり' && stt[1][7] === '', 'status row');
+ok(E.mails.length === nm2 + 1 && !E.mails[nm2].body.includes('PA1234567') && !E.mails[nm2].body.includes('Sydney'), 'notify without passport/address');
+okr(post(regReq({ car: false, guests: [Object.assign({ phone: '090' }, g2)] })), 'register again same code');
+ok(book.sheets['提出状況'].data.length === 2 && book.sheets['提出状況'].data[1][5] !== '', 'status upserted');
+
+const carReq = o => Object.assign({ action: 'car', code: 'HM-ABC123', name: 'Anna Smith', birth: '1990-05-01', address: '1 High St', phone: '+61', email: 'anna@example.com', kind: 'overseas',
+  licence: 'X123', expiry: '2029-01-01', from: '2027-01-11', to: '2027-01-14', agree: true, consent: true, terms_version: 'v1',
+  images: { front: IMG, back: IMG, idp: IMG, passport: IMG, signature: IMG } }, o);
+bad(post(carReq({ images: { front: IMG, back: IMG, signature: IMG } })), 'overseas needs IDP & passport', 'invalid');
+bad(post(carReq({ agree: false })), 'car needs agreement', 'invalid');
+bad(post(carReq({ email: 'x' })), 'car needs email', 'invalid');
+bad(post(carReq({ images: Object.assign({}, carReq().images, { front: 'data:image/jpeg;base64,' + 'A'.repeat(3.2 * 1024 * 1024) }) })), 'image too large');
+okr(post(carReq()), 'car apply');
+const cr = book.sheets['レンタカー'].data;
+ok(cr.length === 2 && cr[1][14].startsWith('https://') && cr[1][15].startsWith('https://') && cr[1][20] === '2028-01-14', 'car row, delete after 1y');
+ok(book.sheets['提出状況'].data[1][7] !== '', 'car submitted in status');
+okr(post(carReq({ kind: 'japan', images: { front: IMG, back: IMG, signature: IMG } })), 'japanese licence');
+ok(Object.values(E.files).filter(f => /_car_/.test(f.blob.name)).every(f => f.sharing === null), 'car images private');
+
+// cleanup after retention
+E.api.setupRegistration();
+ok(E.triggers.includes('regCleanup'), 'daily cleanup trigger');
+const liveBefore = Object.values(E.files).filter(f => !f.trashed).length;
+book.sheets['レンタカー'].data[1][20] = '2000-01-01';
+book.sheets['宿泊者名簿'].data[1][15] = '2000-01-01';
+E.api.regCleanup();
+ok(book.sheets['レンタカー'].data.length === 2 && book.sheets['宿泊者名簿'].data.length === 3, 'expired rows deleted');
+ok(Object.values(E.files).filter(f => !f.trashed).length === liveBefore - 6, 'expired images trashed');
+
+// 毎朝の未提出者メール（Airbnb iCal）
+const ymd = d => new Date(Date.now() + 9 * 36e5 + d * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+const ev = (code, d) => 'BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:' + ymd(d) + '\r\nDTEND;VALUE=DATE:' + ymd(d + 3) + '\r\nSUMMARY:Reserved\r\nDESCRIPTION:Reservation URL: https://www.airbnb.com/hosting/reservations/details/' + code + '\\nPhone Num\r\n ber (Last 4 Digits): 1234\r\nEND:VEVENT\r\n';
+E.g.__ical = 'BEGIN:VCALENDAR\r\n' + ev('HMNOREG01', 7) + ev('HMCARONLY', 3) + ev('HMFAR0001', 20) + 'BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:' + ymd(2) + '\r\nSUMMARY:Airbnb (Not available)\r\nEND:VEVENT\r\nEND:VCALENDAR';
+const bk = Object.values(E.books)[0];
+bk.sheets['提出状況'].data.push(['HMCARONLY', 'Bob', '', '', '1', '2026-12-01', '希望あり', '', '']);
+E.api.regDigest(); const nm3 = E.mails.length;
+ok(nm3 === E.mails.length, 'no digest without ical url');
+E.props.REG_ICAL_URLS = 'https://www.airbnb.com/calendar/ical/1.ics'; E.props.REG_FORM_URL = 'https://x/#register';
+E.api.regDigest();
+const dg = E.mails[E.mails.length - 1];
+ok(dg.subject.includes('未提出') && dg.body.includes('HMNOREG01') && dg.body.includes('今日が7日前') && dg.body.includes('HMCARONLY') && !dg.body.includes('HMFAR0001'), 'digest lists non-submitters');
+ok(!dg.body.includes('HM-ABC123'), 'submitted not listed');
 console.log('ALL PASSED:', pass, 'checks');

@@ -199,6 +199,62 @@ const { E, srv } = start(PORT, E => {
   const d2 = await dk.newPage(); await d2.goto(B + '/#wine'); await d2.waitForSelector('.wcard');
   await d2.screenshot({ path: shots + 'd1-dark.png', fullPage: true });
 
+
+  // ---- 宿泊者名簿 → レンタカー（予約コードはURLから自動入力） ----
+  const icon = __dirname + '/../site/apple-touch-icon.png';
+  await page.click('.lang button[data-lang="ja"]');
+  await page.goto(B + '/#register?code=HMTEST99'); await page.waitForSelector('#r-code');
+  assert.strictEqual(await page.inputValue('#r-code'), 'HMTEST99', 'code prefilled');
+  assert.ok(await page.isHidden('#protoNote'), 'no prototype note on register');
+  await page.fill('#r-in', '2027-01-10'); await page.fill('#r-out', '2027-01-08');
+  await page.click('#r-next'); assert.ok(await page.isVisible('#r-out-err'), 'date order checked');
+  await page.fill('#r-out', '2027-01-15'); await page.selectOption('#r-n', '2');
+  await page.screenshot({ path: shots + 'r1-booking.png', fullPage: true });
+  await page.click('#r-next'); await page.waitForSelector('#r0-nm');
+  await page.fill('#r0-nm', 'Anna Smith');
+  await page.check('input[name="r0-res"][value="no"]');
+  assert.ok(await page.isVisible('#r0-nat'), 'passport fields for non-resident');
+  await page.fill('#r0-ad', '1 High St, Sydney, Australia'); await page.fill('#r0-em', 'anna@example.com');
+  await page.fill('#r0-nat', 'Australia'); await page.fill('#r0-no', 'PA1234567');
+  await page.fill('#r1-nm', '山田 花子'); await page.check('input[name="r1-res"][value="yes"]'); await page.fill('#r1-ad', '東京都港区1-1-1');
+  assert.ok(await page.isHidden('#r1-nat'), 'no passport for resident');
+  await page.click('#r-next'); assert.ok(await page.isVisible('#r0-ph-err'), 'passport photo required');
+  await page.setInputFiles('input[data-g="0"]', icon); await page.waitForSelector('.photo img');
+  assert.strictEqual(await page.inputValue('#r0-nat'), 'Australia', 'values kept after photo');
+  await page.screenshot({ path: shots + 'r2-guests.png', fullPage: true });
+  await page.click('#r-next'); await page.waitForSelector('#r-send');
+  await page.click('#r-send'); assert.ok(await page.isVisible('#r-car-err'), 'car question required');
+  await page.check('input[name="r-car"][value="yes"]'); await page.check('#r-ok');
+  await page.screenshot({ path: shots + 'r3-confirm.png', fullPage: true });
+  await page.click('#r-send'); await page.waitForSelector('text=レンタカーの申し込みへ');
+  const rb = Object.values(E.books)[0];
+  assert.ok(rb && rb.sheets['宿泊者名簿'].data.length === 3, 'guests saved');
+  assert.ok(rb.sheets['宿泊者名簿'].data[1][12].startsWith('https://drive.google.com/'), 'passport saved to drive');
+  await page.click('text=レンタカーの申し込みへ'); await page.waitForSelector('#c-name');
+  assert.strictEqual(await page.inputValue('#c-code'), 'HMTEST99', 'car code carried over');
+  assert.strictEqual(await page.inputValue('#c-name'), 'Anna Smith', 'driver name carried over');
+  await page.fill('#c-birth', '1990-05-01'); await page.fill('#c-tel', '+61 400 000 000');
+  await page.check('input[name="c-kind"][value="overseas"]');
+  await page.fill('#c-lic', 'X123'); await page.fill('#c-exp', '2029-01-01'); await page.fill('#c-from', '2027-01-11'); await page.fill('#c-to', '2027-01-14');
+  await page.click('#c-next'); await page.waitForSelector('.photo');
+  assert.strictEqual(await page.locator('.photo label').count(), 4, 'IDP & passport for overseas');
+  await page.click('#c-next'); assert.ok(await page.isVisible('#ph-err'), 'photos required');
+  for (const k of ['front', 'back', 'idp', 'passport']) { await page.setInputFiles(`input[data-side="${k}"]`, icon); await page.waitForSelector(`input[data-side="${k}"] >> xpath=.. >> img`); }
+  await page.screenshot({ path: shots + 'c1-photos.png', fullPage: true });
+  await page.click('#c-next'); await page.check('#t1'); await page.check('#t2'); await page.click('#c-next');
+  await page.waitForSelector('#sig');
+  const bx = await page.locator('#sig').boundingBox();
+  await page.mouse.move(bx.x + 30, bx.y + 60); await page.mouse.down(); await page.mouse.move(bx.x + 150, bx.y + 90, { steps: 8 }); await page.mouse.up();
+  await page.screenshot({ path: shots + 'c2-sign.png', fullPage: true });
+  await page.click('#c-send'); await page.waitForSelector('text=同意書と免許証の写真を受け付けました');
+  assert.ok(rb.sheets['レンタカー'].data.length === 2 && rb.sheets['レンタカー'].data[1][16].startsWith('https://'), 'car saved with signature');
+  assert.ok(rb.sheets['提出状況'].data[1][7] !== '', 'status shows car submitted');
+  const ls2 = await page.evaluate(() => JSON.stringify(localStorage));
+  assert.ok(!ls2.includes('Anna') && !ls2.includes('PA1234567'), 'no PII stored on device');
+  await page.click('.lang button[data-lang="en"]'); await page.goto(B + '/#register'); await page.waitForSelector('#r-code');
+  await page.screenshot({ path: shots + 'r4-en.png', fullPage: true });
+  await page.click('.lang button[data-lang="ja"]');
+
   // overflow check
   for (const p of [page, a]) {
     const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -8,3 +8,4 @@
 - 変更したら `cd test && node api.test.js && node ui.test.js` で確認し、スクリーンショット（test/shots）を目視確認してから push。
 - Code.gs を変えた場合はオーナーに「貼り替え → デプロイを管理 → 新バージョン」を依頼する。
 - オーナーはいずみさん（日本語でやりとり）。太字は控えめに。
+- 宿泊者名簿（#register?code=予約コード）とレンタカー申込（#car）は Code.gs の register_ / carApply_ が受け付け、ワイン用とは別の非公開スプレッドシート「BR 宿泊者名簿」と非公開ドライブフォルダに保存する。画像を共有設定にしない。保管期限（名簿：チェックアウト+3年、レンタカー：返却+1年）は regCleanup が毎日削除。regDigest が毎朝、AirbnbのiCal（REG_ICAL_URLS）から7日以内の到着で未提出の予約をメールする。

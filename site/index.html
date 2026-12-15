@@ -424,15 +424,15 @@ const U = {
 };
 const MENU = [
   {g:"gStay", items:[
-    ["wifi","WI-FI","Wi-Fi"],["checkin","CHECK-IN","チェックイン・駐車場"],["rules","HOUSE RULES","ハウスルール"],["house","HOUSE GUIDE","設備の使い方"],["gifts","GUEST GIFTS","ゲストギフト・お飲み物"]]},
+    ["register","GUEST REGISTRATION","宿泊者名簿のご登録"],["wifi","WI-FI","Wi-Fi"],["checkin","CHECK-IN","チェックイン・駐車場"],["rules","HOUSE RULES","ハウスルール"],["house","HOUSE GUIDE","設備の使い方"],["gifts","GUEST GIFTS","ゲストギフト・お飲み物"]]},
   {g:"gOrder", items:[
-    ["wine","DRINK & WINE","ドリンク・ワインのご注文"],["service","LINEN & CLEANING","リネン交換・清掃のご予約"],["car","RENT CAR","レンタカーのお申し込み"]]},
+    ["wine","DRINK & WINE","ドリンク・ワインのご注文"],["service","LINEN & CLEANING","リネン交換・清掃のご予約"],["car","RENT CAR","レンタカー（四駆）のお申し込み"]]},
   {g:"gAround", items:[
     ["restaurant","RESTAURANT hybrid","レストラン"],["area","AREA","周辺のご案内"]]},
   {g:"gEnd", items:[
     ["checkout","CHECK-OUT","チェックアウト"],["review","REQUESTS","滞在中のご要望・お困りごと"],["contact","CONTACT","管理人へのご連絡"]]}
 ];
-const MENU_EN = {wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",house:"How to use the house",gifts:"Guest gifts & drinks",wine:"Order drinks & wine",service:"Book linen change or cleaning",car:"Apply for the rental car",restaurant:"Restaurant",area:"Around the house",checkout:"Check-out",review:"Requests during your stay",contact:"Contact the host"};
+const MENU_EN = {register:"Guest registration",wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",house:"How to use the house",gifts:"Guest gifts & drinks",wine:"Order drinks & wine",service:"Book linen change or cleaning",car:"Apply for the rental car (4WD)",restaurant:"Restaurant",area:"Around the house",checkout:"Check-out",review:"Requests during your stay",contact:"Contact the host"};
 
 /* =========================================================
    状態
@@ -1007,81 +1007,272 @@ en:`<h4>Vehicle</h4><p>Kei van [model and equipment to be added]</p>
 <h4>5. Police report</h4><p>For every accident, however small, call the police (110) and the host immediately. Without a police accident report, you pay the full cost of repairs.</p>
 <h4>6. While driving</h4><p>No smoking or pets. Studless winter tyres are fitted in winter; drive slowly on snow. Only the person who signs this agreement may drive.</p>`
 };
+const TERMS_VER="2026-12 draft"; // 免責事項を変えたら更新する（同意した版として記録されます）
+function carClear(){ Object.keys(car).forEach(k=>delete car[k]); carStep=0; }
+const CAR_F=["c-code","c-name","c-birth","c-addr","c-tel","c-email","c-lic","c-exp","c-from","c-to"];
 function carView(){
-  const steps=lang==="ja"?["お客様情報","免許証","免責事項","署名・送信"]:["Your details","Licence","Terms","Sign & send"];
+  const ja=lang==="ja";
+  if(!car["c-code"] && hashParam("code")) car["c-code"]=hashParam("code");
+  const steps=ja?["運転する方","免許証","免責事項","署名・送信"]:["Driver","Licence","Terms","Sign & send"];
+  const ovs=car.kind==="overseas";
+  const ph=(k,l)=>`<label>${car[k]?`<img src="${car[k]}" alt="">`:l}<input type="file" accept="image/*" data-side="${k}"></label>`;
   let body="";
   if(carStep===0){
     body=`<div class="panel">
-      <p class="muted">${lang==="ja"?"宿の軽バンをご利用いただけます。海外の方は国際運転免許証（ジュネーブ条約）とパスポートが必要です。":"You can use the house’s kei van. Overseas guests need an International Driving Permit (Geneva Convention) and passport."}</p>
-      ${textField("c-name",lang==="ja"?"お名前（免許証と同じ表記）":"Full name (as on licence)",true,"text","name")}
-      ${textField("c-birth",lang==="ja"?"生年月日":"Date of birth",true,"date","bday")}
-      ${textField("c-addr",lang==="ja"?"ご住所":"Home address",true,"text","street-address")}
+      <p class="muted">${ja?"宿の四駆をご利用いただけます。運転する方ご本人が入力してください。海外の免許証の方は、国際運転免許証（ジュネーブ条約）とパスポートが必要です。":"You can use the house 4WD. The person who will drive should fill this in. If your licence is from outside Japan, you also need an International Driving Permit (Geneva Convention) and your passport."}</p>
+      ${textField("c-code",ja?"予約コード":"Reservation code",true)}
+      ${textField("c-name",ja?"お名前（免許証と同じ表記）":"Full name (as on licence)",true,"text","name")}
+      ${textField("c-birth",ja?"生年月日":"Date of birth",true,"date","bday")}
+      ${textField("c-addr",ja?"ご住所":"Home address",true,"text","street-address")}
       ${textField("c-tel",t(U.phone),true,"tel","tel")}
-      ${emailField("c-email")}
-      ${textField("c-lic",lang==="ja"?"免許証番号":"Licence number",true)}
-      ${textField("c-exp",lang==="ja"?"免許証の有効期限":"Licence expiry",true,"date")}
-      <div class="row"><div style="flex:1">${textField("c-from",lang==="ja"?"利用開始日":"From",true,"date")}</div><div style="flex:1">${textField("c-to",lang==="ja"?"返却日":"To",true,"date")}</div></div>
-    </div><button class="btn block" type="button" id="c-next">${lang==="ja"?"次へ":"Next"}</button>`;
+      ${textField("c-email",t(U.email),true,"email","email")}
+      <label class="f">${ja?"お持ちの運転免許証":"Your driving licence"}<span class="req">${t(U.req)}</span></label>
+      <div class="choice choice-row"><label><input type="radio" name="c-kind" value="japan"${car.kind==="japan"?" checked":""}><span class="c-t">${ja?"日本の免許証":"Japanese licence"}</span></label><label><input type="radio" name="c-kind" value="overseas"${ovs?" checked":""}><span class="c-t">${ja?"海外の免許証＋国際運転免許証":"Overseas licence + IDP"}</span></label></div>
+      <div class="err" id="c-kind-err" hidden></div>
+      ${textField("c-lic",ja?"免許証番号":"Licence number",true)}
+      ${textField("c-exp",ja?"免許証の有効期限":"Licence expiry",true,"date")}
+      <div class="row"><div style="flex:1">${textField("c-from",ja?"利用開始日":"From",true,"date")}</div><div style="flex:1">${textField("c-to",ja?"返却日":"To",true,"date")}</div></div>
+    </div><button class="btn block" type="button" id="c-next">${ja?"次へ":"Next"}</button>`;
   } else if(carStep===1){
-    body=`<div class="panel"><p>${lang==="ja"?"iPadの背面カメラで、免許証の表と裏を撮影してください。机に置き、文字がはっきり読めるよう明るい場所でどうぞ。":"Use the iPad’s rear camera to photograph the front and back of your licence. Lay it flat in good light so the text is readable."}</p>
-      <div class="photo">
-        <label>${car.f?`<img src="${car.f}" alt="">`:(lang==="ja"?"表面を撮影":"Front")}<input type="file" accept="image/*" capture="environment" data-side="f"></label>
-        <label>${car.b?`<img src="${car.b}" alt="">`:(lang==="ja"?"裏面を撮影":"Back")}<input type="file" accept="image/*" capture="environment" data-side="b"></label>
-      </div>
-      <p class="muted" style="margin-top:8px">${lang==="ja"?"海外の方は、国際運転免許証とパスポートの写真もお願いします［項目は後で追加］。":"Overseas guests: IDP and passport photos too [fields to be added]."}</p>
+    body=`<div class="panel"><p>${ja?"免許証を机に置き、文字がはっきり読めるよう明るい場所で撮影してください。スマホのカメラで撮るか、撮影済みの写真を選べます。":"Lay each document flat in good light so the text is readable. Take a photo or choose one you already have."}</p>
+      <div class="photo">${ph("front",ja?"免許証の表面":"Licence front")}${ph("back",ja?"免許証の裏面":"Licence back")}${ovs?ph("idp",ja?"国際運転免許証（写真のページ）":"IDP (photo page)")+ph("passport",ja?"パスポート（顔写真のページ）":"Passport (photo page)"):""}</div>
       <div class="err" id="ph-err" hidden></div></div>
-      <div class="row"><button class="btn ghost" type="button" onclick="carStep=0;render()">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-next">${lang==="ja"?"次へ":"Next"}</button></div>`;
+      <div class="row"><button class="btn ghost" type="button" id="c-back">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-next">${ja?"次へ":"Next"}</button></div>`;
   } else if(carStep===2){
     body=`<div class="panel"><div class="terms">${TERMS[lang]}</div>
-      <label class="check"><input type="checkbox" id="t1"><span>${lang==="ja"?"上記の免責事項を読み、内容に同意します。":"I have read and agree to the terms above."}</span></label>
-      <label class="check"><input type="checkbox" id="t2"><span>${lang==="ja"?"入力した個人情報と免許証の写真を、レンタカー契約の確認のために使用することに同意します（保管期間：［後で入力］）。":"I agree that my details and licence photos are used to confirm this rental (kept for [to be added])."}</span></label>
+      <label class="check"><input type="checkbox" id="t1"><span>${ja?"上記の免責事項を読み、内容に同意します。":"I have read and agree to the terms above."}</span></label>
+      <label class="check"><input type="checkbox" id="t2"><span>${ja?"入力した情報、免許証などの写真、署名を、レンタカー契約の確認のために保管することに同意します（返却日から1年間保管し、その後削除します）。":"I agree that my details, document photos and signature are kept to confirm this rental (kept for 1 year after return, then deleted)."}</span></label>
       <div class="err" id="t-err" hidden></div></div>
-      <div class="row"><button class="btn ghost" type="button" onclick="carStep=1;render()">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-next">${lang==="ja"?"次へ":"Next"}</button></div>`;
+      <div class="row"><button class="btn ghost" type="button" id="c-back">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-next">${ja?"次へ":"Next"}</button></div>`;
   } else {
-    body=`<div class="panel"><p>${lang==="ja"?"下の枠に指でご署名ください。":"Sign in the box with your finger."}</p>
-      <canvas class="sig" id="sig"></canvas>
-      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">${esc(car.name||"")}　${new Date().toLocaleDateString(lang==="ja"?"ja-JP":"en-GB")}</span><button class="copy" type="button" id="sig-clear">${lang==="ja"?"書き直す":"Clear"}</button></div>
+    body=`<div class="panel"><p>${ja?"下の枠に指でご署名ください。":"Sign in the box with your finger."}</p>
+      <canvas class="sig" id="sig" style="background:#fff"></canvas>
+      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">${esc(car["c-name"]||"")}　${new Date().toLocaleDateString(ja?"ja-JP":"en-GB")}</span><button class="copy" type="button" id="sig-clear">${ja?"書き直す":"Clear"}</button></div>
       <div class="err" id="sig-err" hidden></div></div>
-      <div class="row"><button class="btn ghost" type="button" onclick="carStep=2;render()">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-send">${lang==="ja"?"同意書を送信する":"Send agreement"}</button></div>`;
+      <div class="row"><button class="btn ghost" type="button" id="c-back">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-send">${ja?"同意書を送信する":"Send agreement"}</button></div>`;
   }
-  app.innerHTML = page("RENT CAR",lang==="ja"?"レンタカーのお申し込み":"Apply for the rental car",
+  app.innerHTML = page("RENT CAR",ja?"レンタカー（四駆）のお申し込み":"Apply for the rental car (4WD)",
     `<div class="stepper">${steps.map((s,i)=>`<span class="${i<=carStep?"on":""}"></span>`).join("")}</div>
      <p class="muted" style="margin:0 0 6px">${carStep+1} / 4　${steps[carStep]}</p>${body}`);
   carInit();
 }
 function carInit(){
-  const nx=document.getElementById("c-next");
+  const ja=lang==="ja", nx=document.getElementById("c-next"), go2=s=>{carStep=s;render();window.scrollTo(0,0);};
+  const bk=document.getElementById("c-back"); if(bk) bk.onclick=()=>go2(carStep-1);
   if(carStep===0){
-    ["c-name","c-birth","c-addr","c-tel","c-lic","c-exp","c-from","c-to"].forEach(k=>{ if(car[k]) document.getElementById(k).value=car[k]; });
+    CAR_F.forEach(k=>{ if(car[k]) document.getElementById(k).value=car[k]; });
     nx.onclick=()=>{
-      for(const k of ["c-name","c-birth","c-addr","c-tel"]) if(!checkReq(k)) return;
-      if(!checkEmail("c-email")) return;
+      for(const k of ["c-code","c-name","c-birth","c-addr","c-tel","c-email"]) if(!checkReq(k)) return;
+      if(!fieldErr("c-email",!isMail(document.getElementById("c-email").value.trim()),t(U.errEmail))) return;
+      const kd=document.querySelector('input[name="c-kind"]:checked');
+      if(!fieldErr("c-kind",!kd,ja?"どちらかを選んでください。":"Choose one.")) return;
       for(const k of ["c-lic","c-exp","c-from","c-to"]) if(!checkReq(k)) return;
-      ["c-name","c-birth","c-addr","c-tel","c-lic","c-exp","c-from","c-to"].forEach(k=>car[k]=document.getElementById(k).value.trim());
-      car.name=car["c-name"]; carStep=1; render(); window.scrollTo(0,0);
+      if(!fieldErr("c-to",document.getElementById("c-to").value<document.getElementById("c-from").value,ja?"返却日は利用開始日以降にしてください。":"Return date must be on or after the start date.")) return;
+      CAR_F.forEach(k=>car[k]=document.getElementById(k).value.trim());
+      if(car.kind!==kd.value){ delete car.idp; delete car.passport; }
+      car.kind=kd.value; go2(1);
     };
   } else if(carStep===1){
-    document.querySelectorAll('.photo input').forEach(inp=>inp.onchange=()=>{
+    document.querySelectorAll('.photo input').forEach(inp=>inp.onchange=async()=>{
       const f=inp.files[0]; if(!f) return;
-      const r=new FileReader(); r.onload=()=>{car[inp.dataset.side]=r.result; render();}; r.readAsDataURL(f);
+      try{ car[inp.dataset.side]=await shrinkImg(f); render(); }
+      catch(e){ fieldErr("ph",true,ja?"写真を読み込めませんでした。別の写真でお試しください。":"We couldn’t read that photo. Please try another."); }
     });
-    nx.onclick=()=>{ if(!car.f||!car.b){const e=document.getElementById("ph-err");e.hidden=false;e.textContent=lang==="ja"?"表と裏の両方を撮影してください。":"Add both the front and back.";return;} carStep=2; render(); window.scrollTo(0,0); };
+    nx.onclick=()=>{
+      const need=car.kind==="overseas"?["front","back","idp","passport"]:["front","back"];
+      if(!fieldErr("ph",need.some(k=>!car[k]),ja?"すべての写真を追加してください。":"Please add all the photos.")) return;
+      go2(2);
+    };
   } else if(carStep===2){
-    nx.onclick=()=>{ if(!document.getElementById("t1").checked||!document.getElementById("t2").checked){const e=document.getElementById("t-err");e.hidden=false;e.textContent=lang==="ja"?"両方にチェックしてください。":"Tick both boxes to continue.";return;} carStep=3; render(); window.scrollTo(0,0); };
+    nx.onclick=()=>{ if(!fieldErr("t",!document.getElementById("t1").checked||!document.getElementById("t2").checked,ja?"両方にチェックしてください。":"Tick both boxes to continue.")) return; go2(3); };
   } else {
     const cv=document.getElementById("sig"), ctx=cv.getContext("2d");
     const ratio=window.devicePixelRatio||1; cv.width=cv.clientWidth*ratio; cv.height=cv.clientHeight*ratio; ctx.scale(ratio,ratio);
-    ctx.lineWidth=2.2; ctx.lineCap="round"; ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#000";
+    ctx.lineWidth=2.2; ctx.lineCap="round"; ctx.strokeStyle="#111";
     let drawing=false, inked=false;
     const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
     cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);};
     cv.onpointermove=e=>{if(!drawing)return;const [x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();inked=true;};
     cv.onpointerup=cv.onpointercancel=()=>drawing=false;
     document.getElementById("sig-clear").onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);inked=false;};
-    document.getElementById("c-send").onclick=()=>{
-      if(!inked){const e=document.getElementById("sig-err");e.hidden=false;e.textContent=lang==="ja"?"ご署名をお願いします。":"Please sign to continue.";return;}
-      Object.keys(car).forEach(k=>delete car[k]); carStep=0;
-      done(lang==="ja"?"同意書と免許証の写真を受け付けました。内容を確認し、鍵のお渡しについてメールでご連絡します。":"We’ve received your agreement and licence photos. We’ll email you about the key handover.");
+    const send=document.getElementById("c-send");
+    send.onclick=async()=>{
+      if(!fieldErr("sig",!inked,ja?"ご署名をお願いします。":"Please sign to continue.")) return;
+      const w=document.createElement("canvas"); w.width=cv.width; w.height=cv.height; const wx=w.getContext("2d"); wx.fillStyle="#fff"; wx.fillRect(0,0,w.width,w.height); wx.drawImage(cv,0,0);
+      send.disabled=true; send.textContent=ja?"送信しています…":"Sending…";
+      try{
+        await postApi({action:"car",lang,code:car["c-code"],name:car["c-name"],birth:car["c-birth"],address:car["c-addr"],phone:car["c-tel"],email:car["c-email"],
+          kind:car.kind,licence:car["c-lic"],expiry:car["c-exp"],from:car["c-from"],to:car["c-to"],agree:true,consent:true,terms_version:TERMS_VER,
+          images:{front:car.front,back:car.back,idp:car.idp||"",passport:car.passport||"",signature:w.toDataURL("image/jpeg",0.85)}});
+        carClear();
+        done(ja?"同意書と免許証の写真を受け付けました。内容を確認し、鍵のお渡しについてご連絡します。":"We’ve received your agreement and licence photos. We’ll check them and contact you about the key handover.");
+      }catch(e){
+        fieldErr("sig",true,ja?"送信できませんでした。通信状況をご確認のうえ、もう一度お試しください。うまくいかない場合は、予約サイトのメッセージでお知らせください。":"We couldn’t send this. Check your connection and try again. If it still doesn’t work, please message us through your booking site.");
+        send.disabled=false; send.textContent=ja?"同意書を送信する":"Send agreement";
+      }
+    };
+  }
+}
+
+/* ---------- 写真の縮小（送信前にスマホ側で小さくする） ---------- */
+function shrinkImg(file,max=1600){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*s); c.height=Math.round(img.naturalHeight*s);
+      const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",0.82));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("image"));};
+    img.src=url;
+  });
+}
+function hashParam(k){ const h=location.hash.slice(1); const i=h.indexOf("?"); return i<0?"":(new URLSearchParams(h.slice(i+1)).get(k)||""); }
+function fieldErr(id,show,msg){ const e=document.getElementById(id+"-err"); if(e){e.hidden=!show; if(msg)e.textContent=msg;} if(show){const el=document.getElementById(id); if(el&&el.focus) el.focus();} return !show; }
+async function postApi(body){
+  const api=(window.BR_CONFIG&&window.BR_CONFIG.api)||"";
+  const r=await fetch(api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+  const j=await r.json(); if(!j.ok) throw new Error(j.error||"error"); return j.data;
+}
+const isMail = v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+/* ---------- 宿泊者名簿 ---------- */
+let regStep=0; const reg={guests:[]};
+function regClear(){ Object.keys(reg).forEach(k=>delete reg[k]); reg.guests=[]; regStep=0; }
+function regGuest(i){ return reg.guests[i] || (reg.guests[i]={resident:null}); }
+function regView(){
+  const ja=lang==="ja";
+  if(!reg.code && hashParam("code")) reg.code=hashParam("code");
+  const steps=ja?["ご予約","宿泊者","確認・送信"]:["Booking","Guests","Confirm & send"];
+  let body="";
+  if(regStep===0){
+    body=`<div class="note">${ja?"旅館業法により、ご宿泊の皆さま全員のお名前・ご住所・ご連絡先をお伺いしています。日本に住所のない方は、国籍・旅券番号とパスポートの写しも必要です。到着前にご登録いただくと、チェックインがスムーズです。":"Japanese law (the Inns and Hotels Act) requires us to record the name, address and contact details of every guest. Guests without an address in Japan also need to give their nationality, passport number and a copy of their passport. Registering before you arrive makes check-in quick."}</div>
+    <div class="panel">
+      ${textField("r-code",ja?"予約コード":"Reservation code",true)}
+      <div class="muted" style="font-size:12px;margin-top:4px">${ja?"予約確認メッセージのリンクから開くと自動で入力されます。":"Filled in automatically if you opened this from our booking message."}</div>
+      <div class="row"><div style="flex:1">${textField("r-in",ja?"チェックイン":"Check-in",true,"date")}</div><div style="flex:1">${textField("r-out",ja?"チェックアウト":"Check-out",true,"date")}</div></div>
+      <label class="f" for="r-n">${ja?"宿泊人数":"Number of guests"}<span class="req">${t(U.req)}</span></label>
+      <select class="i" id="r-n">${[1,2,3,4].map(n=>`<option value="${n}"${(reg.n||1)===n?" selected":""}>${ja?n+"名":n}</option>`).join("")}</select>
+    </div><button class="btn block" type="button" id="r-next">${ja?"次へ":"Next"}</button>`;
+  } else if(regStep===1){
+    body=Array.from({length:reg.n},(_,i)=>{
+      const g=regGuest(i), p="r"+i;
+      return `<div class="panel"><h3>${i===0?(ja?"代表者":"Lead guest"):(ja?"同行者 "+i:"Guest "+(i+1))}</h3>
+        ${textField(p+"-nm",ja?"お名前（パスポートと同じ表記）":"Full name (as on passport)",true,"text",i===0?"name":"off")}
+        <label class="f">${ja?"日本国内に住所がありますか":"Do you have an address in Japan?"}<span class="req">${t(U.req)}</span></label>
+        <div class="choice choice-row"><label><input type="radio" name="${p}-res" value="yes"${g.resident===true?" checked":""}><span class="c-t">${ja?"はい":"Yes"}</span></label><label><input type="radio" name="${p}-res" value="no"${g.resident===false?" checked":""}><span class="c-t">${ja?"いいえ":"No"}</span></label></div>
+        <div class="err" id="${p}-res-err" hidden></div>
+        ${textField(p+"-ad",ja?"ご住所（海外の方は国名まで）":"Home address (including country)",true,"text",i===0?"street-address":"off")}
+        ${i===0?`${textField(p+"-tel",t(U.phone),false,"tel","tel")}${textField(p+"-em",t(U.email),false,"email","email")}
+          <div class="muted" style="font-size:12px;margin-top:4px">${ja?"電話番号かメールアドレスのどちらかは必須です。":"Please give a phone number or email (at least one)."}</div>`
+          :`<div class="muted" style="font-size:12px;margin-top:6px">${ja?"ご連絡先は代表者の方と同じとして記録します。":"We’ll record the lead guest’s contact details for you."}</div>`}
+        <div id="${p}-pp" ${g.resident===false?"":"hidden"}>
+          ${textField(p+"-nat",ja?"国籍":"Nationality",true,"text","off")}
+          ${textField(p+"-no",ja?"旅券番号":"Passport number",true,"text","off")}
+          <label class="f">${ja?"パスポートの顔写真ページ":"Passport photo page"}<span class="req">${t(U.req)}</span></label>
+          <div class="photo" style="grid-template-columns:1fr"><label>${g.photo?`<img src="${g.photo}" alt="">`:(ja?"写真を撮る・選ぶ":"Take or choose a photo")}<input type="file" accept="image/*" data-g="${i}"></label></div>
+          <div class="err" id="${p}-ph-err" hidden></div>
+        </div></div>`;
+    }).join("")+`<div class="row"><button class="btn ghost" type="button" id="r-back">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="r-next">${ja?"次へ":"Next"}</button></div>`;
+  } else {
+    body=`<div class="panel"><h3>${ja?"ご登録内容":"Your details"}</h3>
+      <p>${esc(reg.code)}　${esc(reg.cin)} – ${esc(reg.cout)}</p>
+      <ul class="steps">${reg.guests.slice(0,reg.n).map(g=>`<li>${esc(g.name)}${g.resident===false?`（${esc(g.nationality)}）`:""}</li>`).join("")}</ul></div>
+    <div class="panel">
+      <label class="f">${ja?"ご滞在中に宿の四駆（レンタカー）を利用しますか":"Will you use the house 4WD (rental car) during your stay?"}<span class="req">${t(U.req)}</span></label>
+      <div class="choice choice-row"><label><input type="radio" name="r-car" value="yes"${reg.car===true?" checked":""}><span class="c-t">${ja?"利用する":"Yes"}</span></label><label><input type="radio" name="r-car" value="no"${reg.car===false?" checked":""}><span class="c-t">${ja?"利用しない":"No"}</span></label></div>
+      <div class="muted" style="font-size:12px;margin-top:4px">${ja?"利用する方は、このあと運転免許証の写真と同意書（署名）をお送りいただきます。":"If yes, you’ll send your driving licence photos and a signed agreement next."}</div>
+      <div class="err" id="r-car-err" hidden></div>
+      <label class="check"><input type="checkbox" id="r-ok"><span>${ja?"入力した情報とパスポートの写しを、旅館業法に基づく宿泊者名簿として保管することに同意します（チェックアウトから3年間保管し、その後削除します）。":"I agree that these details and passport copies are kept as the guest register required by Japanese law (kept for 3 years after check-out, then deleted)."}</span></label>
+      <div class="err" id="r-ok-err" hidden></div></div>
+    <div class="err" id="r-send-err" hidden style="margin-bottom:10px"></div>
+    <div class="row"><button class="btn ghost" type="button" id="r-back">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="r-send">${ja?"登録する":"Register"}</button></div>`;
+  }
+  app.innerHTML=page("GUEST REGISTRATION",ja?"宿泊者名簿のご登録":"Guest registration",
+    `<div class="stepper">${steps.map((s,i)=>`<span class="${i<=regStep?"on":""}"></span>`).join("")}</div>
+     <p class="muted" style="margin:0 0 6px">${regStep+1} / ${steps.length}　${steps[regStep]}</p>${body}`);
+  regInit();
+}
+function regSave(){
+  if(regStep!==1) return;
+  for(let i=0;i<reg.n;i++){
+    const g=regGuest(i), p="r"+i, v=id=>{const el=document.getElementById(p+"-"+id);return el?el.value.trim():"";};
+    g.name=v("nm"); g.address=v("ad"); g.nationality=v("nat"); g.passport=v("no");
+    if(i===0){ g.phone=v("tel"); g.email=v("em"); }
+    const r=document.querySelector(`input[name="${p}-res"]:checked`); g.resident=r?r.value==="yes":null;
+  }
+}
+function regInit(){
+  const ja=lang==="ja", go2=s=>{regStep=s;render();window.scrollTo(0,0);};
+  const back=document.getElementById("r-back"); if(back) back.onclick=()=>{regSave();go2(regStep-1);};
+  if(regStep===0){
+    const set=(id,v)=>{if(v)document.getElementById(id).value=v;};
+    set("r-code",reg.code); set("r-in",reg.cin); set("r-out",reg.cout);
+    document.getElementById("r-next").onclick=()=>{
+      for(const k of ["r-code","r-in","r-out"]) if(!checkReq(k)) return;
+      const cin=document.getElementById("r-in").value, cout=document.getElementById("r-out").value;
+      if(!fieldErr("r-out",cout<=cin,ja?"チェックアウトはチェックインより後の日付にしてください。":"Check-out must be after check-in.")) return;
+      reg.code=document.getElementById("r-code").value.trim(); reg.cin=cin; reg.cout=cout; reg.n=Number(document.getElementById("r-n").value)||1;
+      go2(1);
+    };
+  } else if(regStep===1){
+    for(let i=0;i<reg.n;i++){
+      const g=regGuest(i), p="r"+i, set=(id,v)=>{const el=document.getElementById(p+"-"+id); if(el&&v) el.value=v;};
+      set("nm",g.name); set("ad",g.address); set("nat",g.nationality); set("no",g.passport); set("tel",g.phone); set("em",g.email);
+      document.querySelectorAll(`input[name="${p}-res"]`).forEach(r=>r.onchange=()=>{ document.getElementById(p+"-pp").hidden = r.value!=="no"; });
+    }
+    document.querySelectorAll('.photo input[data-g]').forEach(inp=>inp.onchange=async()=>{
+      const f=inp.files[0]; if(!f) return;
+      regSave();
+      try{ regGuest(+inp.dataset.g).photo=await shrinkImg(f); }catch(e){ fieldErr("r"+inp.dataset.g+"-ph",true,ja?"写真を読み込めませんでした。別の写真でお試しください。":"We couldn’t read that photo. Please try another."); return; }
+      render();
+    });
+    document.getElementById("r-next").onclick=()=>{
+      for(let i=0;i<reg.n;i++){
+        const p="r"+i;
+        if(!checkReq(p+"-nm")) return;
+        const r=document.querySelector(`input[name="${p}-res"]:checked`);
+        if(!fieldErr(p+"-res",!r,ja?"どちらかを選んでください。":"Choose one.")) return;
+        if(!checkReq(p+"-ad")) return;
+        if(i===0){
+          const tel=document.getElementById(p+"-tel").value.trim(), em=document.getElementById(p+"-em").value.trim();
+          if(!fieldErr(p+"-tel",!tel&&!em,ja?"電話番号かメールアドレスを入力してください。":"Enter a phone number or email.")) return;
+          if(!fieldErr(p+"-em",em&&!isMail(em),t(U.errEmail))) return;
+        }
+        if(r.value==="no"){
+          if(!checkReq(p+"-nat")||!checkReq(p+"-no")) return;
+          if(!fieldErr(p+"-ph",!regGuest(i).photo,ja?"パスポートの写真を追加してください。":"Add a photo of your passport.")) return;
+        }
+      }
+      regSave(); go2(2);
+    };
+  } else {
+    const send=document.getElementById("r-send");
+    document.querySelectorAll('input[name="r-car"]').forEach(r=>r.onchange=()=>reg.car=r.value==="yes");
+    send.onclick=async()=>{
+      const c=document.querySelector('input[name="r-car"]:checked');
+      if(!fieldErr("r-car",!c,ja?"どちらかを選んでください。":"Choose one.")) return;
+      if(!fieldErr("r-ok",!document.getElementById("r-ok").checked,ja?"同意のチェックをお願いします。":"Please tick to agree.")) return;
+      reg.car=c.value==="yes";
+      const err=document.getElementById("r-send-err"); err.hidden=true;
+      send.disabled=true; send.textContent=ja?"送信しています…":"Sending…";
+      try{
+        await postApi({action:"register",lang,code:reg.code,checkin:reg.cin,checkout:reg.cout,car:reg.car,consent:true,
+          guests:reg.guests.slice(0,reg.n).map(g=>({name:g.name,address:g.address,phone:g.phone||"",email:g.email||"",resident:g.resident===true,nationality:g.nationality||"",passport:g.passport||"",photo:g.resident===false?g.photo:""}))});
+        const lead=reg.guests[0]||{}, code=reg.code, wantCar=reg.car;
+        regClear();
+        if(wantCar){
+          carClear(); car.code=code; car["c-code"]=code; car["c-name"]=lead.name||""; car["c-addr"]=lead.address||""; car["c-tel"]=lead.phone||""; car["c-email"]=lead.email||"";
+          app.innerHTML=`<div class="done"><div class="seal">Thank you</div><h1 class="page-title" style="font-size:26px">${ja?"名簿のご登録ありがとうございました":"Registration received"}</h1>
+            <p>${ja?"続けて、レンタカー（四駆）の申し込みと運転免許証の写真、同意書の署名をお願いします。運転する方ご本人が入力してください。":"Next, please apply for the rental car (4WD): send your driving licence photos and sign the agreement. The person who will drive should fill this in."}</p>
+            <a class="btn" href="#car?code=${encodeURIComponent(code)}">${ja?"レンタカーの申し込みへ":"Continue to the rental car"}</a></div>`;
+          window.scrollTo(0,0);
+        } else done(ja?"宿泊者名簿のご登録を受け付けました。ご到着をお待ちしています。":"Thank you. Your registration has been received. We look forward to welcoming you.");
+      }catch(e){
+        err.textContent=ja?"送信できませんでした。通信状況をご確認のうえ、もう一度お試しください。うまくいかない場合は、予約サイトのメッセージでお知らせください。":"We couldn’t send this. Check your connection and try again. If it still doesn’t work, please message us through your booking site.";
+        err.hidden=false; send.disabled=false; send.textContent=ja?"登録する":"Register";
+      }
     };
   }
 }
@@ -1220,7 +1411,7 @@ function render(){
   document.getElementById("dockSos").textContent=t(U.sos);
   document.getElementById("protoNote").textContent=t(U.proto);
   const h=location.hash.slice(1);
-  document.getElementById("protoNote").hidden = h.startsWith("wine") || h==="review" || h==="contact";
+  document.getElementById("protoNote").hidden = h.startsWith("wine") || h==="review" || h==="contact" || h.startsWith("register") || h.startsWith("car");
   app.className = h ? "page" : "";
   const dock=document.getElementById("dock");
   dock.hidden = (h==="wine"&&Object.keys(cart).length>0);
@@ -1228,7 +1419,8 @@ function render(){
   else if(h.startsWith("eq-")) equipment(h.slice(3));
   else if(h.startsWith("gift-")) giftDetail(h.slice(5));
   else if(h==="wine-order") wineOrder();
-  else if(h==="car") carView();
+  else if(h==="car"||h.startsWith("car?")) carView();
+  else if(h==="register"||h.startsWith("register?")) regView();
   else if(V[h]){ app.innerHTML=V[h](); if(h==="service")serviceInit(); if(h==="review")reviewInit(); if(h==="contact")contactInit(); }
   else home();
   app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.copy).then(()=>{b.textContent=t(U.copied);setTimeout(()=>b.textContent=t(U.copy),1500);}).catch(()=>{});});
@@ -1247,7 +1439,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")sheet.hidden=true;})
 /* 操作がないまま5分たったらホームに戻し、入力途中の個人情報（免許証写真など）を消す */
 let idleT; const IDLE_MS=5*60*1000;
 function idleReset(){ clearTimeout(idleT); idleT=setTimeout(()=>{
-  Object.keys(car).forEach(k=>delete car[k]); carStep=0; sheet.hidden=true;
+  carClear(); regClear(); sheet.hidden=true;
   if(location.hash) location.hash=""; else render();
   window.scrollTo(0,0);
 }, IDLE_MS); }
@@ -1257,8 +1449,8 @@ function idleReset(){ clearTimeout(idleT); idleT=setTimeout(()=>{
 const ADMIN_PIN="0000"; // 本番前に変更
 function resetForNextGuest(){
   try{["br-email","br-name","br-lang"].forEach(k=>localStorage.removeItem(k))}catch(e){}
-  Object.keys(cart).forEach(k=>delete cart[k]); Object.keys(car).forEach(k=>delete car[k]);
-  carStep=0; fbCat=""; wineTab="all"; lang="ja";
+  Object.keys(cart).forEach(k=>delete cart[k]); carClear(); regClear();
+  fbCat=""; wineTab="all"; lang="ja";
   if(location.hash) location.hash=""; else render();
 }
 let pressT;
