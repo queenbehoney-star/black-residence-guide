@@ -1044,7 +1044,7 @@ function carView(){
     body=`<div class="panel"><div class="terms">${TERMS[lang]}</div>
       <label class="check"><input type="checkbox" id="t1"><span>${ja?"上記の免責事項を読み、内容に同意します。":"I have read and agree to the terms above."}</span></label>
       <label class="check"><input type="checkbox" id="t3"><span>${ja?"運転する方は21歳以上で、有効な運転免許証を持っています。":"The driver is 21 or older and holds a valid driving licence."}</span></label>
-      <label class="check"><input type="checkbox" id="t2"><span>${ja?"入力した情報、免許証などの写真、署名を、レンタカー契約の確認のために保管することに同意します（返却日から1年間保管し、その後削除します）。":"I agree that my details, document photos and signature are kept to confirm this rental (kept for 1 year after return, then deleted)."}</span></label>
+      <label class="check"><input type="checkbox" id="t2"><span>${ja?"入力した情報、免許証などの写真、署名を、レンタカー契約の確認のために保管することに同意します（写真・署名・連絡先は返却日から1年で削除し、お名前・免許証番号・利用期間などの契約の記録は保管します）。":"I agree that my details, document photos and signature are kept to confirm this rental (photos, signature and contact details are deleted 1 year after return; a record of the rental — name, licence number and dates — is kept)."}</span></label>
       <div class="err" id="t-err" hidden></div></div>
       <div class="row"><button class="btn ghost" type="button" id="c-back">${t(U.back)}</button><button class="btn" style="flex:1" type="button" id="c-next">${ja?"次へ":"Next"}</button></div>`;
   } else {

@@ -1414,7 +1414,8 @@ const REG_SCHEMA = {
     '免許証（表）', '免許証（裏）', '国際運転免許証', 'パスポート', '署名', '同意した免責事項', '言語', '受付ID', '削除予定日', '乗車人数']
 };
 const REG_KEEP_YEARS = 3;      // 宿泊者名簿：チェックアウトから3年
-const CAR_KEEP_YEARS = 1;      // 免許証・同意書：返却日から1年
+const CAR_KEEP_YEARS = 1;      // 免許証などの写真と連絡先：返却日から1年（契約の記録は残す）
+const CAR_KEEP_COLS = ['受付日時', '予約コード', '氏名', '免許の種類', '免許証番号', '免許証の有効期限', '利用開始日', '返却日', '同意した免責事項', '言語', '受付ID', '乗車人数'];
 const REG_MAX_IMG = 3 * 1024 * 1024; // base64 1枚あたりの上限
 
 function regSs_() {
@@ -1576,16 +1577,20 @@ function carApply_(req) {
 function regCleanup() {
   if (!prop_('REG_SS_ID')) return;
   const ss = regSs_(), today = today_();
-  ['宿泊者名簿', 'レンタカー'].forEach(name => {
-    const s = ss.getSheetByName(name);
-    const rows = regRows_(ss, name).filter(r => r['削除予定日'] && r['削除予定日'] <= today);
-    rows.sort((a, b) => b._row - a._row).forEach(r => {
-      Object.keys(r).forEach(k => {
-        const m = String(r[k]).match(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/view$/);
-        if (m) { try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) { } }
-      });
-      s.deleteRow(r._row);
-    });
+  const trashLinks = r => Object.keys(r).forEach(k => {
+    const m = String(r[k]).match(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/view$/);
+    if (m) { try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) { } }
+  });
+  // 宿泊者名簿：期限が来たら行ごと削除
+  const gs = ss.getSheetByName('宿泊者名簿');
+  regRows_(ss, '宿泊者名簿').filter(r => r['削除予定日'] && r['削除予定日'] <= today)
+    .sort((a, b) => b._row - a._row).forEach(r => { trashLinks(r); gs.deleteRow(r._row); });
+  // レンタカー：写真と連絡先だけ消し、契約の記録（氏名・免許証番号・期間など）は残す
+  regRows_(ss, 'レンタカー').filter(r => r['削除予定日'] && /^\d{4}-/.test(r['削除予定日']) && r['削除予定日'] <= today).forEach(r => {
+    trashLinks(r);
+    REG_SCHEMA['レンタカー'].forEach(k => { if (CAR_KEEP_COLS.indexOf(k) < 0) r[k] = ''; });
+    r['削除予定日'] = '写真・連絡先は削除済み（' + today + '）';
+    regWrite_(ss, 'レンタカー', r);
   });
   const keep = {};
   ['宿泊者名簿', 'レンタカー'].forEach(n => regRows_(ss, n).forEach(r => keep[r['予約コード']] = 1));

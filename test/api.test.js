@@ -247,7 +247,10 @@ const liveBefore = Object.values(E.files).filter(f => !f.trashed).length;
 book.sheets['レンタカー'].data[1][20] = '2000-01-01';
 book.sheets['宿泊者名簿'].data[1][15] = '2000-01-01';
 E.api.regCleanup();
-ok(book.sheets['レンタカー'].data.length === 2 && book.sheets['宿泊者名簿'].data.length === 3, 'expired rows deleted');
+const cr2 = book.sheets['レンタカー'].data;
+ok(cr2.length === 3 && book.sheets['宿泊者名簿'].data.length === 3, 'guest row deleted, car rows kept');
+ok(cr2[1][2] === 'Anna Smith' && cr2[1][8] === 'X123' && cr2[1][4] === '' && cr2[1][6] === '' && cr2[1][12] === '' && cr2[1][20].startsWith('写真・連絡先は削除済み'), 'car row keeps record, drops photos & contact');
+E.api.regCleanup(); ok(book.sheets['レンタカー'].data.length === 3, 'cleanup idempotent');
 ok(Object.values(E.files).filter(f => !f.trashed).length === liveBefore - 6, 'expired images trashed');
 
 // 毎朝の未提出者メール（Airbnb iCal）
