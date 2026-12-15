@@ -1411,7 +1411,7 @@ const REG_SCHEMA = {
   '提出状況': ['予約コード', '代表者', 'チェックイン', 'チェックアウト', '人数', '名簿の提出', 'レンタカー', 'レンタカー書類の提出', '最終更新'],
   '宿泊者名簿': ['受付日時', '予約コード', 'チェックイン', 'チェックアウト', '番号', '氏名', '住所', '電話', 'メール', '日本に住所', '国籍', '旅券番号', 'パスポート画像', '言語', '受付ID', '削除予定日'],
   'レンタカー': ['受付日時', '予約コード', '氏名', '生年月日', '住所', '電話', 'メール', '免許の種類', '免許証番号', '免許証の有効期限', '利用開始日', '返却日',
-    '免許証（表）', '免許証（裏）', '国際運転免許証', 'パスポート', '署名', '同意した免責事項', '言語', '受付ID', '削除予定日']
+    '免許証（表）', '免許証（裏）', '国際運転免許証', 'パスポート', '署名', '同意した免責事項', '言語', '受付ID', '削除予定日', '乗車人数']
 };
 const REG_KEEP_YEARS = 3;      // 宿泊者名簿：チェックアウトから3年
 const CAR_KEEP_YEARS = 1;      // 免許証・同意書：返却日から1年
@@ -1432,6 +1432,7 @@ function regSs_() {
     const h = REG_SCHEMA[name];
     if (s.getMaxColumns() < h.length + 2) s.insertColumnsAfter(s.getMaxColumns(), h.length + 2 - s.getMaxColumns());
     if (!s.getLastRow()) { s.getRange(1, 1, 1, h.length).setValues([h]); s.setFrozenRows(1); }
+    else if (s.getLastColumn() < h.length) s.getRange(1, 1, 1, h.length).setValues([h]); // 列を後から足したとき見出しを補う
   });
   try { const d = ss.getSheetByName('Sheet1') || ss.getSheetByName('シート1'); if (d && ss.getSheets().length > 1) ss.deleteSheet(d); } catch (e) { }
   return ss;
@@ -1543,7 +1544,7 @@ function carApply_(req) {
   if (!code) fail_('code', 'invalid');
   const d = {
     name: clean_(req.name, 100), birth: regDate_(req.birth), address: clean_(req.address, 300), phone: clean_(req.phone, 40), email: clean_(req.email, 120),
-    kind: req.kind === 'overseas' ? 'overseas' : 'japan', lic: clean_(req.licence, 40), exp: regDate_(req.expiry), from: regDate_(req.from), to: regDate_(req.to)
+    kind: req.kind === 'overseas' ? 'overseas' : 'japan', pax: Math.min(10, Math.max(1, int_(req.passengers) || 1)), lic: clean_(req.licence, 40), exp: regDate_(req.expiry), from: regDate_(req.from), to: regDate_(req.to)
   };
   if (!d.name || !d.birth || !d.address || !d.phone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) || !d.lic || !d.exp || !d.from || !d.to || d.to < d.from) fail_('fields', 'invalid');
   const img = req.images || {};
@@ -1560,12 +1561,12 @@ function carApply_(req) {
       '受付日時': at, '予約コード': code, '氏名': d.name, '生年月日': d.birth, '住所': d.address, '電話': d.phone, 'メール': d.email,
       '免許の種類': d.kind === 'overseas' ? '海外免許＋国際運転免許証' : '日本の免許証', '免許証番号': d.lic, '免許証の有効期限': d.exp,
       '利用開始日': d.from, '返却日': d.to, '免許証（表）': u.front, '免許証（裏）': u.back, '国際運転免許証': u.idp || '', 'パスポート': u.passport || '',
-      '署名': u.signature, '同意した免責事項': clean_(req.terms_version, 40), '言語': req.lang === 'en' ? 'en' : 'ja', '受付ID': id, '削除予定日': addYears_(d.to, CAR_KEEP_YEARS)
+      '署名': u.signature, '同意した免責事項': clean_(req.terms_version, 40), '言語': req.lang === 'en' ? 'en' : 'ja', '受付ID': id, '削除予定日': addYears_(d.to, CAR_KEEP_YEARS), '乗車人数': d.pax
     });
     regStatus_(ss, code, { 'レンタカー': '希望あり', 'レンタカー書類の提出': at });
   });
   try {
-    regNotify_('レンタカー書類の提出 ' + code, '予約コード：' + code + '\n運転する方：' + d.name + '\n利用期間：' + d.from + '〜' + d.to +
+    regNotify_('レンタカー書類の提出 ' + code, '予約コード：' + code + '\n運転する方：' + d.name + '\n乗車人数：' + d.pax + '名\n利用期間：' + d.from + '〜' + d.to +
       '\n\n免許証の写真と署名をスプレッドシート「BR 宿泊者名簿」の「レンタカー」シートで確認し、鍵の受け渡しをご連絡ください。');
   } catch (e) { console.error(e); }
   return { received: true, id: id };
@@ -1600,7 +1601,9 @@ function setupRegistration() {
   ScriptApp.newTrigger('regCleanup').timeBased().everyDays(1).atHour(4).create();
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'regDigest').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('regDigest').timeBased().everyDays(1).atHour(8).create();
-  try { SpreadsheetApp.getUi().alert('宿泊者名簿の保存先を作成しました。\n\n' + ss.getUrl() + '\n\nこのファイルとフォルダは共有しないでください。'); } catch (e) { }
+  // 確認画面（alert）はエディタから実行すると止まって見えるため、消える通知だけにする
+  try { SpreadsheetApp.getActive().toast('宿泊者名簿の保存先を作成しました。このファイルとフォルダは共有しないでください。', 'BLACK RESIDENCE', 10); } catch (e) { }
+  console.log('宿泊者名簿：' + ss.getUrl());
 }
 function showRegistrationLinks() {
   const ss = regSs_();

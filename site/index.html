@@ -1009,7 +1009,7 @@ en:`<h4>Vehicle</h4><p>4WD [model and equipment to be added]. Winter tyres are f
 };
 const TERMS_VER="2026-12 draft"; // 免責事項を変えたら更新する（同意した版として記録されます）
 function carClear(){ Object.keys(car).forEach(k=>delete car[k]); carStep=0; }
-const CAR_F=["c-code","c-name","c-birth","c-addr","c-tel","c-email","c-lic","c-exp","c-from","c-to"];
+const CAR_F=["c-code","c-name","c-birth","c-addr","c-tel","c-email","c-lic","c-exp","c-pax","c-from","c-to"];
 function carView(){
   const ja=lang==="ja";
   if(!car["c-code"] && hashParam("code")) car["c-code"]=hashParam("code");
@@ -1031,6 +1031,8 @@ function carView(){
       <div class="err" id="c-kind-err" hidden></div>
       ${textField("c-lic",ja?"免許証番号":"Licence number",true)}
       ${textField("c-exp",ja?"免許証の有効期限":"Licence expiry",true,"date")}
+      <label class="f" for="c-pax">${ja?"ご乗車になる人数（運転する方を含む）":"Number of people in the car (including the driver)"}<span class="req">${t(U.req)}</span></label>
+      <select class="i" id="c-pax">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${String(car["c-pax"]||"")===String(n)?" selected":""}>${ja?n+"名":n}</option>`).join("")}</select>
       <div class="row"><div style="flex:1">${textField("c-from",ja?"利用開始日":"From",true,"date")}</div><div style="flex:1">${textField("c-to",ja?"返却日":"To",true,"date")}</div></div>
     </div><button class="btn block" type="button" id="c-next">${ja?"次へ":"Next"}</button>`;
   } else if(carStep===1){
@@ -1103,7 +1105,7 @@ function carInit(){
       send.disabled=true; send.textContent=ja?"送信しています…":"Sending…";
       try{
         await postApi({action:"car",lang,code:car["c-code"],name:car["c-name"],birth:car["c-birth"],address:car["c-addr"],phone:car["c-tel"],email:car["c-email"],
-          kind:car.kind,licence:car["c-lic"],expiry:car["c-exp"],from:car["c-from"],to:car["c-to"],agree:true,consent:true,terms_version:TERMS_VER,
+          kind:car.kind,passengers:car["c-pax"],licence:car["c-lic"],expiry:car["c-exp"],from:car["c-from"],to:car["c-to"],agree:true,consent:true,terms_version:TERMS_VER,
           images:{front:car.front,back:car.back,idp:car.idp||"",passport:car.passport||"",signature:w.toDataURL("image/jpeg",0.85)}});
         carClear();
         done(ja?"同意書と免許証の写真を受け付けました。内容を確認し、鍵のお渡しについてご連絡します。":"We’ve received your agreement and licence photos. We’ll check them and contact you about the key handover.");
@@ -1148,18 +1150,17 @@ function regView(){
   const steps=ja?["ご予約","宿泊者","確認・送信"]:["Booking","Guests","Confirm & send"];
   let body="";
   if(regStep===0){
-    body=`<div class="note">${ja?"旅館業法により、ご宿泊の皆さま全員のお名前・ご住所・ご連絡先をお伺いしています。日本に住所のない方は、国籍・旅券番号とパスポートの写しも必要です。到着前にご登録いただくと、チェックインがスムーズです。":"Japanese law (the Inns and Hotels Act) requires us to record the name, address and contact details of every guest. Guests without an address in Japan also need to give their nationality, passport number and a copy of their passport. Registering before you arrive makes check-in quick."}</div>
+    body=`<div class="note">${ja?"旅館業法に基づき、ご予約の代表者の方のお名前・ご住所・ご連絡先をお伺いしています。日本に住所のない方は、国籍・旅券番号とパスポートの写しも必要です。到着前にご登録いただくと、チェックインがスムーズです。":"Japanese law (the Inns and Hotels Act) requires us to record the name, address and contact details of the lead guest. If you don’t have an address in Japan, we also need your nationality, passport number and a copy of your passport. Registering before you arrive makes check-in quick."}</div>
     <div class="panel">
       ${textField("r-code",ja?"予約コード":"Reservation code",true)}
       <div class="muted" style="font-size:12px;margin-top:4px">${ja?"予約確認メッセージのリンクから開くと自動で入力されます。":"Filled in automatically if you opened this from our booking message."}</div>
       <div class="row"><div style="flex:1">${textField("r-in",ja?"チェックイン":"Check-in",true,"date")}</div><div style="flex:1">${textField("r-out",ja?"チェックアウト":"Check-out",true,"date")}</div></div>
-      <label class="f" for="r-n">${ja?"宿泊人数":"Number of guests"}<span class="req">${t(U.req)}</span></label>
-      <select class="i" id="r-n">${[1,2,3,4].map(n=>`<option value="${n}"${(reg.n||1)===n?" selected":""}>${ja?n+"名":n}</option>`).join("")}</select>
     </div><button class="btn block" type="button" id="r-next">${ja?"次へ":"Next"}</button>`;
   } else if(regStep===1){
     body=Array.from({length:reg.n},(_,i)=>{
       const g=regGuest(i), p="r"+i;
-      return `<div class="panel"><h3>${i===0?(ja?"代表者":"Lead guest"):(ja?"同行者 "+i:"Guest "+(i+1))}</h3>
+      return `<div class="panel"><h3>${ja?"代表者":"Lead guest"}</h3>
+        <p class="muted" style="font-size:13px;margin-top:0">${ja?"ご予約の代表者の方についてご入力ください。":"Please fill this in for the lead guest on the booking."}</p>
         ${textField(p+"-nm",ja?"お名前（パスポートと同じ表記）":"Full name (as on passport)",true,"text",i===0?"name":"off")}
         <label class="f">${ja?"日本国内に住所がありますか":"Do you have an address in Japan?"}<span class="req">${t(U.req)}</span></label>
         <div class="choice choice-row"><label><input type="radio" name="${p}-res" value="yes"${g.resident===true?" checked":""}><span class="c-t">${ja?"はい":"Yes"}</span></label><label><input type="radio" name="${p}-res" value="no"${g.resident===false?" checked":""}><span class="c-t">${ja?"いいえ":"No"}</span></label></div>
@@ -1214,7 +1215,7 @@ function regInit(){
       for(const k of ["r-code","r-in","r-out"]) if(!checkReq(k)) return;
       const cin=document.getElementById("r-in").value, cout=document.getElementById("r-out").value;
       if(!fieldErr("r-out",cout<=cin,ja?"チェックアウトはチェックインより後の日付にしてください。":"Check-out must be after check-in.")) return;
-      reg.code=document.getElementById("r-code").value.trim(); reg.cin=cin; reg.cout=cout; reg.n=Number(document.getElementById("r-n").value)||1;
+      reg.code=document.getElementById("r-code").value.trim(); reg.cin=cin; reg.cout=cout; reg.n=1;
       go2(1);
     };
   } else if(regStep===1){

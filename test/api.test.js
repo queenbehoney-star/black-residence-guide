@@ -233,9 +233,9 @@ bad(post(carReq({ images: { front: IMG, back: IMG, signature: IMG } })), 'overse
 bad(post(carReq({ agree: false })), 'car needs agreement', 'invalid');
 bad(post(carReq({ email: 'x' })), 'car needs email', 'invalid');
 bad(post(carReq({ images: Object.assign({}, carReq().images, { front: 'data:image/jpeg;base64,' + 'A'.repeat(3.2 * 1024 * 1024) }) })), 'image too large');
-okr(post(carReq()), 'car apply');
+okr(post(carReq({ passengers: 3 })), 'car apply');
 const cr = book.sheets['レンタカー'].data;
-ok(cr.length === 2 && cr[1][14].startsWith('https://') && cr[1][15].startsWith('https://') && cr[1][20] === '2028-01-14', 'car row, delete after 1y');
+ok(cr.length === 2 && cr[1][14].startsWith('https://') && cr[1][15].startsWith('https://') && cr[1][20] === '2028-01-14' && cr[1][21] === '3' && cr[0][21] === '乗車人数', 'car row, delete after 1y, passengers');
 ok(book.sheets['提出状況'].data[1][7] !== '', 'car submitted in status');
 okr(post(carReq({ kind: 'japan', images: { front: IMG, back: IMG, signature: IMG } })), 'japanese licence');
 ok(Object.values(E.files).filter(f => /_car_/.test(f.blob.name)).every(f => f.sharing === null), 'car images private');
