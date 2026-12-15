@@ -1541,8 +1541,7 @@ function register_(req) {
 /* レンタカー申込（免許証・同意書） */
 function carApply_(req) {
   regBurst_();
-  const code = regCode_(req.code);
-  if (!code) fail_('code', 'invalid');
+  const code = regCode_(req.code); // 名簿の登録から続けた場合だけ入る（なくても受け付ける）
   const d = {
     name: clean_(req.name, 100), birth: regDate_(req.birth), address: clean_(req.address, 300), phone: clean_(req.phone, 40), email: clean_(req.email, 120),
     kind: req.kind === 'overseas' ? 'overseas' : 'japan', pax: Math.min(10, Math.max(1, int_(req.passengers) || 1)), lic: clean_(req.licence, 40), exp: regDate_(req.expiry), from: regDate_(req.from), to: regDate_(req.to)
@@ -1557,17 +1556,17 @@ function carApply_(req) {
   lock_(() => {
     const ss = regSs_(), folder = regFolder_();
     const u = {};
-    need.forEach(k => { u[k] = regImage_(img[k], code + '_car_' + k, folder); });
+    need.forEach(k => { u[k] = regImage_(img[k], (code || 'car' + id) + '_car_' + k, folder); });
     regWrite_(ss, 'レンタカー', {
       '受付日時': at, '予約コード': code, '氏名': d.name, '生年月日': d.birth, '住所': d.address, '電話': d.phone, 'メール': d.email,
       '免許の種類': d.kind === 'overseas' ? '海外免許＋国際運転免許証' : '日本の免許証', '免許証番号': d.lic, '免許証の有効期限': d.exp,
       '利用開始日': d.from, '返却日': d.to, '免許証（表）': u.front, '免許証（裏）': u.back, '国際運転免許証': u.idp || '', 'パスポート': u.passport || '',
       '署名': u.signature, '同意した免責事項': clean_(req.terms_version, 40), '言語': req.lang === 'en' ? 'en' : 'ja', '受付ID': id, '削除予定日': addYears_(d.to, CAR_KEEP_YEARS), '乗車人数': d.pax
     });
-    regStatus_(ss, code, { 'レンタカー': '希望あり', 'レンタカー書類の提出': at });
+    if (code) regStatus_(ss, code, { 'レンタカー': '希望あり', 'レンタカー書類の提出': at });
   });
   try {
-    regNotify_('レンタカー書類の提出 ' + code, '予約コード：' + code + '\n運転する方：' + d.name + '\n乗車人数：' + d.pax + '名\n利用期間：' + d.from + '〜' + d.to +
+    regNotify_('レンタカー書類の提出 ' + (code || d.name), (code ? '予約コード：' + code + '\n' : '') + '運転する方：' + d.name + '\n乗車人数：' + d.pax + '名\n利用期間：' + d.from + '〜' + d.to +
       '\n\n免許証の写真と署名をスプレッドシート「BR 宿泊者名簿」の「レンタカー」シートで確認し、鍵の受け渡しをご連絡ください。');
   } catch (e) { console.error(e); }
   return { received: true, id: id };

@@ -1009,7 +1009,7 @@ en:`<h4>Vehicle</h4><p>4WD [model and equipment to be added]. Winter tyres are f
 };
 const TERMS_VER="2026-12 draft"; // 免責事項を変えたら更新する（同意した版として記録されます）
 function carClear(){ Object.keys(car).forEach(k=>delete car[k]); carStep=0; }
-const CAR_F=["c-code","c-name","c-birth","c-addr","c-tel","c-email","c-lic","c-exp","c-pax","c-from","c-to"];
+const CAR_F=["c-name","c-birth","c-addr","c-tel","c-email","c-lic","c-exp","c-pax","c-from","c-to"];
 function carView(){
   const ja=lang==="ja";
   if(!car["c-code"] && hashParam("code")) car["c-code"]=hashParam("code");
@@ -1020,7 +1020,6 @@ function carView(){
   if(carStep===0){
     body=`<div class="panel">
       <p class="muted">${ja?"宿の四駆をご利用いただけます。運転する方ご本人が入力してください。海外の免許証の方は、国際運転免許証（ジュネーブ条約）とパスポートが必要です。":"You can use the house 4WD. The person who will drive should fill this in. If your licence is from outside Japan, you also need an International Driving Permit (Geneva Convention) and your passport."}</p>
-      ${textField("c-code",ja?"予約コード":"Reservation code",true)}
       ${textField("c-name",ja?"お名前（免許証と同じ表記）":"Full name (as on licence)",true,"text","name")}
       ${textField("c-birth",ja?"生年月日":"Date of birth",true,"date","bday")}
       ${textField("c-addr",ja?"ご住所":"Home address",true,"text","street-address")}
@@ -1065,7 +1064,7 @@ function carInit(){
   if(carStep===0){
     CAR_F.forEach(k=>{ if(car[k]) document.getElementById(k).value=car[k]; });
     nx.onclick=()=>{
-      for(const k of ["c-code","c-name","c-birth","c-addr","c-tel","c-email"]) if(!checkReq(k)) return;
+      for(const k of ["c-name","c-birth","c-addr","c-tel","c-email"]) if(!checkReq(k)) return;
       if(!fieldErr("c-email",!isMail(document.getElementById("c-email").value.trim()),t(U.errEmail))) return;
       const kd=document.querySelector('input[name="c-kind"]:checked');
       if(!fieldErr("c-kind",!kd,ja?"どちらかを選んでください。":"Choose one.")) return;
@@ -1104,7 +1103,7 @@ function carInit(){
       const w=document.createElement("canvas"); w.width=cv.width; w.height=cv.height; const wx=w.getContext("2d"); wx.fillStyle="#fff"; wx.fillRect(0,0,w.width,w.height); wx.drawImage(cv,0,0);
       send.disabled=true; send.textContent=ja?"送信しています…":"Sending…";
       try{
-        await postApi({action:"car",lang,code:car["c-code"],name:car["c-name"],birth:car["c-birth"],address:car["c-addr"],phone:car["c-tel"],email:car["c-email"],
+        await postApi({action:"car",lang,code:car["c-code"]||"",name:car["c-name"],birth:car["c-birth"],address:car["c-addr"],phone:car["c-tel"],email:car["c-email"],
           kind:car.kind,passengers:car["c-pax"],licence:car["c-lic"],expiry:car["c-exp"],from:car["c-from"],to:car["c-to"],agree:true,consent:true,terms_version:TERMS_VER,
           images:{front:car.front,back:car.back,idp:car.idp||"",passport:car.passport||"",signature:w.toDataURL("image/jpeg",0.85)}});
         carClear();

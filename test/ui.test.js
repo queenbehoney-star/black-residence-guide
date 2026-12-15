@@ -231,7 +231,7 @@ const { E, srv } = start(PORT, E => {
   assert.ok(rb && rb.sheets['宿泊者名簿'].data.length === 2, 'lead guest saved');
   assert.ok(rb.sheets['宿泊者名簿'].data[1][12].startsWith('https://drive.google.com/'), 'passport saved to drive');
   await page.click('text=レンタカーの申し込みへ'); await page.waitForSelector('#c-name');
-  assert.strictEqual(await page.inputValue('#c-code'), 'HMTEST99', 'car code carried over');
+  assert.strictEqual(await page.locator('#c-code').count(), 0, 'no code field on car form');
   assert.strictEqual(await page.inputValue('#c-name'), 'Anna Smith', 'driver name carried over');
   await page.fill('#c-birth', '1990-05-01'); await page.fill('#c-tel', '+61 400 000 000');
   await page.check('input[name="c-kind"][value="overseas"]');

@@ -237,6 +237,7 @@ okr(post(carReq({ passengers: 3 })), 'car apply');
 const cr = book.sheets['レンタカー'].data;
 ok(cr.length === 2 && cr[1][14].startsWith('https://') && cr[1][15].startsWith('https://') && cr[1][20] === '2028-01-14' && cr[1][21] === '3' && cr[0][21] === '乗車人数', 'car row, delete after 1y, passengers');
 ok(book.sheets['提出状況'].data[1][7] !== '', 'car submitted in status');
+okr(post(carReq({ code: '' })), 'car without code');
 okr(post(carReq({ kind: 'japan', images: { front: IMG, back: IMG, signature: IMG } })), 'japanese licence');
 ok(Object.values(E.files).filter(f => /_car_/.test(f.blob.name)).every(f => f.sharing === null), 'car images private');
 
@@ -248,9 +249,9 @@ book.sheets['レンタカー'].data[1][20] = '2000-01-01';
 book.sheets['宿泊者名簿'].data[1][15] = '2000-01-01';
 E.api.regCleanup();
 const cr2 = book.sheets['レンタカー'].data;
-ok(cr2.length === 3 && book.sheets['宿泊者名簿'].data.length === 3, 'guest row deleted, car rows kept');
+ok(cr2.length === 4 && book.sheets['宿泊者名簿'].data.length === 3, 'guest row deleted, car rows kept');
 ok(cr2[1][2] === 'Anna Smith' && cr2[1][8] === 'X123' && cr2[1][4] === '' && cr2[1][6] === '' && cr2[1][12] === '' && cr2[1][20].startsWith('写真・連絡先は削除済み'), 'car row keeps record, drops photos & contact');
-E.api.regCleanup(); ok(book.sheets['レンタカー'].data.length === 3, 'cleanup idempotent');
+E.api.regCleanup(); ok(book.sheets['レンタカー'].data.length === 4, 'cleanup idempotent');
 ok(Object.values(E.files).filter(f => !f.trashed).length === liveBefore - 6, 'expired images trashed');
 
 // 毎朝の未提出者メール（Airbnb iCal）
