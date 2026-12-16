@@ -290,6 +290,22 @@ textarea.i{min-height:110px;resize:vertical}
 .eq-loc{margin-top:12px;border-radius:10px}
 .eq-loc figcaption{font-size:12px;color:var(--sub);padding:6px 10px;background:var(--surface)}
 .results .empty a{color:var(--gold)}
+.sec-title{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.06em;margin:30px 0 4px}
+.sec-title span{display:block;font-family:var(--body);font-size:13px;letter-spacing:0;color:var(--sub);margin-top:2px}
+.dn-list{display:grid;gap:12px;margin-top:12px}
+@media (min-width:700px){.dn-list{grid-template-columns:1fr 1fr}}
+.dn{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.dn-ours{border-color:var(--gold)}
+.dn-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dn-name{font-family:var(--display);font-size:19px;line-height:1.25}
+.dn-ja{font-size:12px;color:var(--sub);margin-top:2px}
+.dn-badge{flex:none;font-size:11px;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:1px 8px}
+.dn-desc{margin:10px 0 6px;font-size:14px}
+.dn-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--sub)}
+.dn-meta span{background:var(--band);border-radius:999px;padding:2px 9px}
+.dn-season{font-size:12px;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:6px 9px;margin:10px 0 0}
+.dn-btns{display:flex;gap:8px;margin-top:auto;padding-top:12px}
+.dn-btns .btn{flex:1;min-height:42px;padding:8px 10px;font-size:14px;white-space:nowrap}
 [hidden]{display:none!important}
 </style>
 <script src="config.js"></script>
@@ -383,6 +399,68 @@ const DATA = {
       ["ハクバウンス（屋内トランポリン・クライミング。混雑時は予約がおすすめ）","HakuBounce (indoor trampolines and climbing wall; booking recommended when busy)","12"],
       ["戸隠神社（奥社・中社・宝光社。杉並木の参道と戸隠そば。冬季は奥社参道が雪で通行できないことがあります）","Togakushi Shrine (cedar-lined approach and Togakushi soba; the path to the upper shrine can close in winter)","60",{ja:"車で約1時間",en:"About 1 hour by car"}]]}
   ],
+  /* 周辺の飲食店。営業時間・定休日・価格・口コミはGoogleマップで確認してもらう方針。
+     tags: dinner / japanese / cafe（「すべて」には全店）。tc: TableCheck のショップID（予約できる店だけ）。
+     pid: GoogleマップのプレイスID（あれば地図リンクが確実になる）。q: 地図の検索語。time: 宿からの車の目安（確認できた店だけ）。
+     season: 季節営業などの注意書き。hide:true で非表示。 */
+  dining:[
+    {id:"hybrid", name:"hybrid", ja:"hybrid", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"hybrid-hakuba", q:"hybrid 白馬村", ours:true,
+      d:{ja:"創作料理とワイン。この宿は hybrid のもうひとつのテーブルです。",en:"Creative cooking and wine. This house is hybrid’s other table."}},
+    {id:"seve", name:"Sève by William Mahi", ja:"セーヴ（ホテル ラ ネージュ）", area:{ja:"白馬村・和田野",en:"Wadano, Hakuba"}, tags:["dinner"], tc:"hotellaneige", q:"Hotel La Neige Hakuba",
+      d:{ja:"ホテル ラ ネージュの中にあるフランス料理店。",en:"French restaurant inside Hotel La Neige."}},
+    {id:"sakai", name:"Sushi Sakai", ja:"鮨 酒井", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner","japanese"], tc:"sushisakai-1", q:"鮨 酒井 白馬村",
+      d:{ja:"白馬で新しい鮨店。カウンターでおまかせを。",en:"One of Hakuba’s newest sushi counters, serving omakase."}},
+    {id:"seppou", name:"Restaurant Seppou", ja:"レストラン雪峰", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"restaurant-seppou-hakuba", q:"Snow Peak LAND STATION HAKUBA 雪峰",
+      d:{ja:"隈研吾設計のスノーピーク ランドステーション白馬の中。白馬の自然を味わう料理。",en:"Inside Kengo Kuma’s Snow Peak Land Station, cooking built around Hakuba’s nature."}},
+    {id:"leverdure", name:"Ristorante LE VERDURE", ja:"リストランテ レ・ヴェルドゥーレ", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"leverdure", q:"Ristorante LE VERDURE Hakuba",
+      d:{ja:"野菜が主役のイタリア料理。",en:"Italian cooking with vegetables at its heart."}},
+    {id:"electrique", name:"electrique Hakuba", ja:"エレクトリーク白馬", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"electrique-hakuba", q:"electrique Hakuba 白馬村",
+      d:{ja:"フランス料理をカジュアルに。",en:"Relaxed French cooking."}},
+    {id:"nakazawa", name:"Nikusho Nakazawa", ja:"肉匠なか澤", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"nikusho-nakazawa", q:"肉匠なか澤 白馬村",
+      d:{ja:"和牛の焼肉。",en:"Japanese wagyu yakiniku."}},
+    {id:"yamanami", name:"Teppan Dining Yamanami", ja:"鉄板Dining やまなみ", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"hakuba-yamanami", q:"鉄板Dining やまなみ 白馬村",
+      d:{ja:"目の前で焼き上げる鉄板焼き・ステーキ。",en:"Teppanyaki and steak cooked in front of you."}},
+    {id:"torico", name:"Tori Co.", ja:"Tori Co.", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner","japanese"], tc:"hakuba-tori-co", q:"Tori Co. 白馬村",
+      d:{ja:"焼き鳥と串焼き。",en:"Yakitori and skewers."}},
+    {id:"hie", name:"Izakaya Hie", ja:"居酒屋 稗", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner","japanese"], tc:"izakaya-hie", q:"Izakaya Hie Hakuba",
+      d:{ja:"白馬で25年以上続く居酒屋。日本酒と和食を。",en:"An izakaya with over 25 years in Hakuba — sake and Japanese food."}},
+    {id:"westmountain", name:"West Mountain Hakuba", ja:"West Mountain Hakuba", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner","japanese"], tc:"westmountainhakuba", q:"West Mountain Hakuba 白馬村",
+      d:{ja:"すき焼きと寿司。",en:"Sukiyaki and sushi."}},
+    {id:"yamabuki", name:"Hakuba Happo Yamabuki Shokudo", ja:"白馬八方 山吹食堂", area:{ja:"白馬村・八方",en:"Happo, Hakuba"}, tags:["dinner","japanese"], pid:"ChIJX0z-Hg_P918R-BSlxtqQt7I", q:"白馬八方 山吹食堂",
+      d:{ja:"信州味噌を使った料理の食堂。2024年オープン。",en:"A dining hall cooking with Shinshu miso. Opened in 2024."}},
+    {id:"skylounge", name:"Sky Lounge @ Hakuba Jump", ja:"スカイラウンジ（白馬ジャンプ競技場）", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"sky-lounge-hakuba-jump", q:"白馬ジャンプ競技場",
+      d:{ja:"ジャンプ競技場の展望フロアから夜景を眺めるガストロバー。",en:"A gastro bar on the ski jump’s viewing floor, overlooking the village at night."},
+      season:{ja:"冬季のみ・予約制。送迎バスあり（期間は予約ページで確認）。",en:"Winter only, by reservation, with a shuttle bus (check dates on the booking page)."}},
+    {id:"taproom", name:"Hakuba Taproom", ja:"白馬タップルーム", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"hakuba-taproom", q:"白馬タップルーム 白馬村",
+      d:{ja:"クラフトビールと気軽な料理。",en:"Craft beer and easy-going food."}},
+    {id:"lavarock", name:"Dining & Bar LAVAROCK", ja:"ダイニング＆バー ラヴァロック", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"cyhakuba-lavarock", q:"Courtyard by Marriott Hakuba LAVAROCK",
+      d:{ja:"コートヤード・バイ・マリオット白馬のダイニング。",en:"Dining at the Courtyard by Marriott Hakuba."}},
+    {id:"pilar", name:"Restaurant Pilar", ja:"レストラン ピラール", area:{ja:"白馬村・八方尾根",en:"Happo-one, Hakuba"}, tags:[], tc:"restaurant-pilar", q:"八方尾根 アルペンクワッドリフト 乗り場 白馬村",
+      d:{ja:"ゲレンデの上にあるイタリア料理店。",en:"Italian restaurant up on the slopes."},
+      season:{ja:"山の上のお店です。車はスキー場の麓まで。リフトの運行と営業日をご確認ください。",en:"Up the mountain: drive to the base, then ride the lift. Check lift and opening days first."}},
+    {id:"alpinetable", name:"THE ALPINE TABLE", ja:"THE ALPINE TABLE", area:{ja:"小谷村",en:"Otari"}, tags:["dinner"], tc:"alpine-table", q:"白馬アルプスホテル 小谷村",
+      d:{ja:"白馬アルプスホテルのダイニング。",en:"Dining at The Alps Hotel Hakuba."}},
+    {id:"bluestar", name:"Blue Star Restaurant & Bar", ja:"Blue Star Restaurant & Bar", area:{ja:"小谷村・栂池",en:"Tsugaike, Otari"}, tags:["dinner"], tc:"bluestar", q:"Blue Star Restaurant & Bar 小谷村",
+      d:{ja:"栂池の気軽なレストラン＆バー。",en:"A relaxed restaurant and bar in Tsugaike."}},
+    {id:"mycelia", name:"MYCELIA", ja:"MYCELIA", area:{ja:"大町市",en:"Omachi"}, tags:[], pid:"ChIJ92q1QABjHWARN0no15a-kH4", q:"MYCELIA 大町市大町2513-3",
+      d:{ja:"大町の野菜やきのこを使う料理。予約がおすすめです。",en:"Cooking with vegetables and mushrooms from Omachi. Booking recommended."}},
+    {id:"sobajin", name:"Sobajin", ja:"そば神", area:{ja:"白馬村",en:"Hakuba"}, tags:["japanese"], pid:"ChIJhzlkvALS918RiPSmY3UoD5A", q:"そば神 白馬村",
+      d:{ja:"白馬の水で打つ手打ちそばと天ぷら。",en:"Handmade soba made with Hakuba water, with tempura."}},
+    {id:"furusato", name:"Soba Furusato", ja:"そば処ふるさと", area:{ja:"小谷村・栂池",en:"Tsugaike, Otari"}, tags:["japanese"], q:"そば処ふるさと 小谷村",
+      d:{ja:"栂池ゴンドラの近く。そばとジンギスカン。",en:"Near the Tsugaike gondola: soba and grilled lamb (jingisukan)."}},
+    {id:"yamashina", name:"Teuchi Soba Yamashina", ja:"手打ちそば 山品", area:{ja:"大町市・美麻",en:"Miasa, Omachi"}, tags:["japanese"], pid:"ChIJP3b_tYHY918RArT3V9a82io", q:"手打ちそば 山品 大町市",
+      d:{ja:"そば農家が営む手打ちそば。人気店なので早めの時間がおすすめ。",en:"Handmade soba from a buckwheat farmer. Popular — go early."}},
+    {id:"kobayashi", name:"Soba Kobayashi", ja:"手打ちそば処 こばやし", area:{ja:"大町市",en:"Omachi"}, tags:["japanese"], pid:"ChIJV1neQOtjHWARqdhMWN7bWX8", q:"手打ちそば処 こばやし 大町市",
+      d:{ja:"信濃大町駅の近く。塩の道にちなんだ「塩の道そば」。",en:"Near Shinano-Omachi Station, known for its “Salt Road” soba."}},
+    {id:"soundslike", name:"Sounds Like Café", ja:"サウンズライクカフェ", area:{ja:"白馬村",en:"Hakuba"}, tags:["cafe"], pid:"ChIJVUiaFgLO918RYteRZIWoaUo", q:"Sounds Like Cafe Hakuba",
+      d:{ja:"コーヒーとエッグベネディクト、バーガー。",en:"Coffee, eggs Benedict and burgers."}},
+    {id:"whatsgood", name:"What’s Good Cafe", ja:"ワッツグッドカフェ", area:{ja:"白馬村・八方",en:"Happo, Hakuba"}, tags:["cafe"], pid:"ChIJlVjTekrP918RKBRME0vOkOY", q:"What's Good Cafe Hakuba",
+      d:{ja:"朝から開くカフェ。パンケーキやフォカッチャのサンド。",en:"An early-opening café: pancakes and focaccia sandwiches."}},
+    {id:"nocafe", name:"Hakuba Nojo Kitchen & Marche No Cafe", ja:"白馬農場キッチン＆マルシェ 農カフェ", area:{ja:"白馬村・神城",en:"Kamishiro, Hakuba"}, tags:["cafe","japanese"], pid:"ChIJoXK-pP_Q918ReITEAd54xWM", q:"白馬農場キッチン マルシェ 農カフェ",
+      d:{ja:"農場の野菜を使う食堂。地元の野菜も買えます。",en:"A farm kitchen cooking with its own produce, with a small market."}},
+    {id:"tabitabi", name:"TABITABI Gelato & Dessert", ja:"TABITABI Gelato & Dessert byさくらファーム", area:{ja:"白馬村",en:"Hakuba"}, tags:["cafe"], pid:"ChIJoS06Z6_R918RajlU8AsEy00", q:"TABITABI Gelato & Dessert 白馬",
+      d:{ja:"ヘーゼルナッツ畑を望むジェラートとパフェ。2025年オープン。",en:"Gelato and parfaits overlooking a hazelnut orchard. Opened in 2025."}}
+  ],
   emergency:[
     {g:{ja:"警察・消防・救急",en:"Police, fire & ambulance"}, items:[
       {n:{ja:"警察",en:"Police"},t:"110"},
@@ -428,11 +506,11 @@ const MENU = [
   {g:"gOrder", items:[
     ["wine","DRINK & WINE","ドリンク・ワインのご注文"],["service","LINEN & CLEANING","リネン交換・清掃のご予約"],["car","RENT CAR","レンタカー（四駆）のお申し込み"]]},
   {g:"gAround", items:[
-    ["restaurant","RESTAURANT hybrid","レストラン"],["area","AREA","周辺のご案内"]]},
+    ["restaurant","RESTAURANT hybrid","レストラン"],["area","EXPLORE HAKUBA","周辺のご案内・お食事"]]},
   {g:"gEnd", items:[
     ["checkout","CHECK-OUT","チェックアウト"],["review","REQUESTS","滞在中のご要望・お困りごと"],["contact","CONTACT","管理人へのご連絡"]]}
 ];
-const MENU_EN = {register:"Guest registration",wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",house:"How to use the house",gifts:"Guest gifts & drinks",wine:"Order drinks & wine",service:"Book linen change or cleaning",car:"Apply for the rental car (4WD)",restaurant:"Restaurant",area:"Around the house",checkout:"Check-out",review:"Requests during your stay",contact:"Contact the host"};
+const MENU_EN = {register:"Guest registration",wifi:"Wi-Fi",checkin:"Check-in & parking",rules:"House rules",house:"How to use the house",gifts:"Guest gifts & drinks",wine:"Order drinks & wine",service:"Book linen change or cleaning",car:"Apply for the rental car (4WD)",restaurant:"Restaurant",area:"Around Hakuba & places to eat",checkout:"Check-out",review:"Requests during your stay",contact:"Contact the host"};
 
 /* =========================================================
    状態
@@ -1284,9 +1362,31 @@ V.restaurant = ()=> page("RESTAURANT hybrid",lang==="ja"?"レストラン":"Rest
   <p class="ph">${lang==="ja"?"［特別サービスの内容］":"[Details of the service]"}</p>
   <p class="muted">${lang==="ja"?"ご予約：":"Reservations: "}<span class="ph">${t(PH)}</span></p></div>`);
 
-V.area = ()=> page("AREA",lang==="ja"?"宿（北城8015-1）から車での所要時間の目安です。":"Approximate driving times from the house.",
-  DATA.area.map(a=>`<div class="panel"><h3>${t(a.g)}</h3>${a.note?`<p class="muted">${t(a.note)}</p>`:""}${a.items.map(i=>`<div class="telrow"><span>${lang==="ja"?i[0]:i[1]}</span><span class="muted" style="flex:none">${i[3]?t(i[3]):(lang==="ja"?`約${i[2]}分`:`${i[2]} min`)}</span></div>`).join("")}</div>`).join("")
-  +`<p class="muted">${lang==="ja"?"おすすめのお店はGoogleマップでも共有しています ":"Our favourite places are also on Google Maps "}<span class="ph">${lang==="ja"?"［リンク］":"[link]"}</span></p>`);
+let diningTab="all";
+const DINING_TABS=[["all","All","すべて"],["dinner","Dinner","ディナー"],["japanese","Japanese & Soba","和食・そば"],["cafe","Café & Brunch","カフェ・ブランチ"]];
+const mapUrl=d=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.q||d.ja||d.name)+(d.pid?"&query_place_id="+encodeURIComponent(d.pid):"");
+function diningCard(d){
+  const ja=lang==="ja";
+  return `<article class="dn${d.ours?" dn-ours":""}">
+    <div class="dn-head"><div><div class="dn-name">${esc(d.name)}</div>${d.ja&&d.ja!==d.name?`<div class="dn-ja">${esc(d.ja)}</div>`:""}</div>${d.ours?`<span class="dn-badge">${ja?"宿のレストラン":"Our restaurant"}</span>`:""}</div>
+    <p class="dn-desc">${esc(t(d.d))}</p>
+    <div class="dn-meta"><span>${esc(t(d.area))}</span>${d.time?`<span>${esc(t(d.time))}</span>`:""}</div>
+    ${d.season?`<p class="dn-season">${esc(t(d.season))}</p>`:""}
+    <div class="dn-btns"><a class="btn ghost" href="${esc(mapUrl(d))}" target="_blank" rel="noopener">Google Maps</a>${d.tc?`<a class="btn" href="https://www.tablecheck.com/en/shops/${encodeURIComponent(d.tc)}/reserve" target="_blank" rel="noopener">Book a Table</a>`:""}</div>
+  </article>`;
+}
+V.area = ()=>{
+  const ja=lang==="ja";
+  const list=DATA.dining.filter(d=>!d.hide&&(diningTab==="all"||d.tags.includes(diningTab)));
+  return page("EXPLORE HAKUBA",ja?"白馬村・小谷村・大町市のおすすめ":"Our picks around Hakuba, Otari and Omachi",`
+  <h2 class="sec-title" id="dining">DINING<span>${ja?"食事":"Places to eat"}</span></h2>
+  <p class="muted">${ja?"営業時間・定休日・料金・口コミは、Googleマップでご確認ください。冬は予約がおすすめです。":"Check opening hours, closing days, prices and reviews on Google Maps. Booking ahead is a good idea in winter."}</p>
+  <div class="tabs" role="tablist">${DINING_TABS.map(([id,en,jp])=>`<button role="tab" aria-selected="${diningTab===id}" onclick="diningTab='${id}';render()">${ja&&id!=="all"?`${en}`:ja?jp:en}</button>`).join("")}</div>
+  <div class="dn-list">${list.map(diningCard).join("")}</div>
+  <h2 class="sec-title">AROUND THE HOUSE<span>${ja?"スキー場・買い物・温泉など（宿から車での目安）":"Ski resorts, shops, hot springs (approx. drive from the house)"}</span></h2>
+  ${DATA.area.map(a=>`<div class="panel"><h3>${t(a.g)}</h3>${a.note?`<p class="muted">${t(a.note)}</p>`:""}${a.items.map(i=>`<div class="telrow"><span>${lang==="ja"?i[0]:i[1]}</span><span class="muted" style="flex:none">${i[3]?t(i[3]):(lang==="ja"?`約${i[2]}分`:`${i[2]} min`)}</span></div>`).join("")}</div>`).join("")}
+  `);
+};
 
 V.checkout = ()=>{
   const items = lang==="ja"
@@ -1451,7 +1551,7 @@ const ADMIN_PIN="0000"; // 本番前に変更
 function resetForNextGuest(){
   try{["br-email","br-name","br-lang"].forEach(k=>localStorage.removeItem(k))}catch(e){}
   Object.keys(cart).forEach(k=>delete cart[k]); carClear(); regClear();
-  fbCat=""; wineTab="all"; lang="ja";
+  fbCat=""; wineTab="all"; diningTab="all"; lang="ja";
   if(location.hash) location.hash=""; else render();
 }
 let pressT;
