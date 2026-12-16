@@ -305,6 +305,7 @@ textarea.i{min-height:110px;resize:vertical}
 .dn-meta span{background:var(--band);border-radius:999px;padding:2px 9px}
 .dn-season{font-size:12px;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:6px 9px;margin:10px 0 0}
 .dn-btns{display:flex;gap:8px;margin-top:auto;padding-top:12px}
+.dn-book{color:var(--gold)!important;border-color:var(--gold)!important}
 .dn-btns .btn{flex:1;min-height:42px;padding:8px 10px;font-size:14px;white-space:nowrap}
 [hidden]{display:none!important}
 </style>
@@ -1374,7 +1375,7 @@ function diningCard(d){
     <p class="dn-desc">${esc(t(d.d))}</p>
     <div class="dn-meta"><span>${esc(t(d.area))}</span>${d.time?`<span>${esc(t(d.time))}</span>`:""}</div>
     ${d.season?`<p class="dn-season">${esc(t(d.season))}</p>`:""}
-    <div class="dn-btns"><a class="btn ghost" href="${esc(mapUrl(d))}" target="_blank" rel="noopener">Google Maps</a>${d.tc?`<a class="btn" href="https://www.tablecheck.com/en/shops/${encodeURIComponent(d.tc)}/reserve" target="_blank" rel="noopener">Book a Table</a>`:""}</div>
+    <div class="dn-btns"><a class="btn ghost" href="${esc(mapUrl(d))}" target="_blank" rel="noopener">Google Maps</a>${d.tc?`<a class="btn ghost dn-book" href="https://www.tablecheck.com/en/shops/${encodeURIComponent(d.tc)}/reserve" target="_blank" rel="noopener">Book a Table</a>`:""}</div>
   </article>`;
 }
 V.area = ()=>{
