@@ -404,16 +404,18 @@ const DATA = {
      pid: GoogleマップのプレイスID（あれば地図リンクが確実になる）。q: 地図の検索語。time: 宿からの車の目安（確認できた店だけ）。
      season: 季節営業などの注意書き。hide:true で非表示。 */
   dining:[
-    {id:"hybrid", name:"hybrid", ja:"hybrid", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"hybrid-hakuba", q:"hybrid 白馬村", ours:true,
-      d:{ja:"創作料理とワイン。この宿は hybrid のもうひとつのテーブルです。",en:"Creative cooking and wine. This house is hybrid’s other table."}},
-    {id:"seve", name:"Sève by William Mahi", ja:"セーヴ（ホテル ラ ネージュ）", area:{ja:"白馬村・和田野",en:"Wadano, Hakuba"}, tags:["dinner"], tc:"hotellaneige", q:"Hotel La Neige Hakuba",
-      d:{ja:"ホテル ラ ネージュの中にあるフランス料理店。",en:"French restaurant inside Hotel La Neige."}},
+    {id:"hybrid", name:"hybrid", ja:"hybrid", area:{ja:"白馬村・和田野",en:"Wadano, Hakuba"}, tags:["dinner"], tc:"hybrid-hakuba", pid:"ChIJU6R-VC3N918RdrO1TYIVMvk", q:"hybrid 白馬村", ours:true,
+      d:{ja:"地元の食材に世界各地の味わいと発酵の技を重ねる、創作料理のテイスティングコース。ワインも豊富です。",en:"A tasting menu that pairs local produce with flavours from around the world and a touch of fermentation, with a broad wine list."}},
+    {id:"seve", name:"Sève by William Mahi", ja:"セーヴ（ホテル ラ ネージュ）", area:{ja:"白馬村・和田野",en:"Wadano, Hakuba"}, tags:["dinner"], tc:"hotellaneige", q:"Hotel La Neige Hakuba", pick:true,
+      d:{ja:"ホテル ラ ネージュの中にあるフランス料理店。北京のミシュラン一つ星店を率いたシェフ、ウィリアム・マヒによる、信州の自然を映した季節の料理。",en:"French restaurant inside Hotel La Neige. Chef William Mahi, who led a Michelin-starred kitchen in Beijing, cooks with the seasons and the Nagano landscape."}},
     {id:"sakai", name:"Sushi Sakai", ja:"鮨 酒井", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner","japanese"], tc:"sushisakai-1", q:"鮨 酒井 白馬村",
       d:{ja:"白馬で新しい鮨店。カウンターでおまかせを。",en:"One of Hakuba’s newest sushi counters, serving omakase."}},
-    {id:"seppou", name:"Restaurant Seppou", ja:"レストラン雪峰", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"restaurant-seppou-hakuba", q:"Snow Peak LAND STATION HAKUBA 雪峰",
-      d:{ja:"隈研吾設計のスノーピーク ランドステーション白馬の中。白馬の自然を味わう料理。",en:"Inside Kengo Kuma’s Snow Peak Land Station, cooking built around Hakuba’s nature."}},
+    {id:"seppou", name:"Restaurant Seppou", ja:"レストラン雪峰", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"restaurant-seppou-hakuba", pid:"ChIJzUCmIo3T918RuSrP5Nr2LOw", q:"Restaurant 雪峰 Snow Peak LAND STATION HAKUBA",
+      d:{ja:"スターバックスも入る、白馬三山を望む絶景の建物「Snow Peak LAND STATION HAKUBA」の中。白馬の自然を味わう料理。",en:"Inside Snow Peak Land Station Hakuba — the building with a Starbucks and big views of the Hakuba peaks. Cooking built around Hakuba’s nature."}},
     {id:"leverdure", name:"Ristorante LE VERDURE", ja:"リストランテ レ・ヴェルドゥーレ", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"leverdure", q:"Ristorante LE VERDURE Hakuba",
       d:{ja:"野菜が主役のイタリア料理。",en:"Italian cooking with vegetables at its heart."}},
+    {id:"aima", name:"AIMA", ja:"AIMA Italian Alpine restaurant", area:{ja:"白馬村・八方",en:"Happo, Hakuba"}, tags:["dinner","cafe"], pid:"ChIJiR2C8ZDN918RTL9SV1m_wak", q:"AIMA Italian Alpine restaurant 白馬村",
+      d:{ja:"イタリア人と日本人のスタッフによる新しいアルパイン・イタリアン。朝食からディナーまで。",en:"A new alpine Italian run by an Italian and Japanese team — breakfast through to dinner."}},
     {id:"electrique", name:"electrique Hakuba", ja:"エレクトリーク白馬", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"electrique-hakuba", q:"electrique Hakuba 白馬村",
       d:{ja:"フランス料理をカジュアルに。",en:"Relaxed French cooking."}},
     {id:"nakazawa", name:"Nikusho Nakazawa", ja:"肉匠なか澤", area:{ja:"白馬村",en:"Hakuba"}, tags:["dinner"], tc:"nikusho-nakazawa", q:"肉匠なか澤 白馬村",
@@ -1368,7 +1370,7 @@ const mapUrl=d=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComp
 function diningCard(d){
   const ja=lang==="ja";
   return `<article class="dn${d.ours?" dn-ours":""}">
-    <div class="dn-head"><div><div class="dn-name">${esc(d.name)}</div>${d.ja&&d.ja!==d.name?`<div class="dn-ja">${esc(d.ja)}</div>`:""}</div>${d.ours?`<span class="dn-badge">${ja?"宿のレストラン":"Our restaurant"}</span>`:""}</div>
+    <div class="dn-head"><div><div class="dn-name">${esc(d.name)}</div>${d.ja&&d.ja!==d.name?`<div class="dn-ja">${esc(d.ja)}</div>`:""}</div>${d.ours?`<span class="dn-badge">${ja?"宿のレストラン":"Our restaurant"}</span>`:d.pick?`<span class="dn-badge">${ja?"宿のおすすめ":"Our pick"}</span>`:""}</div>
     <p class="dn-desc">${esc(t(d.d))}</p>
     <div class="dn-meta"><span>${esc(t(d.area))}</span>${d.time?`<span>${esc(t(d.time))}</span>`:""}</div>
     ${d.season?`<p class="dn-season">${esc(t(d.season))}</p>`:""}
