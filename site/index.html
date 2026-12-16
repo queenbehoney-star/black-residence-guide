@@ -291,6 +291,10 @@ textarea.i{min-height:110px;resize:vertical}
 .eq-loc figcaption{font-size:12px;color:var(--sub);padding:6px 10px;background:var(--surface)}
 .results .empty a{color:var(--gold)}
 .sec-title{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.06em;margin:30px 0 4px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.jump button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font-family:var(--display);font-size:13px;cursor:pointer}
+.sec-title{scroll-margin-top:12px;text-transform:uppercase}
+.sec-title span{text-transform:none}
 .sec-title span{display:block;font-family:var(--body);font-size:13px;letter-spacing:0;color:var(--sub);margin-top:2px}
 .dn-list{display:grid;gap:12px;margin-top:12px}
 @media (min-width:700px){.dn-list{grid-template-columns:1fr 1fr}}
@@ -381,20 +385,15 @@ const DATA = {
     {id:"c1",cat:"champagne",name:"［シャンパーニュ1］",desc:{ja:"生産者・味わいを入力",en:"Producer and tasting notes"},price:0}
   ],
   area:[
-    {g:{ja:"スキー場",en:"Ski resorts"}, items:[["白馬岩岳マウンテンリゾート","Hakuba Iwatake Mountain Resort","8"],["白馬八方尾根スキー場","Hakuba Happo-one","10"],["HAKUBA47","HAKUBA47","13"],["栂池高原スキー場（小谷村）","Tsugaike Kogen (Otari)","14"],["エイブル白馬五竜","Hakuba Goryu","16"],["白馬乗鞍温泉スキー場（小谷村）","Hakuba Norikura Onsen (Otari)","20"],["白馬コルチナスキー場（小谷村）","Hakuba Cortina (Otari)","21"]]},
     {g:{ja:"スーパー",en:"Supermarkets"}, items:[["スーパーデリシア白馬店","Super Delicia Hakuba","4"],["Aコープ白馬店","A-Coop Hakuba","5"],["ザ・ビッグ白馬店（100円ショップ併設）","The Big Hakuba (with 100-yen shop)","8"]]},
     {g:{ja:"コインランドリー",en:"Laundromats"}, items:[["コインランドリー しゃぼん 白馬店（白馬駅近く）","Shabon coin laundry, Hakuba (near Hakuba Station)","3"],["新・洗濯生活（ザ・ビッグ白馬店併設）","Shin-Sentaku Seikatsu (at The Big Hakuba)","8"]]},
     {g:{ja:"コンビニ",en:"Convenience stores"}, items:[["セブン-イレブン（白馬駅前・開店予定）","7-Eleven by Hakuba Station (opening soon)","3"],["セブン-イレブン 白馬岩岳店","7-Eleven Hakuba Iwatake","5"],["ローソン 信州白馬八方店","Lawson Shinshu Hakuba Happo","8"],["セブン-イレブン 白馬みそら野店","7-Eleven Hakuba Misorano","9"],["ローソン 白馬神城店","Lawson Hakuba Kamishiro","10"]]},
     {g:{ja:"観光",en:"Sights"}, items:[["どんぐり展望台（白馬村と白馬三山を一望）","Donguri Lookout (views of the Hakuba Sanzan)","4",{ja:"徒歩15分／車4分",en:"15 min walk / 4 min drive"}]]},
-    {g:{ja:"日帰り温泉",en:"Hot springs (day visits)"}, note:{ja:"営業時間・定休日は季節で変わるため、お出かけ前にご確認ください。タトゥーの可否も施設により異なります。",en:"Hours and closing days change by season, so please check before you go. Tattoo policies differ by facility."}, items:[
-      ["白馬八方温泉 みみずくの湯","Mimizuku no Yu (Happo Onsen)","5"],
-      ["白馬塩の道温泉 倉下の湯","Kurashita no Yu (Shio-no-michi Onsen)","5"],
+    {g:{ja:"そのほかの日帰り温泉",en:"More hot springs (day visits)"}, note:{ja:"営業時間・定休日は季節で変わるため、お出かけ前にご確認ください。タトゥーの可否も施設により異なります。",en:"Hours and closing days change by season, so please check before you go. Tattoo policies differ by facility."}, items:[
       ["白馬姫川温泉 天神の湯（白馬ハイランドホテル）","Tenjin no Yu (Hakuba Highland Hotel)","5"],
       ["岩岳の湯","Iwatake no Yu","6"],
-      ["白馬八方温泉 八方の湯","Happo no Yu (Happo Onsen)","6"],
       ["白馬八方温泉 郷の湯","Sato no Yu (Happo Onsen)","7"],
       ["白馬かたくり温泉 十郎の湯","Juro no Yu (Katakuri Onsen)","10"],
-      ["白馬八方温泉 おびなたの湯（冬季は貸切・予約制の場合あり）","Obinata no Yu (private booking in winter)","11"],
       ["白馬竜神温泉 なごみの湯宿","Hakuba Ryujin Onsen","13"]]},
     {g:{ja:"雨や雪の日に",en:"For rainy or stormy days"}, items:[
       ["ハクバウンス（屋内トランポリン・クライミング。混雑時は予約がおすすめ）","HakuBounce (indoor trampolines and climbing wall; booking recommended when busy)","12"],
@@ -446,6 +445,32 @@ const DATA = {
     {id:"mountdesert", name:"Mount Desert Island Ice Cream", ja:"マウントデザートアイランドアイスクリーム 白馬岩岳ポップアップ", area:{ja:"白馬村・岩岳",en:"Iwatake, Hakuba"}, tags:["cafe"], pid:"ChIJ8ar0LtLN918RpwCMxapbSaI", q:"マウントデザートアイランドアイスクリーム 白馬岩岳",
       d:{ja:"なめらかで濃厚な手づくりアイスクリーム。コーヒーも。",en:"Rich, silky homemade ice cream, plus coffee."},
       season:{ja:"期間限定のポップアップ店です。営業日はGoogleマップでご確認ください。",en:"A pop-up shop: check opening days on Google Maps."}}
+  ],
+  explore:[
+    {"sec": "ski", "name": "Hakuba Iwatake Snow Field", "ja": "白馬岩岳スノーフィールド", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "絶景・非滑走者も楽しめる", "en": "Panoramic views and sightseeing"}, "q": "白馬岩岳スノーフィールド 白馬村 長野県 日本", "url": "https://iwatake-mountain-resort.com/winter", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "ski", "name": "Hakuba Happo-One", "ja": "白馬八方尾根スキー場", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "長いコース・オリンピック会場", "en": "Long runs and Olympic heritage"}, "q": "白馬八方尾根スキー場 白馬村 長野県 日本", "url": "https://www.hakubavalley.com/en/epicpass_en/", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "ski", "name": "Hakuba47 Winter Sports Park", "ja": "Hakuba47 ウインタースポーツパーク", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "スノーパーク・五竜と接続", "en": "Terrain park and connection to Goryu"}, "q": "Hakuba47 ウインタースポーツパーク 白馬村 長野県 日本", "url": "https://www.hakubavalley.com/en/epicpass_en/", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "ski", "name": "ABLE Hakuba Goryu", "ja": "エイブル白馬五竜 エスカルプラザ", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "初心者から上級者", "en": "Terrain for a range of abilities"}, "q": "エイブル白馬五竜 エスカルプラザ 白馬村 長野県 日本", "url": "https://www.hakubavalley.com/en/epicpass_en/", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "ski", "name": "White Resort HAKUBA SANOSAKA", "ja": "白馬さのさかスキー場", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "湖を望む斜面", "en": "Ski slopes overlooking a lake"}, "q": "白馬さのさかスキー場 白馬村 長野県 日本", "url": "https://www.hakubavalley.com/en/epicpass_en/", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "ski", "name": "Tsugaike Mountain Resort", "ja": "つがいけマウンテンリゾート", "area": {"ja": "小谷村", "en": "Otari"}, "tags": [], "d": {"ja": "広い緩斜面・ファミリー", "en": "Wide beginner-friendly slopes"}, "q": "つがいけマウンテンリゾート 小谷村 長野県 日本", "url": "https://www.hakubavalley.com/en/epicpass_en/", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "ski", "name": "Hakuba Norikura Onsen Snow Resort", "ja": "白馬乗鞍温泉スキー場", "area": {"ja": "小谷村", "en": "Otari"}, "tags": [], "d": {"ja": "自然地形・緩斜面", "en": "Varied terrain and gentle runs"}, "q": "白馬乗鞍温泉スキー場 小谷村 長野県 日本", "url": "https://www.hakubavalley.com/en/epicpass_en/", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "ski", "name": "Hakuba Cortina Snow Resort", "ja": "白馬コルチナスキー場", "area": {"ja": "小谷村", "en": "Otari"}, "tags": [], "d": {"ja": "パウダー・積雪", "en": "Powder snow and mountain scenery"}, "q": "白馬コルチナスキー場 小谷村 長野県 日本", "url": "https://www.hakubavalley.com/en/epicpass_en/", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "ski", "name": "Kashimayari Snow Resort Family Park", "ja": "鹿島槍スキー場", "area": {"ja": "大町市", "en": "Omachi"}, "tags": [], "d": {"ja": "ファミリー・雪遊び", "en": "Family-oriented snow resort"}, "q": "鹿島槍スキー場 大町市 長野県 日本", "url": "https://www.hakubavalley.com/en/epicpass_en/", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "ski", "name": "Jiigatake Snow Resort", "ja": "爺ガ岳スキー場", "area": {"ja": "大町市", "en": "Omachi"}, "tags": [], "d": {"ja": "初心者・子ども向け", "en": "Gentle slopes for beginners and children"}, "q": "爺ガ岳スキー場 大町市 長野県 日本", "url": "https://www.hakubavalley.com/en/epicpass_en/", "season": {"ja": "冬季のみ。リフトの運行やコースの状況は、お出かけ前に公式サイトでご確認ください。", "en": "Winter only. Check lifts and runs on the official site before you go."}},
+    {"sec": "winter", "name": "Hakuba Excellence Snowshoe Tours", "ja": "Hakuba Excellence", "area": {"ja": "小谷村", "en": "Otari"}, "tags": [], "d": {"ja": "英語ガイドの雪山散策", "en": "English-guided snowshoe tours"}, "url": "https://www.hakuba.com/experiences/day-trips/hakuba-excellence-snowshoe-tours/", "season": {"ja": "冬季のみ。日程と集合場所は予約時にご確認ください。", "en": "Winter only. Confirm dates and meeting point when booking."}},
+    {"sec": "winter", "name": "Evergreen Outdoor Center", "ja": "Evergreen Outdoor Center", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "スキー・スノーボード英語レッスン／ツアー", "en": "Ski and snowboard lessons and guided tours"}, "url": "https://www.evergreen-hakuba.com/jp/winter/", "season": {"ja": "冬季のみ。集合場所はコースごとに異なります。", "en": "Winter only. Meeting points vary by course."}},
+    {"sec": "winter", "name": "Snow Monkey Day Tour", "ja": "スノーモンキーツアー", "area": {"ja": "白馬発", "en": "From Hakuba"}, "tags": [], "d": {"ja": "地獄谷野猿公苑への英語ガイドツアー", "en": "English-guided day trip to the snow monkeys"}, "url": "https://www.snowmonkeytour.com/tour", "season": {"ja": "2026年12月19日〜2027年2月28日（1月1日を除く）白馬発着。集合場所は予約時にご確認ください。", "en": "Runs from Hakuba, 19 Dec 2026 – 28 Feb 2027 (not 1 Jan). Confirm the meeting point when booking."}},
+    {"sec": "sight", "name": "Hakuba Mountain Harbor", "ja": "白馬岩岳マウンテンハーバー", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "ゴンドラ・絶景テラス・カフェ", "en": "Gondola-accessed panoramic terrace and cafe"}, "q": "白馬岩岳マウンテンリゾート ゴンドラ山麓駅", "url": "https://iwatake-mountain-resort.com/hmh", "season": {"ja": "冬季営業は2026年12月18日〜2027年3月28日の予定。車はゴンドラ山麓駅まで。", "en": "Winter season planned 18 Dec 2026 – 28 Mar 2027. Drive to the gondola base station."}},
+    {"sec": "sight", "name": "Snow Peak LAND STATION HAKUBA", "ja": "Snow Peak LAND STATION HAKUBA", "pid": "ChIJfWmM9UXT918RDJxgZ0RlajI", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "白馬三山を望む建物に、スノーピークのショップとスターバックス。", "en": "Snow Peak’s store and a Starbucks, in a building facing the Hakuba peaks."}, "q": "Snow Peak LAND STATION HAKUBA 白馬村 長野県 日本", "url": "https://www.hakubavalley.com/greenseason_en/spot_en/"},
+    {"sec": "sight", "name": "Happo Pond", "ja": "八方池", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "北アルプスを映す山上の池・トレッキング", "en": "Alpine pond and mountain hiking"}, "q": "白馬八方尾根 ゴンドラリフト アダム 山麓駅", "url": "https://www.hakubavalley.com/greenseason_en/view_en/", "season": {"ja": "雪のない季節のみ。車は八方アルペンラインの山麓駅まで。登山の装備と天気を確認してください。", "en": "Snow-free months only. Drive to the Happo Alpen Line base; check gear and weather."}},
+    {"sec": "sight", "name": "Hakuba Goryu Alpine Botanical Garden", "ja": "白馬五竜高山植物園", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "高山植物・ゴンドラ", "en": "Alpine flowers and gondola rides"}, "q": "白馬五竜 エスカルプラザ", "url": "https://hakuba.travel/guides/hakuba-attractions", "season": {"ja": "雪のない季節（春〜秋）のみ。冬は利用できません。", "en": "Snow-free months only (spring to autumn); closed in winter."}},
+    {"sec": "sight", "name": "Tsugaike Nature Park", "ja": "栂池自然園", "area": {"ja": "小谷村", "en": "Otari"}, "tags": [], "d": {"ja": "高層湿原・自然散策", "en": "Alpine wetlands and nature trails"}, "q": "栂池ゴンドラリフト 山麓駅 小谷村", "url": "https://www.hakubavalley.com/greenseason_en/view_en/", "season": {"ja": "雪のない季節のみ。車は栂池ゴンドラの山麓駅まで。", "en": "Snow-free months only. Drive to the Tsugaike gondola base."}},
+    {"sec": "sight", "name": "Lake Aoki", "ja": "青木湖", "area": {"ja": "大町市", "en": "Omachi"}, "tags": [], "d": {"ja": "透明な湖・SUP・カヌー", "en": "Clear lake, SUP and canoeing"}, "q": "青木湖 大町市 長野県 日本", "url": "https://hakuba.travel/guides/hakuba-attractions", "season": {"ja": "雪のない季節（春〜秋）のみ。冬は利用できません。", "en": "Snow-free months only (spring to autumn); closed in winter."}},
+    {"sec": "sight", "name": "Hakuba Lion Adventure", "ja": "Hakuba Lion Adventure", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "ラフティングなどの屋外体験", "en": "Rafting and outdoor adventures"}, "q": "Hakuba Lion Adventure 白馬村 長野県 日本", "url": "https://hakuba.lion-adventure.com/en/", "season": {"ja": "雪のない季節（春〜秋）のみ。冬は利用できません。", "en": "Snow-free months only (spring to autumn); closed in winter."}},
+    {"sec": "onsen", "name": "Happo-no-Yu", "ja": "八方の湯", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "日帰り温泉", "en": "Traditional public hot spring"}, "q": "八方の湯 白馬村 長野県 日本", "url": "https://www.vill.hakuba.nagano.jp/hotspring/"},
+    {"sec": "onsen", "name": "Mimizuku-no-Yu", "ja": "みみずくの湯", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "山を望む露天風呂", "en": "Outdoor bath with mountain views"}, "q": "みみずくの湯 白馬村 長野県 日本", "url": "https://www.vill.hakuba.nagano.jp/hotspring/"},
+    {"sec": "onsen", "name": "Kurashita-no-Yu", "ja": "倉下の湯", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "茶褐色の湯・露天風呂", "en": "Mineral-rich outdoor hot spring"}, "q": "倉下の湯 白馬村 長野県 日本", "url": "https://www.vill.hakuba.nagano.jp/hotspring/"},
+    {"sec": "onsen", "name": "Obinata-no-Yu", "ja": "おびなたの湯", "area": {"ja": "白馬村", "en": "Hakuba"}, "tags": [], "d": {"ja": "貸切露天風呂", "en": "Private open-air hot spring"}, "q": "おびなたの湯 白馬村 長野県 日本", "url": "https://hakuba-happo-onsen.jp/blog/info/1046/", "season": {"ja": "2026年12月18日〜2027年3月31日は貸切・予約制です。", "en": "Private bookings only, 18 Dec 2026 – 31 Mar 2027."}}
   ],
   emergency:[
     {g:{ja:"警察・消防・救急",en:"Police, fire & ambulance"}, items:[
@@ -1349,8 +1374,9 @@ V.restaurant = ()=> page("RESTAURANT hybrid",lang==="ja"?"レストラン":"Rest
   <p class="muted">${lang==="ja"?"ご予約：":"Reservations: "}<span class="ph">${t(PH)}</span></p></div>`);
 
 let diningTab="all";
+const EXPLORE_SECS=[["ski","Ski & Snowboard","スキー・スノーボード"],["winter","Winter Experiences","冬のアクティビティ"],["sight","Sightseeing & Green Season","観光・グリーンシーズン"],["onsen","Onsen","日帰り温泉"]];
 const DINING_TABS=[["all","All","すべて"],["dinner","Dinner","ディナー"],["japanese","Japanese & Soba","和食・そば"],["cafe","Café & Brunch","カフェ・ブランチ"]];
-const mapUrl=d=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.q||d.ja||d.name)+(d.pid?"&query_place_id="+encodeURIComponent(d.pid):"");
+const mapUrl=d=>d.mapurl||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.q||d.ja||d.name)+(d.pid?"&query_place_id="+encodeURIComponent(d.pid):"");
 function diningCard(d){
   const ja=lang==="ja";
   return `<article class="dn${d.ours?" dn-ours":""}">
@@ -1358,18 +1384,21 @@ function diningCard(d){
     <p class="dn-desc">${esc(t(d.d))}</p>
     <div class="dn-meta"><span>${esc(t(d.area))}</span>${d.time?`<span>${esc(t(d.time))}</span>`:""}</div>
     ${d.season?`<p class="dn-season">${esc(t(d.season))}</p>`:""}
-    <div class="dn-btns"><a class="btn ghost" href="${esc(mapUrl(d))}" target="_blank" rel="noopener">Google Maps</a>${d.tc?`<a class="btn ghost dn-book" href="https://www.tablecheck.com/en/shops/${encodeURIComponent(d.tc)}/reserve" target="_blank" rel="noopener">Book a Table</a>`:""}</div>
+    <div class="dn-btns"><a class="btn ghost" href="${esc(mapUrl(d))}" target="_blank" rel="noopener">Google Maps</a>${d.url?`<a class="btn ghost dn-book" href="${esc(d.url)}" target="_blank" rel="noopener">${lang==="ja"?"詳細・予約":"Details"}</a>`:""}${d.tc?`<a class="btn ghost dn-book" href="https://www.tablecheck.com/en/shops/${encodeURIComponent(d.tc)}/reserve" target="_blank" rel="noopener">Book a Table</a>`:""}</div>
   </article>`;
 }
 V.area = ()=>{
   const ja=lang==="ja";
   const list=DATA.dining.filter(d=>!d.hide&&(diningTab==="all"||d.tags.includes(diningTab)));
   return page("EXPLORE HAKUBA",ja?"白馬村・小谷村・大町市のおすすめ":"Our picks around Hakuba, Otari and Omachi",`
-  <h2 class="sec-title" id="dining">DINING<span>${ja?"食事":"Places to eat"}</span></h2>
+  <div class="jump">${[["dining","Dining"],...EXPLORE_SECS.map(x=>[x[0],x[1]]),["around",ja?"買い物など":"Shops & more"]].map(([id,l])=>`<button type="button" onclick="document.getElementById('sec-${id}').scrollIntoView({behavior:'smooth'})">${l}</button>`).join("")}</div>
+  <h2 class="sec-title" id="sec-dining">DINING<span>${ja?"食事":"Places to eat"}</span></h2>
   <p class="muted">${ja?"営業時間・定休日・料金・口コミは、Googleマップでご確認ください。冬は予約がおすすめです。":"Check opening hours, closing days, prices and reviews on Google Maps. Booking ahead is a good idea in winter."}</p>
   <div class="tabs" role="tablist">${DINING_TABS.map(([id,en,jp])=>`<button role="tab" aria-selected="${diningTab===id}" onclick="diningTab='${id}';render()">${ja&&id!=="all"?`${en}`:ja?jp:en}</button>`).join("")}</div>
   <div class="dn-list">${list.map(diningCard).join("")}</div>
-  <h2 class="sec-title">AROUND THE HOUSE<span>${ja?"スキー場・買い物・温泉など（宿から車での目安）":"Ski resorts, shops, hot springs (approx. drive from the house)"}</span></h2>
+  ${EXPLORE_SECS.map(([id,en,jp])=>`<h2 class="sec-title" id="sec-${id}">${en}<span>${ja?jp:""}</span></h2>
+  <div class="dn-list">${DATA.explore.filter(d=>d.sec===id&&!d.hide).map(diningCard).join("")}</div>`).join("")}
+  <h2 class="sec-title" id="sec-around">AROUND THE HOUSE<span>${ja?"買い物・コインランドリーなど（宿から車での目安）":"Shops, laundromats and more (approx. drive from the house)"}</span></h2>
   ${DATA.area.map(a=>`<div class="panel"><h3>${t(a.g)}</h3>${a.note?`<p class="muted">${t(a.note)}</p>`:""}${a.items.map(i=>`<div class="telrow"><span>${lang==="ja"?i[0]:i[1]}</span><span class="muted" style="flex:none">${i[3]?t(i[3]):(lang==="ja"?`約${i[2]}分`:`${i[2]} min`)}</span></div>`).join("")}</div>`).join("")}
   `);
 };
